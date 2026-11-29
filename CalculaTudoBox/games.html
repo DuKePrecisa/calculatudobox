@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Games Retrô Offline — CalculaTudoBox</title>
-  <meta name="description" content="Jogue 6 clássicos retrô gratuitos e offline no CalculaTudoBox: Serpente Retrô, Quebra-Blocos, Soma 2048, Campo Minado, Defensor Espacial e Encaixe de Blocos." />
+  <meta name="description" content="Jogue 10 clássicos retrô gratuitos e offline no CalculaTudoBox: Tênis Retrô, Travessia Urbana, Sudoku, Paciência, Serpente, Quebra-Blocos, Soma 2048, Campo Minado, Defensor Espacial e Encaixe." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br/games.html" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -31,7 +31,7 @@
       line-height: 1.5;
     }
     a { text-decoration: none; color: inherit; }
-    .container { max-width: 1020px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
 
     .top-bar {
       background: #090e1a;
@@ -90,24 +90,27 @@
     .games-nav {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-      margin: 20px 0;
+      gap: 8px;
+      margin: 18px 0;
     }
     .game-tab {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 10px;
-      border-radius: 12px;
+      padding: 10px 8px;
+      border-radius: 11px;
       cursor: pointer;
       text-align: center;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.83rem;
+      transition: 0.15s;
     }
+    .game-tab:hover { border-color: var(--primary); }
     .game-tab.active {
       background: var(--primary);
       border-color: #60a5fa;
       color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
     }
 
     .arcade-box {
@@ -132,7 +135,7 @@
     }
     .hud-scores { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 700; align-items: center; }
     .hud-scores span strong { color: #38bdf8; }
-    .hud-actions { display: flex; gap: 8px; align-items: center; }
+    .hud-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .diff-select {
       background: #1e293b;
@@ -161,23 +164,24 @@
       align-items: center;
       margin: 0 auto;
       touch-action: none;
+      overflow-x: auto;
     }
     canvas {
       background: #090e1a;
-      border: 2px solid #334155;
-      border-radius: 10px;
+      border: 2px solid #475569;
+      border-radius: 12px;
       max-width: 100%;
       height: auto;
       display: block;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     }
 
     .board-html {
       display: none;
       margin: 0 auto;
       user-select: none;
-      touch-action: none;
     }
-    .board-html.active { display: inline-grid; }
+    .board-html.active { display: block; }
 
     .mobile-controls {
       margin-top: 16px;
@@ -210,7 +214,9 @@
       color: var(--muted);
     }
 
+    /* Estilos 2048 */
     .grid-2048 {
+      display: inline-grid !important;
       gap: 8px;
       background: #0f172a;
       padding: 10px;
@@ -230,7 +236,10 @@
       font-size: 1.3rem;
       color: #f8fafc;
     }
+
+    /* Estilos Campo Minado */
     .grid-mine {
+      display: inline-grid !important;
       gap: 3px;
       background: #0f172a;
       padding: 8px;
@@ -252,6 +261,150 @@
     }
     .cell-mine.open { background: #0f172a; border: 1px solid #1e293b; cursor: default; }
 
+    /* Estilos Sudoku */
+    .sudoku-wrap {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid #475569;
+      display: inline-block;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .sudoku-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 36px);
+      background: #090e1a;
+      border: 2px solid #64748b;
+    }
+    .sudoku-cell {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #162033;
+      color: #38bdf8;
+    }
+    .sudoku-cell.fixed { color: #f8fafc; background: #1e293b; font-weight: 800; }
+    .sudoku-cell.selected { background: #2563eb !important; color: #fff !important; }
+    .sudoku-cell.highlight { background: #1e3a5f; }
+    .sudoku-cell.error { color: #f87171 !important; background: rgba(239, 68, 68, 0.2); }
+    .sudoku-cell:nth-child(3n) { border-right: 2px solid #94a3b8; }
+    .sudoku-cell:nth-child(9n) { border-right: none; }
+    .sudoku-row-border { border-bottom: 2px solid #94a3b8 !important; }
+    .sudoku-numpad {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .num-btn {
+      width: 34px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .num-btn:hover { background: var(--primary); }
+
+    /* Estilos Paciência (Mesa de Feltro Verde) */
+    .solitaire-table {
+      background: radial-gradient(circle at top, #15803d 0%, #14532d 65%, #052e16 100%);
+      border: 4px solid #78350f;
+      border-radius: 16px;
+      padding: 14px;
+      width: 100%;
+      max-width: 720px;
+      min-height: 460px;
+      margin: 0 auto;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.45), 0 12px 28px rgba(0,0,0,0.5);
+      text-align: left;
+    }
+    .sol-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .sol-stock-area, .sol-foundations {
+      display: flex;
+      gap: 8px;
+    }
+    .sol-tableau {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: start;
+    }
+    .sol-col {
+      min-height: 260px;
+      position: relative;
+    }
+    .playing-card {
+      width: 100%;
+      max-width: 82px;
+      height: 106px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      font-weight: 800;
+      user-select: none;
+    }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.black { color: #0f172a; }
+    .playing-card.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e40af 6px, #1e40af 12px);
+      border: 2px solid #e2e8f0;
+    }
+    .playing-card.slot {
+      background: rgba(0, 0, 0, 0.22);
+      border: 2px dashed rgba(255, 255, 255, 0.35);
+      box-shadow: none;
+      color: rgba(255,255,255,0.5);
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+    .playing-card.selected {
+      outline: 3px solid #facc15;
+      transform: translateY(-4px);
+      z-index: 10;
+    }
+    .sol-col .playing-card {
+      margin-top: -76px;
+    }
+    .sol-col .playing-card:first-child {
+      margin-top: 0;
+    }
+    .card-corner { font-size: 0.85rem; line-height: 1; }
+    .card-center { font-size: 1.55rem; text-align: center; }
+
+    @media (max-width: 560px) {
+      .playing-card { height: 84px; padding: 4px; }
+      .sol-col .playing-card { margin-top: -58px; }
+      .card-center { font-size: 1.2rem; }
+      .sudoku-grid { grid-template-columns: repeat(9, 32px); }
+      .sudoku-cell { width: 32px; height: 32px; font-size: 0.95rem; }
+    }
+
     footer {
       text-align: center;
       padding: 24px 0 36px;
@@ -270,7 +423,7 @@
         <a href="index.html">← Voltar às Calculadoras</a>
         <a href="https://dukeprecisa.com.br">Portal DuKêPrecisa</a>
       </div>
-      <span>Funciona 100% Offline no PWA</span>
+      <span>10 Jogos Offline Integrados ao PWA</span>
     </div>
   </div>
 
@@ -287,10 +440,15 @@
       <div class="ad-box">Espaço Reservado Google AdSense</div>
     </div>
 
+    <!-- Menu dos 10 Jogos -->
     <div class="games-nav" role="tablist">
-      <button type="button" class="game-tab active" onclick="selectGame('serpente', this)">🐍 Serpente Retrô</button>
+      <button type="button" class="game-tab active" onclick="selectGame('pong', this)">🏓 Tênis Retrô</button>
+      <button type="button" class="game-tab" onclick="selectGame('frogger', this)">🐸 Travessia Urbana</button>
+      <button type="button" class="game-tab" onclick="selectGame('sudoku', this)">🔢 Sudoku Rápido</button>
+      <button type="button" class="game-tab" onclick="selectGame('paciencia', this)">🃏 Paciência</button>
+      <button type="button" class="game-tab" onclick="selectGame('serpente', this)">🐍 Serpente Retrô</button>
       <button type="button" class="game-tab" onclick="selectGame('blocos', this)">🧱 Quebra-Blocos</button>
-      <button type="button" class="game-tab" onclick="selectGame('soma2048', this)">🔢 Soma 2048</button>
+      <button type="button" class="game-tab" onclick="selectGame('soma2048', this)">🎯 Soma 2048</button>
       <button type="button" class="game-tab" onclick="selectGame('minado', this)">💣 Campo Minado</button>
       <button type="button" class="game-tab" onclick="selectGame('espacial', this)">🚀 Defensor Espacial</button>
       <button type="button" class="game-tab" onclick="selectGame('encaixe', this)">🟦 Encaixe de Blocos</button>
@@ -299,16 +457,16 @@
     <section class="arcade-box">
       <div class="hud">
         <div class="hud-scores">
-          <span>Jogo: <strong id="hudGameName">Serpente Retrô</strong></span>
+          <span>Jogo: <strong id="hudGameName">Tênis Retrô</strong></span>
           <span>Nível: <strong id="hudLevel">1</strong></span>
           <span>Pontos: <strong id="hudScore">0</strong></span>
           <span>Recorde: <strong id="hudBest">0</strong></span>
         </div>
         <div class="hud-actions">
-          <select id="snakeDifficulty" class="diff-select" onchange="restartCurrentGame()" aria-label="Nível de Dificuldade da Serpente">
-            <option value="1">Nível 1 • Lento</option>
+          <select id="difficultySelect" class="diff-select" onchange="restartCurrentGame()" aria-label="Nível de Dificuldade">
+            <option value="1">Nível 1 • Fácil</option>
             <option value="2" selected>Nível 2 • Normal</option>
-            <option value="3">Nível 3 • Rápido</option>
+            <option value="3">Nível 3 • Difícil</option>
             <option value="4">Nível 4 • Veloz</option>
             <option value="5">Nível 5 • Turbo</option>
           </select>
@@ -317,7 +475,7 @@
       </div>
 
       <div class="canvas-holder" id="canvasHolder">
-        <canvas id="gameCanvas" width="360" height="360"></canvas>
+        <canvas id="gameCanvas" width="380" height="420"></canvas>
         <div id="boardHtml" class="board-html"></div>
       </div>
 
@@ -335,7 +493,7 @@
         </div>
       </div>
 
-      <p class="game-instructions" id="gameHelp">Use as setas do teclado, deslize o dedo ou use os botões acima.</p>
+      <p class="game-instructions" id="gameHelp">Use ◀ / ▶ ou arraste o dedo sobre a quadra para rebater a bola contra a CPU.</p>
     </section>
 
     <div class="ad-wrap" aria-label="Publicidade">
@@ -355,9 +513,9 @@
     const ctx = canvas.getContext('2d');
     const boardHtml = document.getElementById('boardHtml');
     const mobileControls = document.getElementById('mobileControls');
-    const snakeDiffSelect = document.getElementById('snakeDifficulty');
+    const diffSelect = document.getElementById('difficultySelect');
 
-    let currentGame = 'serpente';
+    let currentGame = 'pong';
     let loopTimer = null;
     let animFrame = null;
     let score = 0;
@@ -395,9 +553,13 @@
       boardHtml.className = 'board-html';
       boardHtml.innerHTML = '';
       mobileControls.style.display = 'flex';
-      snakeDiffSelect.style.display = currentGame === 'serpente' ? 'inline-block' : 'none';
+      diffSelect.style.display = ['serpente', 'pong', 'sudoku'].includes(currentGame) ? 'inline-block' : 'none';
 
       const names = {
+        pong: 'Tênis Retrô',
+        frogger: 'Travessia Urbana',
+        sudoku: 'Sudoku Rápido',
+        paciencia: 'Paciência Clássica',
         serpente: 'Serpente Retrô',
         blocos: 'Quebra-Blocos',
         soma2048: 'Soma 2048',
@@ -407,6 +569,10 @@
       };
       document.getElementById('hudGameName').textContent = names[currentGame];
 
+      if (currentGame === 'pong') startPong();
+      if (currentGame === 'frogger') startFrogger(1);
+      if (currentGame === 'sudoku') startSudoku();
+      if (currentGame === 'paciencia') startPaciencia();
       if (currentGame === 'serpente') startSerpente();
       if (currentGame === 'blocos') startBlocos(1);
       if (currentGame === 'soma2048') startSoma2048();
@@ -415,20 +581,686 @@
       if (currentGame === 'encaixe') startEncaixe();
     }
 
-    /* ==========================================
-       1. SERPENTE RETRÔ (5 NÍVEIS DE VELOCIDADE)
-       ========================================== */
+    /* ==========================================================
+       1. TÊNIS RETRÔ (PONG COM QUADRA DETALHADA E EFEITO NA BOLA)
+       ========================================================== */
+    let pongState = {};
+    function startPong() {
+      canvas.width = 380; canvas.height = 440;
+      const lvl = Math.min(3, Number(diffSelect.value || 2));
+      setHudLevel(lvl);
+      document.getElementById('gameHelp').textContent = 'Mova sua raquete azul com ◀ / ▶ ou deslizando o dedo sobre a quadra.';
+
+      pongState = {
+        px: 150, pw: 80,
+        cx: 150, cw: 80,
+        bx: 190, by: 220,
+        vx: 3.1 + lvl * 0.5,
+        vy: 3.6 + lvl * 0.6,
+        trail: [],
+        pScore: 0, cScore: 0,
+        cpuSpeed: 2.3 + lvl * 1.1
+      };
+
+      function drawCourt() {
+        // Gramado com faixas alternadas
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, '#065f46');
+        grad.addColorStop(0.5, '#047857');
+        grad.addColorStop(1, '#065f46');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Faixas de corte da grama
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        for (let y = 0; y < canvas.height; y += 44) {
+          ctx.fillRect(0, y, canvas.width, 22);
+        }
+
+        // Linhas brancas da quadra
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(18, 16, canvas.width - 36, canvas.height - 32);
+        ctx.beginPath();
+        ctx.moveTo(46, 16); ctx.lineTo(46, canvas.height - 16);
+        ctx.moveTo(canvas.width - 46, 16); ctx.lineTo(canvas.width - 46, canvas.height - 16);
+        ctx.moveTo(46, 115); ctx.lineTo(canvas.width - 46, 115);
+        ctx.moveTo(46, canvas.height - 115); ctx.lineTo(canvas.width - 46, canvas.height - 115);
+        ctx.moveTo(canvas.width / 2, 115); ctx.lineTo(canvas.width / 2, canvas.height - 115);
+        ctx.stroke();
+
+        // Rede central com textura
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fillRect(10, canvas.height / 2 - 4, canvas.width - 20, 8);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(10, canvas.height / 2); ctx.lineTo(canvas.width - 10, canvas.height / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Placar na quadra
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.font = '900 38px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pongState.cScore, canvas.width / 2, canvas.height / 2 - 22);
+        ctx.fillText(pongState.pScore, canvas.width / 2, canvas.height / 2 + 48);
+      }
+
+      function drawPaddle(x, y, w, mainColor, trimColor) {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.roundRect(x + 2, y + 4, w, 13, 6); ctx.fill();
+
+        const g = ctx.createLinearGradient(x, y, x, y + 13);
+        g.addColorStop(0, trimColor);
+        g.addColorStop(1, mainColor);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.roundRect(x, y, w, 13, 6); ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      function step() {
+        if (currentGame !== 'pong') return;
+        drawCourt();
+
+        pongState.trail.push({ x: pongState.bx, y: pongState.by });
+        if (pongState.trail.length > 7) pongState.trail.shift();
+
+        pongState.bx += pongState.vx;
+        pongState.by += pongState.vy;
+
+        if (pongState.bx < 22 || pongState.bx > canvas.width - 22) pongState.vx *= -1;
+
+        // IA CPU
+        const cpuCenter = pongState.cx + pongState.cw / 2;
+        if (cpuCenter < pongState.bx - 8) pongState.cx = Math.min(canvas.width - 18 - pongState.cw, pongState.cx + pongState.cpuSpeed);
+        if (cpuCenter > pongState.bx + 8) pongState.cx = Math.max(18, pongState.cx - pongState.cpuSpeed);
+
+        // Colisão raquete jogador (inferior)
+        if (pongState.by > canvas.height - 42 && pongState.by < canvas.height - 24 &&
+            pongState.bx > pongState.px - 6 && pongState.bx < pongState.px + pongState.pw + 6) {
+          const hit = (pongState.bx - (pongState.px + pongState.pw / 2)) / (pongState.pw / 2);
+          pongState.vx = hit * 4.8;
+          pongState.vy = -Math.abs(pongState.vy) * 1.02;
+        }
+
+        // Colisão raquete CPU (superior)
+        if (pongState.by < 42 && pongState.by > 24 &&
+            pongState.bx > pongState.cx - 6 && pongState.bx < pongState.cx + pongState.cw + 6) {
+          const hit = (pongState.bx - (pongState.cx + pongState.cw / 2)) / (pongState.cw / 2);
+          pongState.vx = hit * 4.5;
+          pongState.vy = Math.abs(pongState.vy);
+        }
+
+        // Ponto marcado
+        if (pongState.by < 0) {
+          pongState.pScore++;
+          updateScore(score + 25 * lvl);
+          pongState.bx = canvas.width / 2; pongState.by = canvas.height / 2;
+          pongState.vy = 3.8;
+        } else if (pongState.by > canvas.height) {
+          pongState.cScore++;
+          pongState.bx = canvas.width / 2; pongState.by = canvas.height / 2;
+          pongState.vy = -3.8;
+        }
+
+        // Rastro luminoso da bola de tênis
+        pongState.trail.forEach((pt, idx) => {
+          ctx.fillStyle = `rgba(250, 204, 21, ${(idx + 1) / 16})`;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 5 + idx * 0.4, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Bola de tênis amarela com costura branca
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(pongState.bx, pongState.by, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+
+        drawPaddle(pongState.cx, 24, pongState.cw, '#b91c1c', '#f87171');
+        drawPaddle(pongState.px, canvas.height - 37, pongState.pw, '#1d4ed8', '#60a5fa');
+
+        animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    /* ==========================================================
+       2. TRAVESSIA URBANA (FROGGER COM RIO, ESTRADA, CARROS E TRONCOS)
+       ========================================================== */
+    let frogState = {};
+    function startFrogger(level = 1) {
+      stopLoops();
+      canvas.width = 360; canvas.height = 440;
+      setHudLevel(level);
+      document.getElementById('gameHelp').textContent = `Fase ${level}: atravesse a avenida e salte sobre os troncos no rio até a margem superior!`;
+
+      const cell = 40; // 9 colunas x 11 linhas
+      const speedMult = 1 + (level - 1) * 0.25;
+
+      const lanes = [
+        { row: 1, type: 'water', speed: 1.2 * speedMult, items: [{x: 20, w: 95}, {x: 200, w: 95}] },
+        { row: 2, type: 'water', speed: -1.5 * speedMult, items: [{x: 50, w: 80}, {x: 220, w: 85}] },
+        { row: 3, type: 'water', speed: 1.0 * speedMult, items: [{x: 10, w: 110}, {x: 190, w: 110}] },
+        { row: 4, type: 'water', speed: -1.3 * speedMult, items: [{x: 40, w: 90}, {x: 210, w: 90}] },
+        // row 5 = calçada central segura
+        { row: 6, type: 'road', speed: -1.7 * speedMult, color: '#ef4444', items: [{x: 30, w: 54}, {x: 210, w: 54}] },
+        { row: 7, type: 'road', speed: 1.4 * speedMult, color: '#f59e0b', items: [{x: 60, w: 68}, {x: 240, w: 68}] },
+        { row: 8, type: 'road', speed: -2.0 * speedMult, color: '#38bdf8', items: [{x: 10, w: 50}, {x: 180, w: 50}] },
+        { row: 9, type: 'road', speed: 1.2 * speedMult, color: '#a855f7', items: [{x: 80, w: 56}, {x: 260, w: 56}] }
+      ];
+
+      frogState = {
+        level, cell,
+        fx: 160, fy: 10 * cell,
+        dir: 'UP',
+        lanes,
+        waveOffset: 0,
+        over: false
+      };
+
+      function drawBackground() {
+        // Margem chegada (row 0)
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, 0, canvas.width, cell);
+        ctx.fillStyle = '#fde047';
+        for (let x = 20; x < canvas.width; x += 80) {
+          ctx.fillRect(x, 8, 40, 24);
+        }
+
+        // Rio (rows 1 a 4)
+        const waterGrad = ctx.createLinearGradient(0, cell, 0, cell * 5);
+        waterGrad.addColorStop(0, '#0284c7');
+        waterGrad.addColorStop(1, '#0369a1');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, cell, canvas.width, cell * 4);
+
+        // Ondas animadas no rio
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        for (let r = 1; r <= 4; r++) {
+          for (let x = -40; x < canvas.width + 40; x += 60) {
+            const wx = x + ((frogState.waveOffset * (r % 2 === 0 ? 1 : -1)) % 60);
+            ctx.beginPath();
+            ctx.arc(wx, r * cell + 20, 12, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+          }
+        }
+
+        // Calçada central (row 5) e inicial (row 10)
+        [5, 10].forEach(r => {
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(0, r * cell, canvas.width, cell);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < canvas.width; x += 30) {
+            ctx.strokeRect(x, r * cell + 2, 30, cell - 4);
+          }
+        });
+
+        // Avenida asfaltada (rows 6 a 9)
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 6 * cell, canvas.width, cell * 4);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 12]);
+        for (let r = 7; r <= 9; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * cell); ctx.lineTo(canvas.width, r * cell);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      function drawLog(x, y, w) {
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.roundRect(x, y + 5, w, 30, 8); ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = '#92400e';
+        ctx.beginPath();
+        ctx.moveTo(x + 10, y + 14); ctx.lineTo(x + w - 10, y + 14);
+        ctx.moveTo(x + 16, y + 25); ctx.lineTo(x + w - 14, y + 25);
+        ctx.stroke();
+      }
+
+      function drawCar(x, y, w, color, dirRight) {
+        // Sombra e rodas
+        ctx.fillStyle = '#090e1a';
+        ctx.fillRect(x + 8, y + 4, 12, 32);
+        ctx.fillRect(x + w - 20, y + 4, 12, 32);
+
+        // Carroceria
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(x, y + 7, w, 26, 6); ctx.fill();
+
+        // Teto e para-brisa
+        ctx.fillStyle = '#0f172a';
+        const windX = dirRight ? x + w - 18 : x + 6;
+        ctx.fillRect(windX, y + 10, 12, 20);
+
+        // Faróis
+        ctx.fillStyle = '#fef08a';
+        const lightX = dirRight ? x + w - 3 : x;
+        ctx.fillRect(lightX, y + 10, 3, 5);
+        ctx.fillRect(lightX, y + 25, 3, 5);
+      }
+
+      function drawFrog(x, y) {
+        const cx = x + 20, cy = y + 20;
+        // Patas
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(cx - 12, cy - 8, 5, 0, Math.PI * 2);
+        ctx.arc(cx + 12, cy - 8, 5, 0, Math.PI * 2);
+        ctx.arc(cx - 12, cy + 10, 6, 0, Math.PI * 2);
+        ctx.arc(cx + 12, cy + 10, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Corpo
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(cx, cy, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2; ctx.stroke();
+
+        // Olhos
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx - 6, cy - 10, 4, 0, Math.PI * 2);
+        ctx.arc(cx + 6, cy - 10, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(cx - 6, cy - 11, 2, 0, Math.PI * 2);
+        ctx.arc(cx + 6, cy - 11, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function step() {
+        if (currentGame !== 'frogger' || frogState.over) return;
+        frogState.waveOffset += 0.4;
+        drawBackground();
+
+        let onLogSpeed = null;
+        const frogRow = Math.round(frogState.fy / cell);
+
+        frogState.lanes.forEach(lane => {
+          lane.items.forEach(item => {
+            item.x += lane.speed;
+            if (lane.speed > 0 && item.x > canvas.width) item.x = -item.w;
+            if (lane.speed < 0 && item.x + item.w < 0) item.x = canvas.width;
+
+            if (lane.type === 'water') {
+              drawLog(item.x, lane.row * cell, item.w);
+              if (frogRow === lane.row && frogState.fx + 26 > item.x && frogState.fx + 14 < item.x + item.w) {
+                onLogSpeed = lane.speed;
+              }
+            } else {
+              drawCar(item.x, lane.row * cell, item.w, lane.color, lane.speed > 0);
+              if (frogRow === lane.row && frogState.fx + 30 > item.x && frogState.fx + 10 < item.x + item.w) {
+                frogState.over = true;
+                drawGameOver('Atropelado! Clique em Reiniciar');
+              }
+            }
+          });
+        });
+
+        if (frogState.over) return;
+
+        // Verifica se caiu na água
+        if (frogRow >= 1 && frogRow <= 4) {
+          if (onLogSpeed !== null) {
+            frogState.fx += onLogSpeed;
+            if (frogState.fx < -10 || frogState.fx > canvas.width - 30) {
+              frogState.over = true;
+              drawGameOver('Caiu na água! Clique em Reiniciar');
+              return;
+            }
+          } else {
+            frogState.over = true;
+            drawGameOver('Caiu no rio! Clique em Reiniciar');
+            return;
+          }
+        }
+
+        // Chegou na margem superior
+        if (frogRow === 0) {
+          frogState.over = true;
+          updateScore(score + 100 * frogState.level);
+          drawGameOver(`Travessia Concluída! Fase ${frogState.level + 1}...`);
+          setTimeout(() => {
+            if (currentGame === 'frogger') startFrogger(frogState.level + 1);
+          }, 1200);
+          return;
+        }
+
+        drawFrog(frogState.fx, frogState.fy);
+        animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    /* ==========================================================
+       3. SUDOKU RÁPIDO (GERADOR AUTOMÁTICO + VALIDAÇÃO)
+       ========================================================== */
+    let sudokuSolution = [], sudokuPuzzle = [], sudokuFixed = [], selectedCell = { r: 0, c: 0 };
+
+    function generateSudokuBoard(holes) {
+      const base = [
+        [1,2,3,4,5,6,7,8,9],
+        [4,5,6,7,8,9,1,2,3],
+        [7,8,9,1,2,3,4,5,6],
+        [2,3,4,5,6,7,8,9,1],
+        [5,6,7,8,9,1,2,3,4],
+        [8,9,1,2,3,4,5,6,7],
+        [3,4,5,6,7,8,9,1,2],
+        [6,7,8,9,1,2,3,4,5],
+        [9,1,2,3,4,5,6,7,8]
+      ];
+      // Embaralha dígitos
+      const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+      const sol = base.map(row => row.map(v => nums[v - 1]));
+      const puz = sol.map(row => [...row]);
+      const fix = Array.from({length: 9}, () => Array(9).fill(true));
+
+      let removed = 0;
+      while (removed < holes) {
+        const r = Math.floor(Math.random() * 9), c = Math.floor(Math.random() * 9);
+        if (puz[r][c] !== 0) {
+          puz[r][c] = 0;
+          fix[r][c] = false;
+          removed++;
+        }
+      }
+      return { sol, puz, fix };
+    }
+
+    function startSudoku() {
+      canvas.style.display = 'none';
+      mobileControls.style.display = 'none';
+      boardHtml.className = 'board-html active';
+      const lvl = Math.min(3, Number(diffSelect.value || 2));
+      setHudLevel(lvl);
+      const holes = lvl === 1 ? 30 : (lvl === 2 ? 42 : 52);
+      document.getElementById('gameHelp').textContent = 'Toque em uma casa vazia e escolha um número de 1 a 9 (ou use o teclado).';
+
+      const gen = generateSudokuBoard(holes);
+      sudokuSolution = gen.sol;
+      sudokuPuzzle = gen.puz;
+      sudokuFixed = gen.fix;
+      selectedCell = { r: 0, c: 0 };
+      renderSudoku();
+    }
+
+    function selectSudokuCell(r, c) {
+      selectedCell = { r, c };
+      renderSudoku();
+    }
+
+    function inputSudokuNum(num) {
+      const { r, c } = selectedCell;
+      if (sudokuFixed[r][c]) return;
+      sudokuPuzzle[r][c] = num;
+      if (num !== 0 && num === sudokuSolution[r][c]) {
+        updateScore(score + 15);
+      }
+      renderSudoku();
+
+      const won = sudokuPuzzle.every((row, ri) => row.every((v, ci) => v === sudokuSolution[ri][ci]));
+      if (won) {
+        updateScore(score + 200);
+        setTimeout(() => alert('Parabéns! Você completou o Sudoku!'), 100);
+      }
+    }
+
+    function renderSudoku() {
+      let cellsHtml = '';
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const val = sudokuPuzzle[r][c];
+          const isFixed = sudokuFixed[r][c];
+          const isSel = selectedCell.r === r && selectedCell.c === c;
+          const sameBlock = Math.floor(r / 3) === Math.floor(selectedCell.r / 3) && Math.floor(c / 3) === Math.floor(selectedCell.c / 3);
+          const isHigh = r === selectedCell.r || c === selectedCell.c || sameBlock;
+          const isErr = val !== 0 && val !== sudokuSolution[r][c];
+          const rowBorder = (r === 2 || r === 5) ? 'sudoku-row-border' : '';
+
+          cellsHtml += `<div class="sudoku-cell ${isFixed ? 'fixed' : ''} ${isSel ? 'selected' : (isHigh ? 'highlight' : '')} ${isErr ? 'error' : ''} ${rowBorder}" onclick="selectSudokuCell(${r},${c})">${val || ''}</div>`;
+        }
+      }
+
+      let padHtml = '';
+      for (let n = 1; n <= 9; n++) {
+        padHtml += `<button type="button" class="num-btn" onclick="inputSudokuNum(${n})">${n}</button>`;
+      }
+      padHtml += `<button type="button" class="num-btn" style="width:54px;background:#7f1d1d;" onclick="inputSudokuNum(0)">⌫</button>`;
+
+      boardHtml.innerHTML = `
+        <div class="sudoku-wrap">
+          <div class="sudoku-grid">${cellsHtml}</div>
+          <div class="sudoku-numpad">${padHtml}</div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================
+       4. PACIÊNCIA CLÁSSICA (MESA DE FELTRO VERDE)
+       ========================================================== */
+    let solState = {};
+    const SUITS = [
+      { sym: '♠', color: 'black' },
+      { sym: '♥', color: 'red' },
+      { sym: '♦', color: 'red' },
+      { sym: '♣', color: 'black' }
+    ];
+    const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+    function startPaciencia() {
+      canvas.style.display = 'none';
+      mobileControls.style.display = 'none';
+      boardHtml.className = 'board-html active';
+      document.getElementById('gameHelp').textContent = 'Toque no monte para virar cartas. Toque em uma carta para selecioná-la e toque na coluna ou base de destino.';
+
+      const deck = [];
+      SUITS.forEach((s, si) => {
+        RANKS.forEach((rk, ri) => {
+          deck.push({ suit: s.sym, color: s.color, rank: rk, val: ri + 1, suitIdx: si, faceUp: false });
+        });
+      });
+      deck.sort(() => Math.random() - 0.5);
+
+      const tableau = [[], [], [], [], [], [], []];
+      for (let col = 0; col < 7; col++) {
+        for (let row = 0; row <= col; row++) {
+          const card = deck.pop();
+          if (row === col) card.faceUp = true;
+          tableau[col].push(card);
+        }
+      }
+
+      solState = {
+        stock: deck,
+        waste: [],
+        foundations: [[], [], [], []],
+        tableau,
+        selected: null // { from: 'waste' | 'tab', col: number, idx: number }
+      };
+      renderPaciencia();
+    }
+
+    function drawFromStock() {
+      solState.selected = null;
+      if (solState.stock.length > 0) {
+        const c = solState.stock.pop();
+        c.faceUp = true;
+        solState.waste.push(c);
+      } else {
+        while (solState.waste.length > 0) {
+          const c = solState.waste.pop();
+          c.faceUp = false;
+          solState.stock.push(c);
+        }
+      }
+      renderPaciencia();
+    }
+
+    function selectWasteCard() {
+      if (!solState.waste.length) return;
+      if (solState.selected && solState.selected.from === 'waste') {
+        solState.selected = null;
+      } else {
+        solState.selected = { from: 'waste' };
+      }
+      renderPaciencia();
+    }
+
+    function moveToFoundation(fIdx) {
+      if (!solState.selected) return;
+      let card = null;
+      if (solState.selected.from === 'waste') {
+        card = solState.waste[solState.waste.length - 1];
+      } else if (solState.selected.from === 'tab') {
+        const colArr = solState.tableau[solState.selected.col];
+        if (solState.selected.idx !== colArr.length - 1) return; // só carta do topo vai para base
+        card = colArr[colArr.length - 1];
+      }
+      if (!card) return;
+
+      const pile = solState.foundations[fIdx];
+      const expectedVal = pile.length + 1;
+      const sameSuit = pile.length === 0 || pile[0].suit === card.suit;
+
+      if (sameSuit && card.val === expectedVal) {
+        if (solState.selected.from === 'waste') solState.waste.pop();
+        else {
+          const colArr = solState.tableau[solState.selected.col];
+          colArr.pop();
+          if (colArr.length > 0) colArr[colArr.length - 1].faceUp = true;
+        }
+        pile.push(card);
+        solState.selected = null;
+        updateScore(score + 25);
+        renderPaciencia();
+      }
+    }
+
+    function clickTableauCard(colIdx, cardIdx) {
+      const colArr = solState.tableau[colIdx];
+      const targetCard = colArr[cardIdx];
+
+      // Se não há seleção, seleciona a carta (se estiver virada para cima)
+      if (!solState.selected) {
+        if (targetCard && targetCard.faceUp) {
+          solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
+          renderPaciencia();
+        }
+        return;
+      }
+
+      // Se clicou na mesma carta selecionada, desmarca
+      if (solState.selected.from === 'tab' && solState.selected.col === colIdx && solState.selected.idx === cardIdx) {
+        solState.selected = null;
+        renderPaciencia();
+        return;
+      }
+
+      // Tenta mover a carta/pilha selecionada para o topo desta coluna
+      let movingCards = [];
+      if (solState.selected.from === 'waste') {
+        movingCards = [solState.waste[solState.waste.length - 1]];
+      } else {
+        movingCards = solState.tableau[solState.selected.col].slice(solState.selected.idx);
+      }
+
+      const leadCard = movingCards[0];
+      const destTop = colArr[colArr.length - 1];
+
+      const validMove = (!destTop && leadCard.val === 13) ||
+                        (destTop && destTop.faceUp && destTop.color !== leadCard.color && destTop.val === leadCard.val + 1);
+
+      if (validMove) {
+        if (solState.selected.from === 'waste') {
+          solState.waste.pop();
+        } else {
+          const srcCol = solState.tableau[solState.selected.col];
+          srcCol.splice(solState.selected.idx);
+          if (srcCol.length > 0) srcCol[srcCol.length - 1].faceUp = true;
+        }
+        colArr.push(...movingCards);
+        solState.selected = null;
+        updateScore(score + 10);
+      } else if (targetCard && targetCard.faceUp) {
+        solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
+      } else {
+        solState.selected = null;
+      }
+      renderPaciencia();
+    }
+
+    function renderCardHtml(card, extraClass = '', onClickAttr = '') {
+      if (!card) return `<div class="playing-card slot ${extraClass}" ${onClickAttr}></div>`;
+      if (!card.faceUp) return `<div class="playing-card back ${extraClass}" ${onClickAttr}></div>`;
+      return `
+        <div class="playing-card ${card.color} ${extraClass}" ${onClickAttr}>
+          <div class="card-corner">${card.rank}${card.suit}</div>
+          <div class="card-center">${card.suit}</div>
+          <div class="card-corner" style="text-align:right;">${card.rank}${card.suit}</div>
+        </div>
+      `;
+    }
+
+    function renderPaciencia() {
+      const topWaste = solState.waste[solState.waste.length - 1];
+      const wasteSel = solState.selected && solState.selected.from === 'waste' ? 'selected' : '';
+
+      const stockHtml = solState.stock.length > 0
+        ? `<div class="playing-card back" style="width:74px;" onclick="drawFromStock()"></div>`
+        : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="drawFromStock()">↻</div>`;
+
+      const wasteHtml = topWaste
+        ? renderCardHtml(topWaste, wasteSel, `style="width:74px;" onclick="selectWasteCard()"`)
+        : `<div class="playing-card slot" style="width:74px;"></div>`;
+
+      const foundHtml = solState.foundations.map((pile, i) => {
+        const top = pile[pile.length - 1];
+        return top
+          ? renderCardHtml(top, '', `style="width:74px;" onclick="moveToFoundation(${i})"`)
+          : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="moveToFoundation(${i})">${SUITS[i].sym}</div>`;
+      }).join('');
+
+      const colsHtml = solState.tableau.map((col, ci) => {
+        if (col.length === 0) {
+          return `<div class="sol-col"><div class="playing-card slot" onclick="clickTableauCard(${ci}, 0)">K</div></div>`;
+        }
+        const cards = col.map((c, ri) => {
+          const isSel = solState.selected && solState.selected.from === 'tab' && solState.selected.col === ci && ri >= solState.selected.idx ? 'selected' : '';
+          return renderCardHtml(c, isSel, `onclick="clickTableauCard(${ci}, ${ri})"`);
+        }).join('');
+        return `<div class="sol-col">${cards}</div>`;
+      }).join('');
+
+      boardHtml.innerHTML = `
+        <div class="solitaire-table">
+          <div class="sol-top">
+            <div class="sol-stock-area">${stockHtml}${wasteHtml}</div>
+            <div class="sol-foundations">${foundHtml}</div>
+          </div>
+          <div class="sol-tableau">${colsHtml}</div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================
+       5. SERPENTE RETRÔ (5 NÍVEIS DE VELOCIDADE)
+       ========================================================== */
     let snakeState = {};
     function startSerpente() {
       canvas.width = 360; canvas.height = 360;
-      const level = Number(snakeDiffSelect.value || 2);
+      const level = Number(diffSelect.value || 2);
       setHudLevel(level);
-
-      // Velocidade em ms por nível: 1 (195ms) até 5 (65ms)
       const speeds = { 1: 195, 2: 145, 3: 110, 4: 85, 5: 65 };
       const pointsPerFood = level * 10;
 
-      document.getElementById('gameHelp').textContent = `Dificuldade Nível ${level}: cada fruta vale ${pointsPerFood} pts. Use setas, swipe ou botões.`;
+      document.getElementById('gameHelp').textContent = `Dificuldade Nível ${level}: cada fruta vale ${pointsPerFood} pts.`;
       const grid = 18;
       snakeState = {
         grid,
@@ -454,13 +1286,9 @@
       loopTimer = setInterval(() => {
         if (snakeState.over) return;
         snakeState.dir = snakeState.nextDir;
-        const head = {
-          x: snakeState.snake[0].x + snakeState.dir.x,
-          y: snakeState.snake[0].y + snakeState.dir.y
-        };
+        const head = { x: snakeState.snake[0].x + snakeState.dir.x, y: snakeState.snake[0].y + snakeState.dir.y };
         const max = canvas.width / grid;
-        if (head.x < 0 || head.y < 0 || head.x >= max || head.y >= max ||
-            snakeState.snake.some(s => s.x === head.x && s.y === head.y)) {
+        if (head.x < 0 || head.y < 0 || head.x >= max || head.y >= max || snakeState.snake.some(s => s.x === head.x && s.y === head.y)) {
           snakeState.over = true;
           drawGameOver('Fim de Jogo! Clique em Reiniciar');
           return;
@@ -476,38 +1304,23 @@
       }, speeds[level]);
     }
 
-    /* ==========================================
-       2. QUEBRA-BLOCOS (RESISTÊNCIA POR COR + NÍVEIS)
-       ========================================== */
+    /* ==========================================================
+       6. QUEBRA-BLOCOS (RESISTÊNCIA POR COR + NÍVEIS)
+       ========================================================== */
     let breakState = {};
-    const BRICK_COLORS = {
-      1: '#10b981', // Verde: 1 toque
-      2: '#3b82f6', // Azul: 2 toques
-      3: '#a855f7'  // Roxo: 3 toques
-    };
+    const BRICK_COLORS = { 1: '#10b981', 2: '#3b82f6', 3: '#a855f7' };
 
     function buildBricksForLevel(lvl) {
-      const cols = 6;
-      const rows = Math.min(6, 3 + lvl);
-      const bricks = [];
+      const cols = 6, rows = Math.min(6, 3 + lvl), bricks = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          // Padrão variado conforme o nível
           if (lvl === 2 && (c === 0 || c === 5) && r % 2 === 1) continue;
           if (lvl >= 3 && (r + c) % 4 === 0 && r > 1) continue;
-
           let hp = 1;
           if (r === 0 && lvl >= 2) hp = 3;
           else if (r === 0 || (r === 1 && lvl >= 2)) hp = 2;
           else if (lvl >= 3 && r === 2) hp = 2;
-
-          bricks.push({
-            x: c * 56 + 14,
-            y: r * 24 + 34,
-            w: 50,
-            h: 17,
-            hp
-          });
+          bricks.push({ x: c * 56 + 14, y: r * 24 + 34, w: 50, h: 17, hp });
         }
       }
       return bricks;
@@ -521,11 +1334,8 @@
 
       const speedBoost = Math.min(2.2, (level - 1) * 0.45);
       breakState = {
-        level,
-        px: 140,
-        pw: Math.max(62, 84 - (level - 1) * 4),
-        bx: 180,
-        by: 270,
+        level, px: 140, pw: Math.max(62, 84 - (level - 1) * 4),
+        bx: 180, by: 270,
         vx: (2.8 + speedBoost) * (Math.random() > 0.5 ? 1 : -1),
         vy: -(3.0 + speedBoost),
         bricks: buildBricksForLevel(level),
@@ -577,10 +1387,8 @@
 
         if (remaining === 0) {
           breakState.over = true;
-          drawGameOver(`Fase ${breakState.level} Concluída! Próxima fase...`);
-          setTimeout(() => {
-            if (currentGame === 'blocos') startBlocos(breakState.level + 1);
-          }, 1300);
+          drawGameOver(`Fase ${breakState.level} Concluída! Próxima...`);
+          setTimeout(() => { if (currentGame === 'blocos') startBlocos(breakState.level + 1); }, 1300);
           return;
         }
 
@@ -594,9 +1402,9 @@
       animFrame = requestAnimationFrame(step);
     }
 
-    /* ==========================================
-       3. SOMA 2048
-       ========================================== */
+    /* ==========================================================
+       7. SOMA 2048
+       ========================================================== */
     let grid2048 = [];
     function startSoma2048() {
       canvas.style.display = 'none';
@@ -606,7 +1414,6 @@
       addTile2048(); addTile2048();
       render2048();
     }
-
     function addTile2048() {
       const empty = [];
       for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (grid2048[r][c] === 0) empty.push({r, c});
@@ -614,23 +1421,17 @@
       const pick = empty[Math.floor(Math.random() * empty.length)];
       grid2048[pick.r][pick.c] = Math.random() < 0.9 ? 2 : 4;
     }
-
     function move2048(dir) {
       let moved = false;
       const slide = row => {
         let arr = row.filter(v => v !== 0);
         for (let i = 0; i < arr.length - 1; i++) {
-          if (arr[i] === arr[i + 1]) {
-            arr[i] *= 2;
-            updateScore(score + arr[i]);
-            arr[i + 1] = 0;
-          }
+          if (arr[i] === arr[i + 1]) { arr[i] *= 2; updateScore(score + arr[i]); arr[i + 1] = 0; }
         }
         arr = arr.filter(v => v !== 0);
         while (arr.length < 4) arr.push(0);
         return arr;
       };
-
       for (let i = 0; i < 4; i++) {
         let line = [];
         for (let j = 0; j < 4; j++) {
@@ -651,17 +1452,14 @@
       }
       if (moved) { addTile2048(); render2048(); }
     }
-
     function render2048() {
       const colors = { 0:'#1e293b', 2:'#334155', 4:'#475569', 8:'#0284c7', 16:'#0369a1', 32:'#059669', 64:'#047857', 128:'#d97706', 256:'#b45309', 512:'#7c3aed', 1024:'#6d28d9', 2048:'#dc2626' };
-      boardHtml.innerHTML = grid2048.flat().map(v =>
-        `<div class="cell-2048" style="background:${colors[v] || '#dc2626'}">${v || ''}</div>`
-      ).join('');
+      boardHtml.innerHTML = grid2048.flat().map(v => `<div class="cell-2048" style="background:${colors[v] || '#dc2626'}">${v || ''}</div>`).join('');
     }
 
-    /* ==========================================
-       4. CAMPO MINADO
-       ========================================== */
+    /* ==========================================================
+       8. CAMPO MINADO
+       ========================================================== */
     let mineBoard = [], mineOver = false;
     function startMinado() {
       canvas.style.display = 'none';
@@ -676,288 +1474,135 @@
         const r = Math.floor(Math.random() * size), c = Math.floor(Math.random() * size);
         if (!mineBoard[r][c].mine) { mineBoard[r][c].mine = true; placed++; }
       }
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          let n = 0;
-          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-            if (mineBoard[r + dr] && mineBoard[r + dr][c + dc] && mineBoard[r + dr][c + dc].mine) n++;
-          }
-          mineBoard[r][c].count = n;
-        }
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        let n = 0;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (mineBoard[r + dr]?.[c + dc]?.mine) n++;
+        mineBoard[r][c].count = n;
       }
       renderMinado();
     }
-
     function openMineCell(r, c) {
       if (mineOver || mineBoard[r][c].open || mineBoard[r][c].flag) return;
       const cell = mineBoard[r][c];
       cell.open = true;
-      if (cell.mine) {
-        mineOver = true;
-        mineBoard.flat().forEach(x => { if (x.mine) x.open = true; });
-        renderMinado();
-        return;
-      }
+      if (cell.mine) { mineOver = true; mineBoard.flat().forEach(x => { if (x.mine) x.open = true; }); renderMinado(); return; }
       updateScore(score + 5);
-      if (cell.count === 0) {
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          if (mineBoard[r + dr] && mineBoard[r + dr][c + dc]) openMineCell(r + dr, c + dc);
-        }
-      }
+      if (cell.count === 0) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (mineBoard[r + dr]?.[c + dc]) openMineCell(r + dr, c + dc);
       renderMinado();
     }
-
-    function toggleMineFlag(e, r, c) {
-      e.preventDefault();
-      if (mineOver || mineBoard[r][c].open) return;
-      mineBoard[r][c].flag = !mineBoard[r][c].flag;
-      renderMinado();
-    }
-
+    function toggleMineFlag(e, r, c) { e.preventDefault(); if (!mineOver && !mineBoard[r][c].open) { mineBoard[r][c].flag = !mineBoard[r][c].flag; renderMinado(); } }
     function renderMinado() {
       boardHtml.innerHTML = mineBoard.map((row, r) => row.map((cell, c) => {
-        let txt = '';
-        if (cell.open) txt = cell.mine ? '💥' : (cell.count || '');
-        else if (cell.flag) txt = '🚩';
+        let txt = cell.open ? (cell.mine ? '💥' : (cell.count || '')) : (cell.flag ? '🚩' : '');
         return `<div class="cell-mine ${cell.open ? 'open' : ''}" onclick="openMineCell(${r},${c})" oncontextmenu="toggleMineFlag(event,${r},${c})">${txt}</div>`;
       }).join('')).join('');
     }
 
-    /* ==========================================
-       5. DEFENSOR ESPACIAL (FORMAS DIFERENTES POR NÍVEL)
-       ========================================== */
+    /* ==========================================================
+       9. DEFENSOR ESPACIAL (FORMAS DIFERENTES POR NÍVEL)
+       ========================================================== */
     let spaceState = {};
     function drawAlienByLevel(x, y, lvl) {
       const form = ((lvl - 1) % 4) + 1;
       if (form === 1) {
-        // Nível 1: Discos / Cápsulas Verdes
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        ctx.ellipse(x + 12, y + 8, 12, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#a7f3d0';
-        ctx.fillRect(x + 7, y + 4, 10, 3);
+        ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.ellipse(x + 12, y + 8, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a7f3d0'; ctx.fillRect(x + 7, y + 4, 10, 3);
       } else if (form === 2) {
-        // Nível 2: Losangos Roxos
-        ctx.fillStyle = '#a855f7';
-        ctx.beginPath();
-        ctx.moveTo(x + 12, y);
-        ctx.lineTo(x + 24, y + 8);
-        ctx.lineTo(x + 12, y + 16);
-        ctx.lineTo(x, y + 8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#f3e8ff';
-        ctx.beginPath(); ctx.arc(x + 12, y + 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.moveTo(x + 12, y); ctx.lineTo(x + 24, y + 8); ctx.lineTo(x + 12, y + 16); ctx.lineTo(x, y + 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f3e8ff'; ctx.beginPath(); ctx.arc(x + 12, y + 8, 3, 0, Math.PI * 2); ctx.fill();
       } else if (form === 3) {
-        // Nível 3: Interceptadores Triangulares Laranjas
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 24, y);
-        ctx.lineTo(x + 12, y + 17);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(x + 9, y + 2, 6, 4);
+        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y); ctx.lineTo(x + 12, y + 17); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(x + 9, y + 2, 6, 4);
       } else {
-        // Nível 4+: Cruzadores Hexagonais Vermelhos
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.moveTo(x + 6, y);
-        ctx.lineTo(x + 18, y);
-        ctx.lineTo(x + 24, y + 8);
-        ctx.lineTo(x + 18, y + 16);
-        ctx.lineTo(x + 6, y + 16);
-        ctx.lineTo(x, y + 8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x + 6, y + 6, 4, 4);
-        ctx.fillRect(x + 14, y + 6, 4, 4);
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 18, y); ctx.lineTo(x + 24, y + 8); ctx.lineTo(x + 18, y + 16); ctx.lineTo(x + 6, y + 16); ctx.lineTo(x, y + 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 6, y + 6, 4, 4); ctx.fillRect(x + 14, y + 6, 4, 4);
       }
     }
-
     function startEspacial(level = 1) {
       stopLoops();
       canvas.width = 360; canvas.height = 400;
       setHudLevel(level);
-      const enemyNames = ['Discos Verdes', 'Losangos Roxos', 'Caças Triangulares', 'Cruzadores Vermelhos'];
-      const currentEnemyType = enemyNames[(level - 1) % enemyNames.length];
-      document.getElementById('gameHelp').textContent = `Onda ${level} (${currentEnemyType}): mova com ◀ / ▶ e atire com "Ação / Girar".`;
-
-      const rows = Math.min(4, 2 + Math.ceil(level / 2));
-      const aliens = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < 6; c++) {
-          aliens.push({ x: c * 48 + 30, y: r * 30 + 28, alive: true });
-        }
-      }
-
-      spaceState = {
-        level,
-        shipX: 165,
-        bullets: [],
-        aliens,
-        dir: 1,
-        speed: 1.0 + (level - 1) * 0.35,
-        over: false
-      };
+      document.getElementById('gameHelp').textContent = `Onda ${level}: mova com ◀ / ▶ e atire com "Ação / Girar".`;
+      const rows = Math.min(4, 2 + Math.ceil(level / 2)), aliens = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) aliens.push({ x: c * 48 + 30, y: r * 30 + 28, alive: true });
+      spaceState = { level, shipX: 165, bullets: [], aliens, dir: 1, speed: 1.0 + (level - 1) * 0.35, over: false };
 
       function step() {
         if (currentGame !== 'espacial' || spaceState.over) return;
-        ctx.fillStyle = '#090e1a';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        let hitEdge = false;
-        let aliveCount = 0;
+        ctx.fillStyle = '#090e1a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        let hitEdge = false, aliveCount = 0;
         spaceState.aliens.forEach(a => {
           if (!a.alive) return;
-          aliveCount++;
-          a.x += spaceState.dir * spaceState.speed;
+          aliveCount++; a.x += spaceState.dir * spaceState.speed;
           if (a.x < 12 || a.x > canvas.width - 34) hitEdge = true;
           if (a.y > canvas.height - 55) spaceState.over = true;
           drawAlienByLevel(a.x, a.y, spaceState.level);
         });
-
-        if (hitEdge) {
-          spaceState.dir *= -1;
-          spaceState.aliens.forEach(a => a.y += 14);
-        }
-        if (spaceState.over) {
-          drawGameOver('Invasão concluída! Clique em Reiniciar');
-          return;
-        }
+        if (hitEdge) { spaceState.dir *= -1; spaceState.aliens.forEach(a => a.y += 14); }
+        if (spaceState.over) { drawGameOver('Invasão concluída! Clique em Reiniciar'); return; }
         if (aliveCount === 0) {
           spaceState.over = true;
           drawGameOver(`Onda ${spaceState.level} Vencida! Próxima frota...`);
-          setTimeout(() => {
-            if (currentGame === 'espacial') startEspacial(spaceState.level + 1);
-          }, 1300);
+          setTimeout(() => { if (currentGame === 'espacial') startEspacial(spaceState.level + 1); }, 1300);
           return;
         }
-
         spaceState.bullets.forEach(b => b.y -= 6.5);
         spaceState.bullets = spaceState.bullets.filter(b => b.y > 0);
         spaceState.bullets.forEach(b => {
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillRect(b.x, b.y, 4, 10);
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(b.x, b.y, 4, 10);
           spaceState.aliens.forEach(a => {
-            if (a.alive && b.x > a.x - 2 && b.x < a.x + 26 && b.y > a.y && b.y < a.y + 18) {
-              a.alive = false;
-              b.y = -20;
-              updateScore(score + 20 * spaceState.level);
-            }
+            if (a.alive && b.x > a.x - 2 && b.x < a.x + 26 && b.y > a.y && b.y < a.y + 18) { a.alive = false; b.y = -20; updateScore(score + 20 * spaceState.level); }
           });
         });
-
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.moveTo(spaceState.shipX + 15, canvas.height - 34);
-        ctx.lineTo(spaceState.shipX, canvas.height - 14);
-        ctx.lineTo(spaceState.shipX + 30, canvas.height - 14);
-        ctx.fill();
-
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(spaceState.shipX + 15, canvas.height - 34); ctx.lineTo(spaceState.shipX, canvas.height - 14); ctx.lineTo(spaceState.shipX + 30, canvas.height - 14); ctx.fill();
         animFrame = requestAnimationFrame(step);
       }
       animFrame = requestAnimationFrame(step);
     }
 
-    /* ==========================================
-       6. ENCAIXE DE BLOCOS
-       ========================================== */
+    /* ==========================================================
+       10. ENCAIXE DE BLOCOS
+       ========================================================== */
     let tetState = {};
-    const SHAPES = [
-      [[1,1,1,1]],
-      [[1,1],[1,1]],
-      [[0,1,0],[1,1,1]],
-      [[1,0,0],[1,1,1]],
-      [[0,0,1],[1,1,1]]
-    ];
+    const SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
     function startEncaixe() {
       canvas.width = 240; canvas.height = 384;
       document.getElementById('gameHelp').textContent = 'Setas ◀ / ▶ movem, ▼ acelera e "Ação / Girar" rotaciona a peça.';
       const cols = 10, rows = 16;
-      tetState = {
-        cols, rows, sz: 24,
-        board: Array.from({length: rows}, () => Array(cols).fill(0)),
-        piece: null, px: 3, py: 0, over: false
-      };
+      tetState = { cols, rows, sz: 24, board: Array.from({length: rows}, () => Array(cols).fill(0)), piece: null, px: 3, py: 0, over: false };
       spawnPiece();
       loopTimer = setInterval(() => {
         if (tetState.over) return;
-        if (!movePiece(0, 1)) {
-          mergePiece();
-          clearLines();
-          spawnPiece();
-        }
+        if (!movePiece(0, 1)) { mergePiece(); clearLines(); spawnPiece(); }
         drawEncaixe();
       }, 420);
       drawEncaixe();
     }
-
     function spawnPiece() {
       const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-      tetState.piece = s.map(r => [...r]);
-      tetState.px = 3; tetState.py = 0;
-      if (collides(tetState.px, tetState.py, tetState.piece)) {
-        tetState.over = true;
-        drawGameOver('Topo atingido!');
-      }
+      tetState.piece = s.map(r => [...r]); tetState.px = 3; tetState.py = 0;
+      if (collides(tetState.px, tetState.py, tetState.piece)) { tetState.over = true; drawGameOver('Topo atingido!'); }
     }
-
     function collides(nx, ny, p) {
-      for (let r = 0; r < p.length; r++) {
-        for (let c = 0; c < p[r].length; c++) {
-          if (!p[r][c]) continue;
-          const bx = nx + c, by = ny + r;
-          if (bx < 0 || bx >= tetState.cols || by >= tetState.rows || (tetState.board[by] && tetState.board[by][bx])) return true;
-        }
+      for (let r = 0; r < p.length; r++) for (let c = 0; c < p[r].length; c++) {
+        if (!p[r][c]) continue;
+        const bx = nx + c, by = ny + r;
+        if (bx < 0 || bx >= tetState.cols || by >= tetState.rows || tetState.board[by]?.[bx]) return true;
       }
       return false;
     }
-
-    function movePiece(dx, dy) {
-      if (!collides(tetState.px + dx, tetState.py + dy, tetState.piece)) {
-        tetState.px += dx; tetState.py += dy;
-        return true;
-      }
-      return false;
-    }
-
-    function rotatePiece() {
-      const rot = tetState.piece[0].map((_, i) => tetState.piece.map(row => row[i]).reverse());
-      if (!collides(tetState.px, tetState.py, rot)) tetState.piece = rot;
-    }
-
-    function mergePiece() {
-      tetState.piece.forEach((row, r) => row.forEach((v, c) => {
-        if (v) tetState.board[tetState.py + r][tetState.px + c] = 1;
-      }));
-    }
-
+    function movePiece(dx, dy) { if (!collides(tetState.px + dx, tetState.py + dy, tetState.piece)) { tetState.px += dx; tetState.py += dy; return true; } return false; }
+    function rotatePiece() { const rot = tetState.piece[0].map((_, i) => tetState.piece.map(row => row[i]).reverse()); if (!collides(tetState.px, tetState.py, rot)) tetState.piece = rot; }
+    function mergePiece() { tetState.piece.forEach((row, r) => row.forEach((v, c) => { if (v) tetState.board[tetState.py + r][tetState.px + c] = 1; })); }
     function clearLines() {
-      for (let r = tetState.rows - 1; r >= 0; r--) {
-        if (tetState.board[r].every(v => v === 1)) {
-          tetState.board.splice(r, 1);
-          tetState.board.unshift(Array(tetState.cols).fill(0));
-          updateScore(score + 100);
-          r++;
-        }
-      }
+      for (let r = tetState.rows - 1; r >= 0; r--) if (tetState.board[r].every(v => v === 1)) { tetState.board.splice(r, 1); tetState.board.unshift(Array(tetState.cols).fill(0)); updateScore(score + 100); r++; }
     }
-
     function drawEncaixe() {
       if (tetState.over) return;
       const sz = tetState.sz;
-      ctx.fillStyle = '#090e1a';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      tetState.board.forEach((row, r) => row.forEach((v, c) => {
-        if (v) { ctx.fillStyle = '#3b82f6'; ctx.fillRect(c * sz + 1, r * sz + 1, sz - 2, sz - 2); }
-      }));
-      tetState.piece.forEach((row, r) => row.forEach((v, c) => {
-        if (v) { ctx.fillStyle = '#f59e0b'; ctx.fillRect((tetState.px + c) * sz + 1, (tetState.py + r) * sz + 1, sz - 2, sz - 2); }
-      }));
+      ctx.fillStyle = '#090e1a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      tetState.board.forEach((row, r) => row.forEach((v, c) => { if (v) { ctx.fillStyle = '#3b82f6'; ctx.fillRect(c * sz + 1, r * sz + 1, sz - 2, sz - 2); } }));
+      tetState.piece.forEach((row, r) => row.forEach((v, c) => { if (v) { ctx.fillStyle = '#f59e0b'; ctx.fillRect((tetState.px + c) * sz + 1, (tetState.py + r) * sz + 1, sz - 2, sz - 2); } }));
     }
 
     function drawGameOver(msg) {
@@ -969,9 +1614,21 @@
       ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
     }
 
-    /* CONTROLES UNIFICADOS */
+    /* ==========================================================
+       CONTROLES UNIFICADOS (TECLADO + TOQUE + SWIPE)
+       ========================================================== */
     function handleInput(cmd) {
-      if (currentGame === 'serpente') {
+      if (currentGame === 'pong') {
+        if (cmd === 'LEFT') pongState.px = Math.max(18, pongState.px - 32);
+        if (cmd === 'RIGHT') pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 32);
+      } else if (currentGame === 'frogger') {
+        if (frogState.over) return;
+        const c = frogState.cell;
+        if (cmd === 'UP') frogState.fy = Math.max(0, frogState.fy - c);
+        if (cmd === 'DOWN') frogState.fy = Math.min(10 * c, frogState.fy + c);
+        if (cmd === 'LEFT') frogState.fx = Math.max(0, frogState.fx - c);
+        if (cmd === 'RIGHT') frogState.fx = Math.min(canvas.width - c, frogState.fx + c);
+      } else if (currentGame === 'serpente') {
         if (cmd === 'UP' && snakeState.dir.y === 0) snakeState.nextDir = {x: 0, y: -1};
         if (cmd === 'DOWN' && snakeState.dir.y === 0) snakeState.nextDir = {x: 0, y: 1};
         if (cmd === 'LEFT' && snakeState.dir.x === 0) snakeState.nextDir = {x: -1, y: 0};
@@ -994,6 +1651,8 @@
     }
 
     document.addEventListener('keydown', e => {
+      if (currentGame === 'sudoku' && e.key >= '1' && e.key <= '9') { inputSudokuNum(Number(e.key)); return; }
+      if (currentGame === 'sudoku' && (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0')) { inputSudokuNum(0); return; }
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
       if (e.key === 'ArrowUp') handleInput('UP');
       if (e.key === 'ArrowDown') handleInput('DOWN');
@@ -1013,16 +1672,14 @@
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        handleInput(dx > 0 ? 'RIGHT' : 'LEFT');
-      } else {
-        handleInput(dy > 0 ? 'DOWN' : 'UP');
-      }
+      if (Math.abs(dx) > Math.abs(dy)) handleInput(dx > 0 ? 'RIGHT' : 'LEFT');
+      else handleInput(dy > 0 ? 'DOWN' : 'UP');
     }, { passive: true });
 
     canvas.addEventListener('touchmove', e => {
       const rect = canvas.getBoundingClientRect();
       const tx = e.touches[0].clientX - rect.left;
+      if (currentGame === 'pong') pongState.px = Math.max(18, Math.min(canvas.width - 18 - pongState.pw, tx - pongState.pw / 2));
       if (currentGame === 'blocos') breakState.px = Math.max(0, Math.min(canvas.width - breakState.pw, tx - breakState.pw / 2));
       if (currentGame === 'espacial') spaceState.shipX = Math.max(0, Math.min(canvas.width - 30, tx - 15));
     }, { passive: true });
