@@ -586,14 +586,14 @@
     }
 
     /* ==========================================================
-       1. TÊNIS RETRÔ (EQUILIBRADO + SAQUE COM PAUSA DE PREPARAÇÃO)
+       1. TÊNIS RETRÔ (5 NÍVEIS PROGRESSIVOS + VELOCIDADE APRIMORADA)
        ========================================================== */
     let pongState = {};
     const keysPressed = { ArrowLeft: false, ArrowRight: false };
 
     function startPong() {
       canvas.width = 380; canvas.height = 440;
-      const lvl = Math.min(3, Number(diffSelect.value || 2));
+      const lvl = Number(diffSelect.value || 2);
       setHudLevel(lvl);
       document.getElementById('gameHelp').textContent = 'Mova sua raquete azul com ◀ / ▶ ou deslizando o dedo. Apenas seus pontos contam para o Recorde!';
 
@@ -601,7 +601,7 @@
       document.getElementById('hudScore').textContent = '0';
       document.getElementById('hudBest').textContent = localStorage.getItem(getBestStorageKey('pong')) || '0';
 
-      const baseVy = 2.4 + lvl * 0.35;
+      const baseVy = 3.2 + lvl * 0.45;
 
       pongState = {
         px: 150, pw: 84,
@@ -610,11 +610,11 @@
         vx: 0,
         vy: 0,
         baseVy,
-        serveTimer: 70,
+        serveTimer: 65,
         serveDir: 1,
         trail: [],
         pScore: 0, cScore: 0,
-        cpuSpeed: 1.7 + lvl * 0.65
+        cpuSpeed: 2.2 + lvl * 0.75
       };
 
       function resetBall(dirToPlayer) {
@@ -623,7 +623,7 @@
         pongState.vx = 0;
         pongState.vy = 0;
         pongState.trail = [];
-        pongState.serveTimer = 65;
+        pongState.serveTimer = 60;
         pongState.serveDir = dirToPlayer;
       }
 
@@ -686,14 +686,14 @@
         if (currentGame !== 'pong') return;
         drawCourt();
 
-        if (keysPressed.ArrowLeft) pongState.px = Math.max(18, pongState.px - 6.2);
-        if (keysPressed.ArrowRight) pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 6.2);
+        if (keysPressed.ArrowLeft) pongState.px = Math.max(18, pongState.px - 6.8);
+        if (keysPressed.ArrowRight) pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 6.8);
 
         if (pongState.serveTimer > 0) {
           pongState.serveTimer--;
           if (pongState.serveTimer === 0) {
             const angle = (Math.random() * 1.4 - 0.7);
-            pongState.vx = angle * 2.2;
+            pongState.vx = angle * 2.5;
             pongState.vy = pongState.baseVy * pongState.serveDir;
           }
         } else {
@@ -707,7 +707,7 @@
         if (pongState.bx < 22 || pongState.bx > canvas.width - 22) pongState.vx *= -1;
 
         const cpuCenter = pongState.cx + pongState.cw / 2;
-        if (pongState.vy < 0 && pongState.by < canvas.height * 0.72) {
+        if (pongState.vy < 0 && pongState.by < canvas.height * 0.74) {
           if (cpuCenter < pongState.bx - 16) {
             pongState.cx = Math.min(canvas.width - 18 - pongState.cw, pongState.cx + pongState.cpuSpeed);
           } else if (cpuCenter > pongState.bx + 16) {
@@ -716,7 +716,7 @@
         } else {
           const mid = (canvas.width - pongState.cw) / 2;
           if (Math.abs(pongState.cx - mid) > 3) {
-            pongState.cx += pongState.cx < mid ? 1.1 : -1.1;
+            pongState.cx += pongState.cx < mid ? 1.2 : -1.2;
           }
         }
 
@@ -725,8 +725,8 @@
             pongState.by > canvas.height - 42 && pongState.by < canvas.height - 24 &&
             pongState.bx > pongState.px - 6 && pongState.bx < pongState.px + pongState.pw + 6) {
           const hit = (pongState.bx - (pongState.px + pongState.pw / 2)) / (pongState.pw / 2);
-          pongState.vx = hit * 5.2;
-          pongState.vy = Math.max(-6.8, -Math.abs(pongState.vy) * 1.03);
+          pongState.vx = hit * 5.8;
+          pongState.vy = Math.max(-8.8, -Math.abs(pongState.vy) * 1.05);
         }
 
         // Colisão raquete CPU (superior)
@@ -734,8 +734,8 @@
             pongState.by < 42 && pongState.by > 24 &&
             pongState.bx > pongState.cx - 6 && pongState.bx < pongState.cx + pongState.cw + 6) {
           const hit = (pongState.bx - (pongState.cx + pongState.cw / 2)) / (pongState.cw / 2);
-          pongState.vx = hit * 4.2;
-          pongState.vy = Math.min(6.8, Math.abs(pongState.vy) * 1.02);
+          pongState.vx = hit * 4.8;
+          pongState.vy = Math.min(8.8, Math.abs(pongState.vy) * 1.04);
         }
 
         // Ponto APENAS quando a bola passa pela CPU (topo: by < 0)
