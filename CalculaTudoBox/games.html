@@ -586,9 +586,11 @@
     }
 
     /* ==========================================================
-       1. TÊNIS RETRÔ (PONG - RECORDE EXCLUSIVO DO JOGADOR HUMANO)
+       1. TÊNIS RETRÔ (EQUILIBRADO + SAQUE COM PAUSA DE PREPARAÇÃO)
        ========================================================== */
     let pongState = {};
+    const keysPressed = { ArrowLeft: false, ArrowRight: false };
+
     function startPong() {
       canvas.width = 380; canvas.height = 440;
       const lvl = Math.min(3, Number(diffSelect.value || 2));
@@ -599,16 +601,31 @@
       document.getElementById('hudScore').textContent = '0';
       document.getElementById('hudBest').textContent = localStorage.getItem(getBestStorageKey('pong')) || '0';
 
+      const baseVy = 2.4 + lvl * 0.35;
+
       pongState = {
-        px: 150, pw: 80,
+        px: 150, pw: 84,
         cx: 150, cw: 80,
         bx: 190, by: 220,
-        vx: 3.1 + lvl * 0.5,
-        vy: 3.6 + lvl * 0.6,
+        vx: 0,
+        vy: 0,
+        baseVy,
+        serveTimer: 70,
+        serveDir: 1,
         trail: [],
         pScore: 0, cScore: 0,
-        cpuSpeed: 2.3 + lvl * 1.1
+        cpuSpeed: 1.7 + lvl * 0.65
       };
+
+      function resetBall(dirToPlayer) {
+        pongState.bx = canvas.width / 2;
+        pongState.by = canvas.height / 2;
+        pongState.vx = 0;
+        pongState.vy = 0;
+        pongState.trail = [];
+        pongState.serveTimer = 65;
+        pongState.serveDir = dirToPlayer;
+      }
 
       function drawCourt() {
         const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -669,49 +686,66 @@
         if (currentGame !== 'pong') return;
         drawCourt();
 
-        pongState.trail.push({ x: pongState.bx, y: pongState.by });
-        if (pongState.trail.length > 7) pongState.trail.shift();
+        if (keysPressed.ArrowLeft) pongState.px = Math.max(18, pongState.px - 6.2);
+        if (keysPressed.ArrowRight) pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 6.2);
 
-        pongState.bx += pongState.vx;
-        pongState.by += pongState.vy;
+        if (pongState.serveTimer > 0) {
+          pongState.serveTimer--;
+          if (pongState.serveTimer === 0) {
+            const angle = (Math.random() * 1.4 - 0.7);
+            pongState.vx = angle * 2.2;
+            pongState.vy = pongState.baseVy * pongState.serveDir;
+          }
+        } else {
+          pongState.trail.push({ x: pongState.bx, y: pongState.by });
+          if (pongState.trail.length > 7) pongState.trail.shift();
+
+          pongState.bx += pongState.vx;
+          pongState.by += pongState.vy;
+        }
 
         if (pongState.bx < 22 || pongState.bx > canvas.width - 22) pongState.vx *= -1;
 
         const cpuCenter = pongState.cx + pongState.cw / 2;
-        if (cpuCenter < pongState.bx - 8) pongState.cx = Math.min(canvas.width - 18 - pongState.cw, pongState.cx + pongState.cpuSpeed);
-        if (cpuCenter > pongState.bx + 8) pongState.cx = Math.max(18, pongState.cx - pongState.cpuSpeed);
+        if (pongState.vy < 0 && pongState.by < canvas.height * 0.72) {
+          if (cpuCenter < pongState.bx - 16) {
+            pongState.cx = Math.min(canvas.width - 18 - pongState.cw, pongState.cx + pongState.cpuSpeed);
+          } else if (cpuCenter > pongState.bx + 16) {
+            pongState.cx = Math.max(18, pongState.cx - pongState.cpuSpeed);
+          }
+        } else {
+          const mid = (canvas.width - pongState.cw) / 2;
+          if (Math.abs(pongState.cx - mid) > 3) {
+            pongState.cx += pongState.cx < mid ? 1.1 : -1.1;
+          }
+        }
 
         // Colisão raquete humano (inferior)
-        if (pongState.by > canvas.height - 42 && pongState.by < canvas.height - 24 &&
+        if (pongState.vy > 0 &&
+            pongState.by > canvas.height - 42 && pongState.by < canvas.height - 24 &&
             pongState.bx > pongState.px - 6 && pongState.bx < pongState.px + pongState.pw + 6) {
           const hit = (pongState.bx - (pongState.px + pongState.pw / 2)) / (pongState.pw / 2);
-          pongState.vx = hit * 4.8;
-          pongState.vy = -Math.abs(pongState.vy) * 1.02;
+          pongState.vx = hit * 5.2;
+          pongState.vy = Math.max(-6.8, -Math.abs(pongState.vy) * 1.03);
         }
 
         // Colisão raquete CPU (superior)
-        if (pongState.by < 42 && pongState.by > 24 &&
+        if (pongState.vy < 0 &&
+            pongState.by < 42 && pongState.by > 24 &&
             pongState.bx > pongState.cx - 6 && pongState.bx < pongState.cx + pongState.cw + 6) {
           const hit = (pongState.bx - (pongState.cx + pongState.cw / 2)) / (pongState.cw / 2);
-          pongState.vx = hit * 4.5;
-          pongState.vy = Math.abs(pongState.vy);
+          pongState.vx = hit * 4.2;
+          pongState.vy = Math.min(6.8, Math.abs(pongState.vy) * 1.02);
         }
 
         // Ponto APENAS quando a bola passa pela CPU (topo: by < 0)
         if (pongState.by < 0) {
           pongState.pScore++;
           updateScore(score + 25 * lvl);
-          pongState.bx = canvas.width / 2;
-          pongState.by = canvas.height / 2;
-          pongState.trail = [];
-          pongState.vy = 3.8;
+          resetBall(1);
         } else if (pongState.by > canvas.height) {
-          // Ponto da CPU: incrementa apenas o placar visual da quadra, sem alterar Pontos ou Recorde
           pongState.cScore++;
-          pongState.bx = canvas.width / 2;
-          pongState.by = canvas.height / 2;
-          pongState.trail = [];
-          pongState.vy = -3.8;
+          resetBall(-1);
         }
 
         pongState.trail.forEach((pt, idx) => {
@@ -722,6 +756,15 @@
         ctx.fillStyle = '#facc15';
         ctx.beginPath(); ctx.arc(pongState.bx, pongState.by, 8, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+
+        if (pongState.serveTimer > 0) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.beginPath(); ctx.roundRect(canvas.width / 2 - 68, canvas.height / 2 + 62, 136, 26, 8); ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('PREPARE-SE...', canvas.width / 2, canvas.height / 2 + 79);
+        }
 
         drawPaddle(pongState.cx, 24, pongState.cw, '#b91c1c', '#f87171');
         drawPaddle(pongState.px, canvas.height - 37, pongState.pw, '#1d4ed8', '#60a5fa');
@@ -1637,14 +1680,23 @@
     }
 
     document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        keysPressed[e.key] = true;
+      }
       if (currentGame === 'sudoku' && e.key >= '1' && e.key <= '9') { inputSudokuNum(Number(e.key)); return; }
       if (currentGame === 'sudoku' && (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0')) { inputSudokuNum(0); return; }
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
       if (e.key === 'ArrowUp') handleInput('UP');
       if (e.key === 'ArrowDown') handleInput('DOWN');
-      if (e.key === 'ArrowLeft') handleInput('LEFT');
-      if (e.key === 'ArrowRight') handleInput('RIGHT');
+      if (e.key === 'ArrowLeft' && currentGame !== 'pong') handleInput('LEFT');
+      if (e.key === 'ArrowRight' && currentGame !== 'pong') handleInput('RIGHT');
       if (e.key === ' ') handleInput('ACTION');
+    });
+
+    document.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        keysPressed[e.key] = false;
+      }
     });
 
     let touchStartX = 0, touchStartY = 0;
