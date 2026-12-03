@@ -3,3 +3,5 @@ Allow: /
 Sitemap: https://calculatudobox.pages.dev/sitemap.xml
 User-agent: *
 Disallow: /json/
+User-agent: *
+Disallow: /cdn-cgi/
