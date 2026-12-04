@@ -1280,58 +1280,285 @@
     }
 
     /* ==========================================================
-       5. SERPENTE RETRÔ (5 NÍVEIS DE VELOCIDADE)
+       5. SERPENTE RETRÔ (CORPO ORGÂNICO, ESCAMAS, LÍNGUA E FLUÍDEZ)
        ========================================================== */
     let snakeState = {};
     function startSerpente() {
+      stopLoops();
       canvas.width = 360; canvas.height = 360;
       const level = Number(diffSelect.value || 2);
       setHudLevel(level);
-      const speeds = { 1: 195, 2: 145, 3: 110, 4: 85, 5: 65 };
+      const stepMs = { 1: 185, 2: 140, 3: 105, 4: 80, 5: 60 }[level];
       const pointsPerFood = level * 10;
 
-      document.getElementById('gameHelp').textContent = `Dificuldade Nível ${level}: cada fruta vale ${pointsPerFood} pts.`;
-      const grid = 18;
+      document.getElementById('gameHelp').textContent = `Dificuldade Nível ${level}: cada maçã vale ${pointsPerFood} pts.`;
+      const grid = 20;
+      const cols = canvas.width / grid;
+      const rows = canvas.height / grid;
+
+      const initSnake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
       snakeState = {
-        grid,
-        snake: [{x: 9, y: 9}, {x: 8, y: 9}],
-        dir: {x: 1, y: 0},
-        nextDir: {x: 1, y: 0},
-        food: {x: 14, y: 9},
+        grid, cols, rows, stepMs,
+        snake: initSnake.map(s => ({ ...s })),
+        prevSnake: initSnake.map(s => ({ ...s })),
+        dir: { x: 1, y: 0 },
+        dirQueue: [],
+        food: { x: 14, y: 9 },
+        lastTick: performance.now(),
+        tonguePhase: 0,
         over: false
       };
 
-      const drawSnakeFrame = () => {
-        ctx.fillStyle = '#090e1a';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#10b981';
-        ctx.fillRect(snakeState.food.x * grid + 2, snakeState.food.y * grid + 2, grid - 4, grid - 4);
-        snakeState.snake.forEach((s, idx) => {
-          ctx.fillStyle = idx === 0 ? '#38bdf8' : '#0284c7';
-          ctx.fillRect(s.x * grid + 1, s.y * grid + 1, grid - 2, grid - 2);
-        });
-      };
-      drawSnakeFrame();
+      function spawnFood() {
+        let fx, fy;
+        do {
+          fx = Math.floor(Math.random() * cols);
+          fy = Math.floor(Math.random() * rows);
+        } while (snakeState.snake.some(s => s.x === fx && s.y === fy));
+        snakeState.food = { x: fx, y: fy };
+      }
 
-      loopTimer = setInterval(() => {
-        if (snakeState.over) return;
-        snakeState.dir = snakeState.nextDir;
-        const head = { x: snakeState.snake[0].x + snakeState.dir.x, y: snakeState.snake[0].y + snakeState.dir.y };
-        const max = canvas.width / grid;
-        if (head.x < 0 || head.y < 0 || head.x >= max || head.y >= max || snakeState.snake.some(s => s.x === head.x && s.y === head.y)) {
-          snakeState.over = true;
-          drawGameOver('Fim de Jogo! Clique em Reiniciar');
-          return;
+      function drawGrassField() {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#14532d' : '#166534';
+            ctx.fillRect(c * grid, r * grid, grid, grid);
+          }
         }
-        snakeState.snake.unshift(head);
-        if (head.x === snakeState.food.x && head.y === snakeState.food.y) {
-          updateScore(score + pointsPerFood);
-          snakeState.food = { x: Math.floor(Math.random() * max), y: Math.floor(Math.random() * max) };
-        } else {
-          snakeState.snake.pop();
+        // Sombra suave nas bordas da arena
+        const borderGrad = ctx.createRadialGradient(
+          canvas.width / 2, canvas.height / 2, canvas.width * 0.34,
+          canvas.width / 2, canvas.height / 2, canvas.width * 0.72
+        );
+        borderGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        borderGrad.addColorStop(1, 'rgba(5, 22, 12, 0.55)');
+        ctx.fillStyle = borderGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function drawApple(fx, fy, t) {
+        const cx = fx * grid + grid / 2;
+        const cy = fy * grid + grid / 2 + 1;
+        const pulse = Math.sin(t * 0.006) * 0.6;
+        const r = grid * 0.4 + pulse;
+
+        // Sombra no chão
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx + 1, cy + r * 0.85, r * 0.85, r * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Corpo da maçã
+        const appleGrad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, 1, cx, cy, r);
+        appleGrad.addColorStop(0, '#fca5a5');
+        appleGrad.addColorStop(0.35, '#ef4444');
+        appleGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = appleGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cabo e folha
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r + 1);
+        ctx.lineTo(cx + 2, cy - r - 4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(cx + 5, cy - r - 2, 4.5, 2.2, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawRealisticSnake(alpha, now) {
+        const pts = snakeState.snake.map((curr, i) => {
+          const prev = snakeState.prevSnake[i] || curr;
+          return {
+            x: (prev.x + (curr.x - prev.x) * alpha) * grid + grid / 2,
+            y: (prev.y + (curr.y - prev.y) * alpha) * grid + grid / 2
+          };
+        });
+
+        const total = pts.length;
+
+        // 1. Sombra projetada na grama
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = total - 1; i >= 1; i--) {
+          const ratio = 1 - i / (total + 1.5);
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)';
+          ctx.lineWidth = Math.max(4, grid * 0.78 * ratio);
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x + 2, pts[i].y + 4);
+          ctx.lineTo(pts[i - 1].x + 2, pts[i - 1].y + 4);
+          ctx.stroke();
         }
-        drawSnakeFrame();
-      }, speeds[level]);
+        ctx.restore();
+
+        // 2. Corpo contínuo com afilamento até a cauda
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = total - 1; i >= 1; i--) {
+          const ratio = 1 - i / (total + 1.4);
+          const radius = Math.max(2.5, (grid * 0.41) * ratio);
+
+          // Base verde-oliva/esmeralda com relevo
+          ctx.strokeStyle = i % 2 === 0 ? '#15803d' : '#16a34a';
+          ctx.lineWidth = radius * 2;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[i - 1].x, pts[i - 1].y);
+          ctx.stroke();
+
+          // Padrão de escamas dorsais (losangos dourados/escuros)
+          if (i < total - 1) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.42)' : 'rgba(5, 46, 22, 0.45)';
+            ctx.beginPath();
+            ctx.arc(pts[i].x, pts[i].y, radius * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Brilho superior de volume
+          ctx.strokeStyle = 'rgba(187, 247, 208, 0.28)';
+          ctx.lineWidth = radius * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x - 1, pts[i].y - 1.5);
+          ctx.lineTo(pts[i - 1].x - 1, pts[i - 1].y - 1.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Cabeça orientada, olhos e língua bifurcada
+        const head = pts[0];
+        const neck = pts[1] || { x: head.x - snakeState.dir.x * grid, y: head.y - snakeState.dir.y * grid };
+        const angle = Math.atan2(head.y - neck.y, head.x - neck.x);
+
+        const distFood = Math.hypot(
+          (snakeState.food.x * grid + grid / 2) - head.x,
+          (snakeState.food.y * grid + grid / 2) - head.y
+        );
+
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(angle);
+
+        // Língua bifurcada animada
+        const tongueCycle = Math.sin(now * 0.012);
+        if (tongueCycle > 0.15 || distFood < grid * 2.4) {
+          const ext = distFood < grid * 2.4 ? 11 : 5 + tongueCycle * 6;
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(grid * 0.42, 0);
+          ctx.lineTo(grid * 0.42 + ext, 0);
+          ctx.lineTo(grid * 0.42 + ext + 3.5, -2.5);
+          ctx.moveTo(grid * 0.42 + ext, 0);
+          ctx.lineTo(grid * 0.42 + ext + 3.5, 2.5);
+          ctx.stroke();
+        }
+
+        // Formato anatômico da cabeça (mais largo atrás, focinho afilado)
+        const headGrad = ctx.createLinearGradient(-8, -8, 10, 8);
+        headGrad.addColorStop(0, '#166534');
+        headGrad.addColorStop(0.5, '#22c55e');
+        headGrad.addColorStop(1, '#15803d');
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.moveTo(-7, -8.5);
+        ctx.quadraticCurveTo(4, -9, 10.5, -4);
+        ctx.quadraticCurveTo(13, 0, 10.5, 4);
+        ctx.quadraticCurveTo(4, 9, -7, 8.5);
+        ctx.quadraticCurveTo(-10, 0, -7, -8.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#052e16';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Narinas
+        ctx.fillStyle = '#052e16';
+        ctx.beginPath();
+        ctx.arc(8.5, -2.2, 0.9, 0, Math.PI * 2);
+        ctx.arc(8.5, 2.2, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Olhos amarelos com pupila vertical de réptil
+        [-5.2, 5.2].forEach(eyeY => {
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.ellipse(2, eyeY, 3.1, 2.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#090e1a';
+          ctx.beginPath();
+          ctx.ellipse(2.3, eyeY, 1.8, 0.9, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(1.5, eyeY - 0.7, 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      function step(now) {
+        if (currentGame !== 'serpente') return;
+
+        if (!snakeState.over) {
+          const elapsed = now - snakeState.lastTick;
+          if (elapsed >= snakeState.stepMs) {
+            snakeState.lastTick = now - (elapsed % snakeState.stepMs);
+
+            if (snakeState.dirQueue.length > 0) {
+              snakeState.dir = snakeState.dirQueue.shift();
+            }
+
+            const head = {
+              x: snakeState.snake[0].x + snakeState.dir.x,
+              y: snakeState.snake[0].y + snakeState.dir.y
+            };
+
+            const hitWall = head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows;
+            const willEat = head.x === snakeState.food.x && head.y === snakeState.food.y;
+            const bodyToCheck = willEat ? snakeState.snake : snakeState.snake.slice(0, -1);
+            const hitSelf = bodyToCheck.some(s => s.x === head.x && s.y === head.y);
+
+            if (hitWall || hitSelf) {
+              snakeState.over = true;
+              drawGrassField();
+              drawApple(snakeState.food.x, snakeState.food.y, now);
+              drawRealisticSnake(1, now);
+              drawGameOver('Fim de Jogo! Clique em Reiniciar');
+              return;
+            }
+
+            snakeState.prevSnake = snakeState.snake.map(s => ({ ...s }));
+            snakeState.snake.unshift(head);
+
+            if (willEat) {
+              updateScore(score + pointsPerFood);
+              snakeState.prevSnake.push({ ...snakeState.prevSnake[snakeState.prevSnake.length - 1] });
+              spawnFood();
+            } else {
+              snakeState.snake.pop();
+            }
+          }
+
+          const alpha = Math.min(1, (now - snakeState.lastTick) / snakeState.stepMs);
+          drawGrassField();
+          drawApple(snakeState.food.x, snakeState.food.y, now);
+          drawRealisticSnake(alpha, now);
+          animFrame = requestAnimationFrame(step);
+        }
+      }
+
+      animFrame = requestAnimationFrame(step);
     }
 
     /* ==========================================================
@@ -1659,10 +1886,11 @@
         if (cmd === 'LEFT') frogState.fx = Math.max(0, frogState.fx - c);
         if (cmd === 'RIGHT') frogState.fx = Math.min(canvas.width - c, frogState.fx + c);
       } else if (currentGame === 'serpente') {
-        if (cmd === 'UP' && snakeState.dir.y === 0) snakeState.nextDir = {x: 0, y: -1};
-        if (cmd === 'DOWN' && snakeState.dir.y === 0) snakeState.nextDir = {x: 0, y: 1};
-        if (cmd === 'LEFT' && snakeState.dir.x === 0) snakeState.nextDir = {x: -1, y: 0};
-        if (cmd === 'RIGHT' && snakeState.dir.x === 0) snakeState.nextDir = {x: 1, y: 0};
+        const lastDir = snakeState.dirQueue.length ? snakeState.dirQueue[snakeState.dirQueue.length - 1] : snakeState.dir;
+        if (cmd === 'UP' && lastDir.y === 0) snakeState.dirQueue.push({ x: 0, y: -1 });
+        if (cmd === 'DOWN' && lastDir.y === 0) snakeState.dirQueue.push({ x: 0, y: 1 });
+        if (cmd === 'LEFT' && lastDir.x === 0) snakeState.dirQueue.push({ x: -1, y: 0 });
+        if (cmd === 'RIGHT' && lastDir.x === 0) snakeState.dirQueue.push({ x: 1, y: 0 });
       } else if (currentGame === 'blocos') {
         if (cmd === 'LEFT') breakState.px = Math.max(0, breakState.px - 28);
         if (cmd === 'RIGHT') breakState.px = Math.min(canvas.width - breakState.pw, breakState.px + 28);
