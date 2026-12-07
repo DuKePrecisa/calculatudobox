@@ -73,20 +73,6 @@
       font-weight: 600;
     }
 
-    .ad-wrap { margin: 18px 0; text-align: center; }
-    .ad-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
-    .ad-box {
-      min-height: 90px;
-      background: #131c31;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
     .games-nav {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -206,7 +192,7 @@
       justify-content: center;
     }
     .ctrl-btn:active { background: var(--primary); }
-    .ctrl-btn.wide { width: 130px; font-size: 0.92rem; }
+    .ctrl-btn.wide { width: 140px; font-size: 0.92rem; }
 
     .game-instructions {
       margin-top: 14px;
@@ -316,7 +302,7 @@
     }
     .num-btn:hover { background: var(--primary); }
 
-    /* Estilos Paciência (Mesa de Feltro Verde) */
+    /* Estilos Paciência */
     .solitaire-table {
       background: radial-gradient(circle at top, #15803d 0%, #14532d 65%, #052e16 100%);
       border: 4px solid #78350f;
@@ -337,20 +323,14 @@
       margin-bottom: 18px;
       flex-wrap: wrap;
     }
-    .sol-stock-area, .sol-foundations {
-      display: flex;
-      gap: 8px;
-    }
+    .sol-stock-area, .sol-foundations { display: flex; gap: 8px; }
     .sol-tableau {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
       align-items: start;
     }
-    .sol-col {
-      min-height: 260px;
-      position: relative;
-    }
+    .sol-col { min-height: 260px; position: relative; }
     .playing-card {
       width: 100%;
       max-width: 82px;
@@ -388,12 +368,8 @@
       transform: translateY(-4px);
       z-index: 10;
     }
-    .sol-col .playing-card {
-      margin-top: -76px;
-    }
-    .sol-col .playing-card:first-child {
-      margin-top: 0;
-    }
+    .sol-col .playing-card { margin-top: -76px; }
+    .sol-col .playing-card:first-child { margin-top: 0; }
     .card-corner { font-size: 0.85rem; line-height: 1; }
     .card-center { font-size: 1.55rem; text-align: center; }
 
@@ -435,11 +411,6 @@
   </header>
 
   <main class="container">
-    <div class="ad-wrap" aria-label="Publicidade">
-      <div class="ad-label">Publicidade</div>
-      <div class="ad-box">Espaço Reservado Google AdSense</div>
-    </div>
-
     <!-- Menu dos 10 Jogos -->
     <div class="games-nav" role="tablist">
       <button type="button" class="game-tab active" onclick="selectGame('pong', this)">🏓 Tênis Retrô</button>
@@ -484,22 +455,17 @@
           <button type="button" class="ctrl-btn" onclick="handleInput('UP')">▲</button>
         </div>
         <div class="dpad-row">
-          <button type="button" class="ctrl-btn" onclick="handleInput('LEFT')">◀</button>
+          <button type="button" class="ctrl-btn" id="btnLeft" onpointerdown="setHoldBtn('LEFT', true)" onpointerup="setHoldBtn('LEFT', false)" onpointerleave="setHoldBtn('LEFT', false)" onclick="handleInput('LEFT')">◀</button>
           <button type="button" class="ctrl-btn" onclick="handleInput('DOWN')">▼</button>
-          <button type="button" class="ctrl-btn" onclick="handleInput('RIGHT')">▶</button>
+          <button type="button" class="ctrl-btn" id="btnRight" onpointerdown="setHoldBtn('RIGHT', true)" onpointerup="setHoldBtn('RIGHT', false)" onpointerleave="setHoldBtn('RIGHT', false)" onclick="handleInput('RIGHT')">▶</button>
         </div>
         <div class="dpad-row">
-          <button type="button" class="ctrl-btn wide" id="actionBtn" onclick="handleInput('ACTION')">Ação / Girar</button>
+          <button type="button" class="ctrl-btn wide" id="actionBtn" onclick="handleInput('ACTION')">Ação / Lançar</button>
         </div>
       </div>
 
       <p class="game-instructions" id="gameHelp">Mova sua raquete azul com ◀ / ▶ ou deslizando o dedo. Apenas seus pontos contam para o Recorde!</p>
     </section>
-
-    <div class="ad-wrap" aria-label="Publicidade">
-      <div class="ad-label">Publicidade</div>
-      <div class="ad-box">Espaço Reservado Google AdSense</div>
-    </div>
   </main>
 
   <footer>
@@ -519,6 +485,11 @@
     let loopTimer = null;
     let animFrame = null;
     let score = 0;
+    const holdBtns = { LEFT: false, RIGHT: false };
+
+    function setHoldBtn(dir, active) {
+      holdBtns[dir] = active;
+    }
 
     function stopLoops() {
       if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
@@ -578,7 +549,7 @@
       if (currentGame === 'sudoku') startSudoku();
       if (currentGame === 'paciencia') startPaciencia();
       if (currentGame === 'serpente') startSerpente();
-      if (currentGame === 'blocos') startBlocos(1);
+      if (currentGame === 'blocos') startBlocos(1, 3);
       if (currentGame === 'soma2048') startSoma2048();
       if (currentGame === 'minado') startMinado();
       if (currentGame === 'espacial') startEspacial(1);
@@ -586,7 +557,7 @@
     }
 
     /* ==========================================================
-       1. TÊNIS RETRÔ (5 NÍVEIS PROGRESSIVOS + VELOCIDADE APRIMORADA)
+       1. TÊNIS RETRÔ
        ========================================================== */
     let pongState = {};
     const keysPressed = { ArrowLeft: false, ArrowRight: false };
@@ -602,26 +573,18 @@
       document.getElementById('hudBest').textContent = localStorage.getItem(getBestStorageKey('pong')) || '0';
 
       const baseVy = 3.2 + lvl * 0.45;
-
       pongState = {
-        px: 150, pw: 84,
-        cx: 150, cw: 80,
-        bx: 190, by: 220,
-        vx: 0,
-        vy: 0,
-        baseVy,
-        serveTimer: 65,
-        serveDir: 1,
-        trail: [],
-        pScore: 0, cScore: 0,
+        px: 150, pw: 84, cx: 150, cw: 80,
+        bx: 190, by: 220, vx: 0, vy: 0,
+        baseVy, serveTimer: 65, serveDir: 1,
+        trail: [], pScore: 0, cScore: 0,
         cpuSpeed: 2.2 + lvl * 0.75
       };
 
       function resetBall(dirToPlayer) {
         pongState.bx = canvas.width / 2;
         pongState.by = canvas.height / 2;
-        pongState.vx = 0;
-        pongState.vy = 0;
+        pongState.vx = 0; pongState.vy = 0;
         pongState.trail = [];
         pongState.serveTimer = 60;
         pongState.serveDir = dirToPlayer;
@@ -629,19 +592,11 @@
 
       function drawCourt() {
         const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, '#065f46');
-        grad.addColorStop(0.5, '#047857');
-        grad.addColorStop(1, '#065f46');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+        grad.addColorStop(0, '#065f46'); grad.addColorStop(0.5, '#047857'); grad.addColorStop(1, '#065f46');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-        for (let y = 0; y < canvas.height; y += 44) {
-          ctx.fillRect(0, y, canvas.width, 22);
-        }
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-        ctx.lineWidth = 3;
+        for (let y = 0; y < canvas.height; y += 44) ctx.fillRect(0, y, canvas.width, 22);
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
         ctx.strokeRect(18, 16, canvas.width - 36, canvas.height - 32);
         ctx.beginPath();
         ctx.moveTo(46, 16); ctx.lineTo(46, canvas.height - 16);
@@ -653,17 +608,11 @@
 
         ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
         ctx.fillRect(10, canvas.height / 2 - 4, canvas.width - 20, 8);
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(10, canvas.height / 2); ctx.lineTo(canvas.width - 10, canvas.height / 2);
-        ctx.stroke();
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(10, canvas.height / 2); ctx.lineTo(canvas.width - 10, canvas.height / 2); ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.font = '900 38px sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.font = '900 38px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(pongState.cScore, canvas.width / 2, canvas.height / 2 - 22);
         ctx.fillText(pongState.pScore, canvas.width / 2, canvas.height / 2 + 48);
       }
@@ -671,35 +620,29 @@
       function drawPaddle(x, y, w, mainColor, trimColor) {
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath(); ctx.roundRect(x + 2, y + 4, w, 13, 6); ctx.fill();
-
         const g = ctx.createLinearGradient(x, y, x, y + 13);
-        g.addColorStop(0, trimColor);
-        g.addColorStop(1, mainColor);
+        g.addColorStop(0, trimColor); g.addColorStop(1, mainColor);
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.roundRect(x, y, w, 13, 6); ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
       }
 
       function step() {
         if (currentGame !== 'pong') return;
         drawCourt();
 
-        if (keysPressed.ArrowLeft) pongState.px = Math.max(18, pongState.px - 6.8);
-        if (keysPressed.ArrowRight) pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 6.8);
+        if (keysPressed.ArrowLeft || holdBtns.LEFT) pongState.px = Math.max(18, pongState.px - 6.8);
+        if (keysPressed.ArrowRight || holdBtns.RIGHT) pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 6.8);
 
         if (pongState.serveTimer > 0) {
           pongState.serveTimer--;
           if (pongState.serveTimer === 0) {
-            const angle = (Math.random() * 1.4 - 0.7);
-            pongState.vx = angle * 2.5;
+            pongState.vx = (Math.random() * 1.4 - 0.7) * 2.5;
             pongState.vy = pongState.baseVy * pongState.serveDir;
           }
         } else {
           pongState.trail.push({ x: pongState.bx, y: pongState.by });
           if (pongState.trail.length > 7) pongState.trail.shift();
-
           pongState.bx += pongState.vx;
           pongState.by += pongState.vy;
         }
@@ -708,37 +651,27 @@
 
         const cpuCenter = pongState.cx + pongState.cw / 2;
         if (pongState.vy < 0 && pongState.by < canvas.height * 0.74) {
-          if (cpuCenter < pongState.bx - 16) {
-            pongState.cx = Math.min(canvas.width - 18 - pongState.cw, pongState.cx + pongState.cpuSpeed);
-          } else if (cpuCenter > pongState.bx + 16) {
-            pongState.cx = Math.max(18, pongState.cx - pongState.cpuSpeed);
-          }
+          if (cpuCenter < pongState.bx - 16) pongState.cx = Math.min(canvas.width - 18 - pongState.cw, pongState.cx + pongState.cpuSpeed);
+          else if (cpuCenter > pongState.bx + 16) pongState.cx = Math.max(18, pongState.cx - pongState.cpuSpeed);
         } else {
           const mid = (canvas.width - pongState.cw) / 2;
-          if (Math.abs(pongState.cx - mid) > 3) {
-            pongState.cx += pongState.cx < mid ? 1.2 : -1.2;
-          }
+          if (Math.abs(pongState.cx - mid) > 3) pongState.cx += pongState.cx < mid ? 1.2 : -1.2;
         }
 
-        // Colisão raquete humano (inferior)
-        if (pongState.vy > 0 &&
-            pongState.by > canvas.height - 42 && pongState.by < canvas.height - 24 &&
+        if (pongState.vy > 0 && pongState.by > canvas.height - 42 && pongState.by < canvas.height - 24 &&
             pongState.bx > pongState.px - 6 && pongState.bx < pongState.px + pongState.pw + 6) {
           const hit = (pongState.bx - (pongState.px + pongState.pw / 2)) / (pongState.pw / 2);
           pongState.vx = hit * 5.8;
           pongState.vy = Math.max(-8.8, -Math.abs(pongState.vy) * 1.05);
         }
 
-        // Colisão raquete CPU (superior)
-        if (pongState.vy < 0 &&
-            pongState.by < 42 && pongState.by > 24 &&
+        if (pongState.vy < 0 && pongState.by < 42 && pongState.by > 24 &&
             pongState.bx > pongState.cx - 6 && pongState.bx < pongState.cx + pongState.cw + 6) {
           const hit = (pongState.bx - (pongState.cx + pongState.cw / 2)) / (pongState.cw / 2);
           pongState.vx = hit * 4.8;
           pongState.vy = Math.min(8.8, Math.abs(pongState.vy) * 1.04);
         }
 
-        // Ponto APENAS quando a bola passa pela CPU (topo: by < 0)
         if (pongState.by < 0) {
           pongState.pScore++;
           updateScore(score + 25 * lvl);
@@ -760,22 +693,19 @@
         if (pongState.serveTimer > 0) {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
           ctx.beginPath(); ctx.roundRect(canvas.width / 2 - 68, canvas.height / 2 + 62, 136, 26, 8); ctx.fill();
-          ctx.fillStyle = '#facc15';
-          ctx.font = 'bold 12px sans-serif';
-          ctx.textAlign = 'center';
+          ctx.fillStyle = '#facc15'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('PREPARE-SE...', canvas.width / 2, canvas.height / 2 + 79);
         }
 
         drawPaddle(pongState.cx, 24, pongState.cw, '#b91c1c', '#f87171');
         drawPaddle(pongState.px, canvas.height - 37, pongState.pw, '#1d4ed8', '#60a5fa');
-
         animFrame = requestAnimationFrame(step);
       }
       animFrame = requestAnimationFrame(step);
     }
 
     /* ==========================================================
-       2. TRAVESSIA URBANA (FROGGER COM RIO, ESTRADA, CARROS E TRONCOS)
+       2. TRAVESSIA URBANA
        ========================================================== */
     let frogState = {};
     function startFrogger(level = 1) {
@@ -786,7 +716,6 @@
 
       const cell = 40;
       const speedMult = 1 + (level - 1) * 0.25;
-
       const lanes = [
         { row: 1, type: 'water', speed: 1.2 * speedMult, items: [{x: 20, w: 95}, {x: 200, w: 95}] },
         { row: 2, type: 'water', speed: -1.5 * speedMult, items: [{x: 50, w: 80}, {x: 220, w: 85}] },
@@ -798,116 +727,64 @@
         { row: 9, type: 'road', speed: 1.2 * speedMult, color: '#a855f7', items: [{x: 80, w: 56}, {x: 260, w: 56}] }
       ];
 
-      frogState = {
-        level, cell,
-        fx: 160, fy: 10 * cell,
-        dir: 'UP',
-        lanes,
-        waveOffset: 0,
-        over: false
-      };
+      frogState = { level, cell, fx: 160, fy: 10 * cell, lanes, waveOffset: 0, over: false };
 
       function drawBackground() {
-        ctx.fillStyle = '#15803d';
-        ctx.fillRect(0, 0, canvas.width, cell);
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, canvas.width, cell);
         ctx.fillStyle = '#fde047';
-        for (let x = 20; x < canvas.width; x += 80) {
-          ctx.fillRect(x, 8, 40, 24);
-        }
+        for (let x = 20; x < canvas.width; x += 80) ctx.fillRect(x, 8, 40, 24);
 
         const waterGrad = ctx.createLinearGradient(0, cell, 0, cell * 5);
-        waterGrad.addColorStop(0, '#0284c7');
-        waterGrad.addColorStop(1, '#0369a1');
-        ctx.fillStyle = waterGrad;
-        ctx.fillRect(0, cell, canvas.width, cell * 4);
+        waterGrad.addColorStop(0, '#0284c7'); waterGrad.addColorStop(1, '#0369a1');
+        ctx.fillStyle = waterGrad; ctx.fillRect(0, cell, canvas.width, cell * 4);
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2;
         for (let r = 1; r <= 4; r++) {
           for (let x = -40; x < canvas.width + 40; x += 60) {
             const wx = x + ((frogState.waveOffset * (r % 2 === 0 ? 1 : -1)) % 60);
-            ctx.beginPath();
-            ctx.arc(wx, r * cell + 20, 12, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(wx, r * cell + 20, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
           }
         }
 
         [5, 10].forEach(r => {
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(0, r * cell, canvas.width, cell);
-          ctx.strokeStyle = '#64748b';
-          ctx.lineWidth = 1;
-          for (let x = 0; x < canvas.width; x += 30) {
-            ctx.strokeRect(x, r * cell + 2, 30, cell - 4);
-          }
+          ctx.fillStyle = '#475569'; ctx.fillRect(0, r * cell, canvas.width, cell);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+          for (let x = 0; x < canvas.width; x += 30) ctx.strokeRect(x, r * cell + 2, 30, cell - 4);
         });
 
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, 6 * cell, canvas.width, cell * 4);
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([14, 12]);
-        for (let r = 7; r <= 9; r++) {
-          ctx.beginPath();
-          ctx.moveTo(0, r * cell); ctx.lineTo(canvas.width, r * cell);
-          ctx.stroke();
-        }
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 6 * cell, canvas.width, cell * 4);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([14, 12]);
+        for (let r = 7; r <= 9; r++) { ctx.beginPath(); ctx.moveTo(0, r * cell); ctx.lineTo(canvas.width, r * cell); ctx.stroke(); }
         ctx.setLineDash([]);
       }
 
       function drawLog(x, y, w) {
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath(); ctx.roundRect(x, y + 5, w, 30, 8); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(x, y + 5, w, 30, 8); ctx.fill();
         ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2; ctx.stroke();
         ctx.strokeStyle = '#92400e';
-        ctx.beginPath();
-        ctx.moveTo(x + 10, y + 14); ctx.lineTo(x + w - 10, y + 14);
-        ctx.moveTo(x + 16, y + 25); ctx.lineTo(x + w - 14, y + 25);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 10, y + 14); ctx.lineTo(x + w - 10, y + 14); ctx.moveTo(x + 16, y + 25); ctx.lineTo(x + w - 14, y + 25); ctx.stroke();
       }
 
       function drawCar(x, y, w, color, dirRight) {
-        ctx.fillStyle = '#090e1a';
-        ctx.fillRect(x + 8, y + 4, 12, 32);
-        ctx.fillRect(x + w - 20, y + 4, 12, 32);
-
-        ctx.fillStyle = color;
-        ctx.beginPath(); ctx.roundRect(x, y + 7, w, 26, 6); ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        const windX = dirRight ? x + w - 18 : x + 6;
-        ctx.fillRect(windX, y + 10, 12, 20);
-
+        ctx.fillStyle = '#090e1a'; ctx.fillRect(x + 8, y + 4, 12, 32); ctx.fillRect(x + w - 20, y + 4, 12, 32);
+        ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y + 7, w, 26, 6); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(dirRight ? x + w - 18 : x + 6, y + 10, 12, 20);
         ctx.fillStyle = '#fef08a';
         const lightX = dirRight ? x + w - 3 : x;
-        ctx.fillRect(lightX, y + 10, 3, 5);
-        ctx.fillRect(lightX, y + 25, 3, 5);
+        ctx.fillRect(lightX, y + 10, 3, 5); ctx.fillRect(lightX, y + 25, 3, 5);
       }
 
       function drawFrog(x, y) {
         const cx = x + 20, cy = y + 20;
         ctx.fillStyle = '#15803d';
         ctx.beginPath();
-        ctx.arc(cx - 12, cy - 8, 5, 0, Math.PI * 2);
-        ctx.arc(cx + 12, cy - 8, 5, 0, Math.PI * 2);
-        ctx.arc(cx - 12, cy + 10, 6, 0, Math.PI * 2);
-        ctx.arc(cx + 12, cy + 10, 6, 0, Math.PI * 2);
+        ctx.arc(cx - 12, cy - 8, 5, 0, Math.PI * 2); ctx.arc(cx + 12, cy - 8, 5, 0, Math.PI * 2);
+        ctx.arc(cx - 12, cy + 10, 6, 0, Math.PI * 2); ctx.arc(cx + 12, cy + 10, 6, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath(); ctx.ellipse(cx, cy, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(cx, cy, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2; ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(cx - 6, cy - 10, 4, 0, Math.PI * 2);
-        ctx.arc(cx + 6, cy - 10, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(cx - 6, cy - 11, 2, 0, Math.PI * 2);
-        ctx.arc(cx + 6, cy - 11, 2, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx - 6, cy - 10, 4, 0, Math.PI * 2); ctx.arc(cx + 6, cy - 10, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx - 6, cy - 11, 2, 0, Math.PI * 2); ctx.arc(cx + 6, cy - 11, 2, 0, Math.PI * 2); ctx.fill();
       }
 
       function step() {
@@ -926,43 +803,29 @@
 
             if (lane.type === 'water') {
               drawLog(item.x, lane.row * cell, item.w);
-              if (frogRow === lane.row && frogState.fx + 26 > item.x && frogState.fx + 14 < item.x + item.w) {
-                onLogSpeed = lane.speed;
-              }
+              if (frogRow === lane.row && frogState.fx + 26 > item.x && frogState.fx + 14 < item.x + item.w) onLogSpeed = lane.speed;
             } else {
               drawCar(item.x, lane.row * cell, item.w, lane.color, lane.speed > 0);
               if (frogRow === lane.row && frogState.fx + 30 > item.x && frogState.fx + 10 < item.x + item.w) {
-                frogState.over = true;
-                drawGameOver('Atropelado! Clique em Reiniciar');
+                frogState.over = true; drawGameOver('Atropelado! Clique em Reiniciar');
               }
             }
           });
         });
 
         if (frogState.over) return;
-
         if (frogRow >= 1 && frogRow <= 4) {
           if (onLogSpeed !== null) {
             frogState.fx += onLogSpeed;
-            if (frogState.fx < -10 || frogState.fx > canvas.width - 30) {
-              frogState.over = true;
-              drawGameOver('Caiu na água! Clique em Reiniciar');
-              return;
-            }
-          } else {
-            frogState.over = true;
-            drawGameOver('Caiu no rio! Clique em Reiniciar');
-            return;
-          }
+            if (frogState.fx < -10 || frogState.fx > canvas.width - 30) { frogState.over = true; drawGameOver('Caiu na água! Clique em Reiniciar'); return; }
+          } else { frogState.over = true; drawGameOver('Caiu no rio! Clique em Reiniciar'); return; }
         }
 
         if (frogRow === 0) {
           frogState.over = true;
           updateScore(score + 100 * frogState.level);
           drawGameOver(`Travessia Concluída! Fase ${frogState.level + 1}...`);
-          setTimeout(() => {
-            if (currentGame === 'frogger') startFrogger(frogState.level + 1);
-          }, 1200);
+          setTimeout(() => { if (currentGame === 'frogger') startFrogger(frogState.level + 1); }, 1200);
           return;
         }
 
@@ -979,29 +842,18 @@
 
     function generateSudokuBoard(holes) {
       const base = [
-        [1,2,3,4,5,6,7,8,9],
-        [4,5,6,7,8,9,1,2,3],
-        [7,8,9,1,2,3,4,5,6],
-        [2,3,4,5,6,7,8,9,1],
-        [5,6,7,8,9,1,2,3,4],
-        [8,9,1,2,3,4,5,6,7],
-        [3,4,5,6,7,8,9,1,2],
-        [6,7,8,9,1,2,3,4,5],
-        [9,1,2,3,4,5,6,7,8]
+        [1,2,3,4,5,6,7,8,9],[4,5,6,7,8,9,1,2,3],[7,8,9,1,2,3,4,5,6],
+        [2,3,4,5,6,7,8,9,1],[5,6,7,8,9,1,2,3,4],[8,9,1,2,3,4,5,6,7],
+        [3,4,5,6,7,8,9,1,2],[6,7,8,9,1,2,3,4,5],[9,1,2,3,4,5,6,7,8]
       ];
       const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
       const sol = base.map(row => row.map(v => nums[v - 1]));
       const puz = sol.map(row => [...row]);
       const fix = Array.from({length: 9}, () => Array(9).fill(true));
-
       let removed = 0;
       while (removed < holes) {
         const r = Math.floor(Math.random() * 9), c = Math.floor(Math.random() * 9);
-        if (puz[r][c] !== 0) {
-          puz[r][c] = 0;
-          fix[r][c] = false;
-          removed++;
-        }
+        if (puz[r][c] !== 0) { puz[r][c] = 0; fix[r][c] = false; removed++; }
       }
       return { sol, puz, fix };
     }
@@ -1014,31 +866,20 @@
       setHudLevel(lvl);
       const holes = lvl === 1 ? 30 : (lvl === 2 ? 42 : 52);
       document.getElementById('gameHelp').textContent = 'Toque em uma casa vazia e escolha um número de 1 a 9 (ou use o teclado).';
-
       const gen = generateSudokuBoard(holes);
-      sudokuSolution = gen.sol;
-      sudokuPuzzle = gen.puz;
-      sudokuFixed = gen.fix;
+      sudokuSolution = gen.sol; sudokuPuzzle = gen.puz; sudokuFixed = gen.fix;
       selectedCell = { r: 0, c: 0 };
       renderSudoku();
     }
 
-    function selectSudokuCell(r, c) {
-      selectedCell = { r, c };
-      renderSudoku();
-    }
-
+    function selectSudokuCell(r, c) { selectedCell = { r, c }; renderSudoku(); }
     function inputSudokuNum(num) {
       const { r, c } = selectedCell;
       if (sudokuFixed[r][c]) return;
       sudokuPuzzle[r][c] = num;
-      if (num !== 0 && num === sudokuSolution[r][c]) {
-        updateScore(score + 15);
-      }
+      if (num !== 0 && num === sudokuSolution[r][c]) updateScore(score + 15);
       renderSudoku();
-
-      const won = sudokuPuzzle.every((row, ri) => row.every((v, ci) => v === sudokuSolution[ri][ci]));
-      if (won) {
+      if (sudokuPuzzle.every((row, ri) => row.every((v, ci) => v === sudokuSolution[ri][ci]))) {
         updateScore(score + 200);
         setTimeout(() => alert('Parabéns! Você completou o Sudoku!'), 100);
       }
@@ -1055,35 +896,20 @@
           const isHigh = r === selectedCell.r || c === selectedCell.c || sameBlock;
           const isErr = val !== 0 && val !== sudokuSolution[r][c];
           const rowBorder = (r === 2 || r === 5) ? 'sudoku-row-border' : '';
-
           cellsHtml += `<div class="sudoku-cell ${isFixed ? 'fixed' : ''} ${isSel ? 'selected' : (isHigh ? 'highlight' : '')} ${isErr ? 'error' : ''} ${rowBorder}" onclick="selectSudokuCell(${r},${c})">${val || ''}</div>`;
         }
       }
-
       let padHtml = '';
-      for (let n = 1; n <= 9; n++) {
-        padHtml += `<button type="button" class="num-btn" onclick="inputSudokuNum(${n})">${n}</button>`;
-      }
+      for (let n = 1; n <= 9; n++) padHtml += `<button type="button" class="num-btn" onclick="inputSudokuNum(${n})">${n}</button>`;
       padHtml += `<button type="button" class="num-btn" style="width:54px;background:#7f1d1d;" onclick="inputSudokuNum(0)">⌫</button>`;
-
-      boardHtml.innerHTML = `
-        <div class="sudoku-wrap">
-          <div class="sudoku-grid">${cellsHtml}</div>
-          <div class="sudoku-numpad">${padHtml}</div>
-        </div>
-      `;
+      boardHtml.innerHTML = `<div class="sudoku-wrap"><div class="sudoku-grid">${cellsHtml}</div><div class="sudoku-numpad">${padHtml}</div></div>`;
     }
 
     /* ==========================================================
        4. PACIÊNCIA CLÁSSICA
        ========================================================== */
     let solState = {};
-    const SUITS = [
-      { sym: '♠', color: 'black' },
-      { sym: '♥', color: 'red' },
-      { sym: '♦', color: 'red' },
-      { sym: '♣', color: 'black' }
-    ];
+    const SUITS = [{ sym: '♠', color: 'black' }, { sym: '♥', color: 'red' }, { sym: '♦', color: 'red' }, { sym: '♣', color: 'black' }];
     const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 
     function startPaciencia() {
@@ -1093,11 +919,7 @@
       document.getElementById('gameHelp').textContent = 'Toque no monte para virar cartas. Toque em uma carta para selecioná-la e toque na coluna ou base de destino.';
 
       const deck = [];
-      SUITS.forEach((s, si) => {
-        RANKS.forEach((rk, ri) => {
-          deck.push({ suit: s.sym, color: s.color, rank: rk, val: ri + 1, suitIdx: si, faceUp: false });
-        });
-      });
+      SUITS.forEach((s, si) => RANKS.forEach((rk, ri) => deck.push({ suit: s.sym, color: s.color, rank: rk, val: ri + 1, suitIdx: si, faceUp: false })));
       deck.sort(() => Math.random() - 0.5);
 
       const tableau = [[], [], [], [], [], [], []];
@@ -1108,60 +930,35 @@
           tableau[col].push(card);
         }
       }
-
-      solState = {
-        stock: deck,
-        waste: [],
-        foundations: [[], [], [], []],
-        tableau,
-        selected: null
-      };
+      solState = { stock: deck, waste: [], foundations: [[], [], [], []], tableau, selected: null };
       renderPaciencia();
     }
 
     function drawFromStock() {
       solState.selected = null;
-      if (solState.stock.length > 0) {
-        const c = solState.stock.pop();
-        c.faceUp = true;
-        solState.waste.push(c);
-      } else {
-        while (solState.waste.length > 0) {
-          const c = solState.waste.pop();
-          c.faceUp = false;
-          solState.stock.push(c);
-        }
-      }
+      if (solState.stock.length > 0) { const c = solState.stock.pop(); c.faceUp = true; solState.waste.push(c); }
+      else { while (solState.waste.length > 0) { const c = solState.waste.pop(); c.faceUp = false; solState.stock.push(c); } }
       renderPaciencia();
     }
 
     function selectWasteCard() {
       if (!solState.waste.length) return;
-      if (solState.selected && solState.selected.from === 'waste') {
-        solState.selected = null;
-      } else {
-        solState.selected = { from: 'waste' };
-      }
+      solState.selected = (solState.selected && solState.selected.from === 'waste') ? null : { from: 'waste' };
       renderPaciencia();
     }
 
     function moveToFoundation(fIdx) {
       if (!solState.selected) return;
       let card = null;
-      if (solState.selected.from === 'waste') {
-        card = solState.waste[solState.waste.length - 1];
-      } else if (solState.selected.from === 'tab') {
+      if (solState.selected.from === 'waste') card = solState.waste[solState.waste.length - 1];
+      else if (solState.selected.from === 'tab') {
         const colArr = solState.tableau[solState.selected.col];
         if (solState.selected.idx !== colArr.length - 1) return;
         card = colArr[colArr.length - 1];
       }
       if (!card) return;
-
       const pile = solState.foundations[fIdx];
-      const expectedVal = pile.length + 1;
-      const sameSuit = pile.length === 0 || pile[0].suit === card.suit;
-
-      if (sameSuit && card.val === expectedVal) {
+      if ((pile.length === 0 || pile[0].suit === card.suit) && card.val === pile.length + 1) {
         if (solState.selected.from === 'waste') solState.waste.pop();
         else {
           const colArr = solState.tableau[solState.selected.col];
@@ -1178,38 +975,20 @@
     function clickTableauCard(colIdx, cardIdx) {
       const colArr = solState.tableau[colIdx];
       const targetCard = colArr[cardIdx];
-
       if (!solState.selected) {
-        if (targetCard && targetCard.faceUp) {
-          solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
-          renderPaciencia();
-        }
+        if (targetCard && targetCard.faceUp) { solState.selected = { from: 'tab', col: colIdx, idx: cardIdx }; renderPaciencia(); }
         return;
       }
-
       if (solState.selected.from === 'tab' && solState.selected.col === colIdx && solState.selected.idx === cardIdx) {
-        solState.selected = null;
-        renderPaciencia();
-        return;
+        solState.selected = null; renderPaciencia(); return;
       }
-
-      let movingCards = [];
-      if (solState.selected.from === 'waste') {
-        movingCards = [solState.waste[solState.waste.length - 1]];
-      } else {
-        movingCards = solState.tableau[solState.selected.col].slice(solState.selected.idx);
-      }
-
+      const movingCards = solState.selected.from === 'waste' ? [solState.waste[solState.waste.length - 1]] : solState.tableau[solState.selected.col].slice(solState.selected.idx);
       const leadCard = movingCards[0];
       const destTop = colArr[colArr.length - 1];
-
-      const validMove = (!destTop && leadCard.val === 13) ||
-                        (destTop && destTop.faceUp && destTop.color !== leadCard.color && destTop.val === leadCard.val + 1);
-
+      const validMove = (!destTop && leadCard.val === 13) || (destTop && destTop.faceUp && destTop.color !== leadCard.color && destTop.val === leadCard.val + 1);
       if (validMove) {
-        if (solState.selected.from === 'waste') {
-          solState.waste.pop();
-        } else {
+        if (solState.selected.from === 'waste') solState.waste.pop();
+        else {
           const srcCol = solState.tableau[solState.selected.col];
           srcCol.splice(solState.selected.idx);
           if (srcCol.length > 0) srcCol[srcCol.length - 1].faceUp = true;
@@ -1217,69 +996,39 @@
         colArr.push(...movingCards);
         solState.selected = null;
         updateScore(score + 10);
-      } else if (targetCard && targetCard.faceUp) {
-        solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
-      } else {
-        solState.selected = null;
-      }
+      } else if (targetCard && targetCard.faceUp) solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
+      else solState.selected = null;
       renderPaciencia();
     }
 
     function renderCardHtml(card, extraClass = '', onClickAttr = '') {
       if (!card) return `<div class="playing-card slot ${extraClass}" ${onClickAttr}></div>`;
       if (!card.faceUp) return `<div class="playing-card back ${extraClass}" ${onClickAttr}></div>`;
-      return `
-        <div class="playing-card ${card.color} ${extraClass}" ${onClickAttr}>
-          <div class="card-corner">${card.rank}${card.suit}</div>
-          <div class="card-center">${card.suit}</div>
-          <div class="card-corner" style="text-align:right;">${card.rank}${card.suit}</div>
-        </div>
-      `;
+      return `<div class="playing-card ${card.color} ${extraClass}" ${onClickAttr}><div class="card-corner">${card.rank}${card.suit}</div><div class="card-center">${card.suit}</div><div class="card-corner" style="text-align:right;">${card.rank}${card.suit}</div></div>`;
     }
 
     function renderPaciencia() {
       const topWaste = solState.waste[solState.waste.length - 1];
       const wasteSel = solState.selected && solState.selected.from === 'waste' ? 'selected' : '';
-
-      const stockHtml = solState.stock.length > 0
-        ? `<div class="playing-card back" style="width:74px;" onclick="drawFromStock()"></div>`
-        : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="drawFromStock()">↻</div>`;
-
-      const wasteHtml = topWaste
-        ? renderCardHtml(topWaste, wasteSel, `style="width:74px;" onclick="selectWasteCard()"`)
-        : `<div class="playing-card slot" style="width:74px;"></div>`;
-
+      const stockHtml = solState.stock.length > 0 ? `<div class="playing-card back" style="width:74px;" onclick="drawFromStock()"></div>` : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="drawFromStock()">↻</div>`;
+      const wasteHtml = topWaste ? renderCardHtml(topWaste, wasteSel, `style="width:74px;" onclick="selectWasteCard()"`) : `<div class="playing-card slot" style="width:74px;"></div>`;
       const foundHtml = solState.foundations.map((pile, i) => {
         const top = pile[pile.length - 1];
-        return top
-          ? renderCardHtml(top, '', `style="width:74px;" onclick="moveToFoundation(${i})"`)
-          : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="moveToFoundation(${i})">${SUITS[i].sym}</div>`;
+        return top ? renderCardHtml(top, '', `style="width:74px;" onclick="moveToFoundation(${i})"`) : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="moveToFoundation(${i})">${SUITS[i].sym}</div>`;
       }).join('');
-
       const colsHtml = solState.tableau.map((col, ci) => {
-        if (col.length === 0) {
-          return `<div class="sol-col"><div class="playing-card slot" onclick="clickTableauCard(${ci}, 0)">K</div></div>`;
-        }
+        if (col.length === 0) return `<div class="sol-col"><div class="playing-card slot" onclick="clickTableauCard(${ci}, 0)">K</div></div>`;
         const cards = col.map((c, ri) => {
           const isSel = solState.selected && solState.selected.from === 'tab' && solState.selected.col === ci && ri >= solState.selected.idx ? 'selected' : '';
           return renderCardHtml(c, isSel, `onclick="clickTableauCard(${ci}, ${ri})"`);
         }).join('');
         return `<div class="sol-col">${cards}</div>`;
       }).join('');
-
-      boardHtml.innerHTML = `
-        <div class="solitaire-table">
-          <div class="sol-top">
-            <div class="sol-stock-area">${stockHtml}${wasteHtml}</div>
-            <div class="sol-foundations">${foundHtml}</div>
-          </div>
-          <div class="sol-tableau">${colsHtml}</div>
-        </div>
-      `;
+      boardHtml.innerHTML = `<div class="solitaire-table"><div class="sol-top"><div class="sol-stock-area">${stockHtml}${wasteHtml}</div><div class="sol-foundations">${foundHtml}</div></div><div class="sol-tableau">${colsHtml}</div></div>`;
     }
 
     /* ==========================================================
-       5. SERPENTE RETRÔ (CORPO ORGÂNICO, ESCAMAS, LÍNGUA E FLUÍDEZ)
+       5. SERPENTE RETRÔ
        ========================================================== */
     let snakeState = {};
     function startSerpente() {
@@ -1289,369 +1038,539 @@
       setHudLevel(level);
       const stepMs = { 1: 185, 2: 140, 3: 105, 4: 80, 5: 60 }[level];
       const pointsPerFood = level * 10;
-
       document.getElementById('gameHelp').textContent = `Dificuldade Nível ${level}: cada maçã vale ${pointsPerFood} pts.`;
-      const grid = 20;
-      const cols = canvas.width / grid;
-      const rows = canvas.height / grid;
-
+      const grid = 20, cols = canvas.width / grid, rows = canvas.height / grid;
       const initSnake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
       snakeState = {
         grid, cols, rows, stepMs,
-        snake: initSnake.map(s => ({ ...s })),
-        prevSnake: initSnake.map(s => ({ ...s })),
-        dir: { x: 1, y: 0 },
-        dirQueue: [],
-        food: { x: 14, y: 9 },
-        lastTick: performance.now(),
-        tonguePhase: 0,
-        over: false
+        snake: initSnake.map(s => ({ ...s })), prevSnake: initSnake.map(s => ({ ...s })),
+        dir: { x: 1, y: 0 }, dirQueue: [], food: { x: 14, y: 9 },
+        lastTick: performance.now(), over: false
       };
 
       function spawnFood() {
         let fx, fy;
-        do {
-          fx = Math.floor(Math.random() * cols);
-          fy = Math.floor(Math.random() * rows);
-        } while (snakeState.snake.some(s => s.x === fx && s.y === fy));
+        do { fx = Math.floor(Math.random() * cols); fy = Math.floor(Math.random() * rows); }
+        while (snakeState.snake.some(s => s.x === fx && s.y === fy));
         snakeState.food = { x: fx, y: fy };
       }
 
       function drawGrassField() {
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#14532d' : '#166534';
-            ctx.fillRect(c * grid, r * grid, grid, grid);
-          }
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#14532d' : '#166534';
+          ctx.fillRect(c * grid, r * grid, grid, grid);
         }
-        // Sombra suave nas bordas da arena
-        const borderGrad = ctx.createRadialGradient(
-          canvas.width / 2, canvas.height / 2, canvas.width * 0.34,
-          canvas.width / 2, canvas.height / 2, canvas.width * 0.72
-        );
-        borderGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        borderGrad.addColorStop(1, 'rgba(5, 22, 12, 0.55)');
-        ctx.fillStyle = borderGrad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const borderGrad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.34, canvas.width / 2, canvas.height / 2, canvas.width * 0.72);
+        borderGrad.addColorStop(0, 'rgba(0,0,0,0)'); borderGrad.addColorStop(1, 'rgba(5, 22, 12, 0.55)');
+        ctx.fillStyle = borderGrad; ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
       function drawApple(fx, fy, t) {
-        const cx = fx * grid + grid / 2;
-        const cy = fy * grid + grid / 2 + 1;
-        const pulse = Math.sin(t * 0.006) * 0.6;
-        const r = grid * 0.4 + pulse;
-
-        // Sombra no chão
+        const cx = fx * grid + grid / 2, cy = fy * grid + grid / 2 + 1;
+        const r = grid * 0.4 + Math.sin(t * 0.006) * 0.6;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(cx + 1, cy + r * 0.85, r * 0.85, r * 0.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Corpo da maçã
+        ctx.beginPath(); ctx.ellipse(cx + 1, cy + r * 0.85, r * 0.85, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
         const appleGrad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, 1, cx, cy, r);
-        appleGrad.addColorStop(0, '#fca5a5');
-        appleGrad.addColorStop(0.35, '#ef4444');
-        appleGrad.addColorStop(1, '#991b1b');
-        ctx.fillStyle = appleGrad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cabo e folha
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r + 1);
-        ctx.lineTo(cx + 2, cy - r - 4);
-        ctx.stroke();
-
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.ellipse(cx + 5, cy - r - 2, 4.5, 2.2, -0.4, 0, Math.PI * 2);
-        ctx.fill();
+        appleGrad.addColorStop(0, '#fca5a5'); appleGrad.addColorStop(0.35, '#ef4444'); appleGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = appleGrad; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - r + 1); ctx.lineTo(cx + 2, cy - r - 4); ctx.stroke();
+        ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(cx + 5, cy - r - 2, 4.5, 2.2, -0.4, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawRealisticSnake(alpha, now) {
         const pts = snakeState.snake.map((curr, i) => {
           const prev = snakeState.prevSnake[i] || curr;
-          return {
-            x: (prev.x + (curr.x - prev.x) * alpha) * grid + grid / 2,
-            y: (prev.y + (curr.y - prev.y) * alpha) * grid + grid / 2
-          };
+          return { x: (prev.x + (curr.x - prev.x) * alpha) * grid + grid / 2, y: (prev.y + (curr.y - prev.y) * alpha) * grid + grid / 2 };
         });
-
         const total = pts.length;
-
-        // 1. Sombra projetada na grama
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         for (let i = total - 1; i >= 1; i--) {
           const ratio = 1 - i / (total + 1.5);
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)';
-          ctx.lineWidth = Math.max(4, grid * 0.78 * ratio);
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x + 2, pts[i].y + 4);
-          ctx.lineTo(pts[i - 1].x + 2, pts[i - 1].y + 4);
-          ctx.stroke();
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)'; ctx.lineWidth = Math.max(4, grid * 0.78 * ratio);
+          ctx.beginPath(); ctx.moveTo(pts[i].x + 2, pts[i].y + 4); ctx.lineTo(pts[i - 1].x + 2, pts[i - 1].y + 4); ctx.stroke();
         }
         ctx.restore();
 
-        // 2. Corpo contínuo com afilamento até a cauda
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         for (let i = total - 1; i >= 1; i--) {
           const ratio = 1 - i / (total + 1.4);
           const radius = Math.max(2.5, (grid * 0.41) * ratio);
-
-          // Base verde-oliva/esmeralda com relevo
-          ctx.strokeStyle = i % 2 === 0 ? '#15803d' : '#16a34a';
-          ctx.lineWidth = radius * 2;
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x, pts[i].y);
-          ctx.lineTo(pts[i - 1].x, pts[i - 1].y);
-          ctx.stroke();
-
-          // Padrão de escamas dorsais (losangos dourados/escuros)
+          ctx.strokeStyle = i % 2 === 0 ? '#15803d' : '#16a34a'; ctx.lineWidth = radius * 2;
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i - 1].x, pts[i - 1].y); ctx.stroke();
           if (i < total - 1) {
             ctx.fillStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.42)' : 'rgba(5, 46, 22, 0.45)';
-            ctx.beginPath();
-            ctx.arc(pts[i].x, pts[i].y, radius * 0.48, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, radius * 0.48, 0, Math.PI * 2); ctx.fill();
           }
-
-          // Brilho superior de volume
-          ctx.strokeStyle = 'rgba(187, 247, 208, 0.28)';
-          ctx.lineWidth = radius * 0.65;
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x - 1, pts[i].y - 1.5);
-          ctx.lineTo(pts[i - 1].x - 1, pts[i - 1].y - 1.5);
-          ctx.stroke();
+          ctx.strokeStyle = 'rgba(187, 247, 208, 0.28)'; ctx.lineWidth = radius * 0.65;
+          ctx.beginPath(); ctx.moveTo(pts[i].x - 1, pts[i].y - 1.5); ctx.lineTo(pts[i - 1].x - 1, pts[i - 1].y - 1.5); ctx.stroke();
         }
         ctx.restore();
 
-        // 3. Cabeça orientada, olhos e língua bifurcada
         const head = pts[0];
         const neck = pts[1] || { x: head.x - snakeState.dir.x * grid, y: head.y - snakeState.dir.y * grid };
         const angle = Math.atan2(head.y - neck.y, head.x - neck.x);
+        const distFood = Math.hypot((snakeState.food.x * grid + grid / 2) - head.x, (snakeState.food.y * grid + grid / 2) - head.y);
 
-        const distFood = Math.hypot(
-          (snakeState.food.x * grid + grid / 2) - head.x,
-          (snakeState.food.y * grid + grid / 2) - head.y
-        );
-
-        ctx.save();
-        ctx.translate(head.x, head.y);
-        ctx.rotate(angle);
-
-        // Língua bifurcada animada
+        ctx.save(); ctx.translate(head.x, head.y); ctx.rotate(angle);
         const tongueCycle = Math.sin(now * 0.012);
         if (tongueCycle > 0.15 || distFood < grid * 2.4) {
           const ext = distFood < grid * 2.4 ? 11 : 5 + tongueCycle * 6;
-          ctx.strokeStyle = '#f43f5e';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(grid * 0.42, 0);
-          ctx.lineTo(grid * 0.42 + ext, 0);
-          ctx.lineTo(grid * 0.42 + ext + 3.5, -2.5);
-          ctx.moveTo(grid * 0.42 + ext, 0);
-          ctx.lineTo(grid * 0.42 + ext + 3.5, 2.5);
-          ctx.stroke();
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(grid * 0.42, 0); ctx.lineTo(grid * 0.42 + ext, 0); ctx.lineTo(grid * 0.42 + ext + 3.5, -2.5);
+          ctx.moveTo(grid * 0.42 + ext, 0); ctx.lineTo(grid * 0.42 + ext + 3.5, 2.5); ctx.stroke();
         }
-
-        // Formato anatômico da cabeça (mais largo atrás, focinho afilado)
         const headGrad = ctx.createLinearGradient(-8, -8, 10, 8);
-        headGrad.addColorStop(0, '#166534');
-        headGrad.addColorStop(0.5, '#22c55e');
-        headGrad.addColorStop(1, '#15803d');
+        headGrad.addColorStop(0, '#166534'); headGrad.addColorStop(0.5, '#22c55e'); headGrad.addColorStop(1, '#15803d');
         ctx.fillStyle = headGrad;
-        ctx.beginPath();
-        ctx.moveTo(-7, -8.5);
-        ctx.quadraticCurveTo(4, -9, 10.5, -4);
-        ctx.quadraticCurveTo(13, 0, 10.5, 4);
-        ctx.quadraticCurveTo(4, 9, -7, 8.5);
-        ctx.quadraticCurveTo(-10, 0, -7, -8.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#052e16';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // Narinas
-        ctx.fillStyle = '#052e16';
-        ctx.beginPath();
-        ctx.arc(8.5, -2.2, 0.9, 0, Math.PI * 2);
-        ctx.arc(8.5, 2.2, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Olhos amarelos com pupila vertical de réptil
+        ctx.beginPath(); ctx.moveTo(-7, -8.5); ctx.quadraticCurveTo(4, -9, 10.5, -4); ctx.quadraticCurveTo(13, 0, 10.5, 4); ctx.quadraticCurveTo(4, 9, -7, 8.5); ctx.quadraticCurveTo(-10, 0, -7, -8.5); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#052e16'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#052e16'; ctx.beginPath(); ctx.arc(8.5, -2.2, 0.9, 0, Math.PI * 2); ctx.arc(8.5, 2.2, 0.9, 0, Math.PI * 2); ctx.fill();
         [-5.2, 5.2].forEach(eyeY => {
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.ellipse(2, eyeY, 3.1, 2.4, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#090e1a';
-          ctx.beginPath();
-          ctx.ellipse(2.3, eyeY, 1.8, 0.9, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(1.5, eyeY - 0.7, 0.7, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(2, eyeY, 3.1, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#090e1a'; ctx.beginPath(); ctx.ellipse(2.3, eyeY, 1.8, 0.9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(1.5, eyeY - 0.7, 0.7, 0, Math.PI * 2); ctx.fill();
         });
-
         ctx.restore();
       }
 
       function step(now) {
         if (currentGame !== 'serpente') return;
-
         if (!snakeState.over) {
           const elapsed = now - snakeState.lastTick;
           if (elapsed >= snakeState.stepMs) {
             snakeState.lastTick = now - (elapsed % snakeState.stepMs);
-
-            if (snakeState.dirQueue.length > 0) {
-              snakeState.dir = snakeState.dirQueue.shift();
-            }
-
-            const head = {
-              x: snakeState.snake[0].x + snakeState.dir.x,
-              y: snakeState.snake[0].y + snakeState.dir.y
-            };
-
+            if (snakeState.dirQueue.length > 0) snakeState.dir = snakeState.dirQueue.shift();
+            const head = { x: snakeState.snake[0].x + snakeState.dir.x, y: snakeState.snake[0].y + snakeState.dir.y };
             const hitWall = head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows;
             const willEat = head.x === snakeState.food.x && head.y === snakeState.food.y;
             const bodyToCheck = willEat ? snakeState.snake : snakeState.snake.slice(0, -1);
-            const hitSelf = bodyToCheck.some(s => s.x === head.x && s.y === head.y);
-
-            if (hitWall || hitSelf) {
+            if (hitWall || bodyToCheck.some(s => s.x === head.x && s.y === head.y)) {
               snakeState.over = true;
-              drawGrassField();
-              drawApple(snakeState.food.x, snakeState.food.y, now);
-              drawRealisticSnake(1, now);
+              drawGrassField(); drawApple(snakeState.food.x, snakeState.food.y, now); drawRealisticSnake(1, now);
               drawGameOver('Fim de Jogo! Clique em Reiniciar');
               return;
             }
-
             snakeState.prevSnake = snakeState.snake.map(s => ({ ...s }));
             snakeState.snake.unshift(head);
-
             if (willEat) {
               updateScore(score + pointsPerFood);
               snakeState.prevSnake.push({ ...snakeState.prevSnake[snakeState.prevSnake.length - 1] });
               spawnFood();
-            } else {
-              snakeState.snake.pop();
-            }
+            } else snakeState.snake.pop();
           }
-
           const alpha = Math.min(1, (now - snakeState.lastTick) / snakeState.stepMs);
-          drawGrassField();
-          drawApple(snakeState.food.x, snakeState.food.y, now);
-          drawRealisticSnake(alpha, now);
+          drawGrassField(); drawApple(snakeState.food.x, snakeState.food.y, now); drawRealisticSnake(alpha, now);
           animFrame = requestAnimationFrame(step);
         }
       }
-
       animFrame = requestAnimationFrame(step);
     }
 
     /* ==========================================================
-       6. QUEBRA-BLOCOS (RESISTÊNCIA POR COR + NÍVEIS)
+       6. QUEBRA-BLOCOS ARCADE (60 FPS SUAVE + 3 VIDAS + COMBOS + POWER-UPS)
        ========================================================== */
     let breakState = {};
-    const BRICK_COLORS = { 1: '#10b981', 2: '#3b82f6', 3: '#a855f7' };
+    const BRICK_THEMES = {
+      1: { top: '#34d399', bottom: '#059669', border: '#6ee7b7' }, // Verde (1 toque)
+      2: { top: '#60a5fa', bottom: '#1d4ed8', border: '#93c5fd' }, // Azul (2 toques)
+      3: { top: '#c084fc', bottom: '#6d28d9', border: '#e9d5ff' }  // Roxo (3 toques)
+    };
 
     function buildBricksForLevel(lvl) {
-      const cols = 6, rows = Math.min(6, 3 + lvl), bricks = [];
+      const cols = 7;
+      const rows = Math.min(6, 3 + lvl);
+      const bricks = [];
+      const padX = 12;
+      const gap = 5;
+      const bw = Math.floor((360 - padX * 2 - gap * (cols - 1)) / cols);
+      const bh = 18;
+
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          if (lvl === 2 && (c === 0 || c === 5) && r % 2 === 1) continue;
+          if (lvl === 2 && (c === 0 || c === cols - 1) && r % 2 === 1) continue;
           if (lvl >= 3 && (r + c) % 4 === 0 && r > 1) continue;
           let hp = 1;
           if (r === 0 && lvl >= 2) hp = 3;
           else if (r === 0 || (r === 1 && lvl >= 2)) hp = 2;
           else if (lvl >= 3 && r === 2) hp = 2;
-          bricks.push({ x: c * 56 + 14, y: r * 24 + 34, w: 50, h: 17, hp });
+          bricks.push({
+            x: padX + c * (bw + gap),
+            y: 44 + r * (bh + gap),
+            w: bw,
+            h: bh,
+            hp,
+            maxHp: hp,
+            flash: 0
+          });
         }
       }
       return bricks;
     }
 
-    function startBlocos(level = 1) {
-      stopLoops();
-      canvas.width = 360; canvas.height = 400;
-      setHudLevel(level);
-      document.getElementById('gameHelp').textContent = `Fase ${level}: Verde = 1 toque | Azul = 2 toques | Roxo = 3 toques.`;
+    function spawnBreakParticles(x, y, color) {
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+        const spd = 1.4 + Math.random() * 2.6;
+        breakState.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 24 + Math.floor(Math.random() * 10),
+          maxLife: 34,
+          color
+        });
+      }
+    }
 
-      const speedBoost = Math.min(2.2, (level - 1) * 0.45);
+    function launchBreakBall() {
+      if (currentGame !== 'blocos' || breakState.over) return;
+      breakState.balls.forEach(b => {
+        if (b.stuck) {
+          b.stuck = false;
+          const baseSpd = breakState.baseSpeed;
+          const angle = (Math.random() * 0.7 - 0.35);
+          b.vx = Math.sin(angle) * baseSpd;
+          b.vy = -Math.cos(angle) * baseSpd;
+        }
+      });
+    }
+
+    function startBlocos(level = 1, livesLeft = 3) {
+      stopLoops();
+      canvas.width = 360; canvas.height = 420;
+      setHudLevel(level);
+      document.getElementById('gameHelp').textContent = `Fase ${level}: use ◀ / ▶ ou toque na tela. Aperte "Ação / Lançar" (ou Espaço) para soltar a esfera!`;
+
+      const baseSpeed = Math.min(6.4, 4.1 + (level - 1) * 0.42);
+      const basePw = Math.max(66, 88 - (level - 1) * 3);
+
       breakState = {
-        level, px: 140, pw: Math.max(62, 84 - (level - 1) * 4),
-        bx: 180, by: 270,
-        vx: (2.8 + speedBoost) * (Math.random() > 0.5 ? 1 : -1),
-        vy: -(3.0 + speedBoost),
+        level,
+        lives: livesLeft,
+        px: (canvas.width - basePw) / 2,
+        pw: basePw,
+        basePw,
+        wideTimer: 0,
+        baseSpeed,
+        combo: 0,
+        balls: [{ x: canvas.width / 2, y: canvas.height - 34, vx: 0, vy: 0, r: 6.5, stuck: true, trail: [] }],
         bricks: buildBricksForLevel(level),
+        powerups: [],
+        particles: [],
+        floatingTexts: [],
         over: false
       };
 
-      function step() {
-        if (currentGame !== 'blocos' || breakState.over) return;
-        ctx.fillStyle = '#090e1a';
+      function drawArcadeBackground() {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bgGrad.addColorStop(0, '#070b14');
+        bgGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        breakState.bx += breakState.vx;
-        breakState.by += breakState.vy;
-
-        if (breakState.bx < 8 || breakState.bx > canvas.width - 8) breakState.vx *= -1;
-        if (breakState.by < 8) breakState.vy *= -1;
-
-        if (breakState.by > canvas.height - 26 && breakState.bx > breakState.px && breakState.bx < breakState.px + breakState.pw) {
-          const hitPos = (breakState.bx - (breakState.px + breakState.pw / 2)) / (breakState.pw / 2);
-          breakState.vx = hitPos * (3.8 + speedBoost);
-          breakState.vy = -Math.abs(breakState.vy);
-        } else if (breakState.by > canvas.height) {
-          breakState.over = true;
-          drawGameOver('A esfera caiu! Clique em Reiniciar');
-          return;
+        // Grade sutil estilo arcade
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
         }
 
+        // Barra superior interna (Vidas e Combo)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(0, 0, canvas.width, 30);
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
+        ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(canvas.width, 30); ctx.stroke();
+
+        // Corações de vida
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = i < breakState.lives ? '#f43f5e' : '#334155';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('♥', 12 + i * 18, 20);
+        }
+
+        if (breakState.combo > 1) {
+          ctx.fillStyle = '#facc15';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`COMBO x${breakState.combo}`, canvas.width / 2, 20);
+        }
+
+        if (breakState.wideTimer > 0) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`BARRA LARGA ${Math.ceil(breakState.wideTimer / 60)}s`, canvas.width - 12, 20);
+        }
+      }
+
+      function drawPaddle() {
+        const py = canvas.height - 22;
+        const ph = 11;
+
+        // Sombra
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath(); ctx.roundRect(breakState.px + 2, py + 3, breakState.pw, ph, 6); ctx.fill();
+
+        // Corpo metálico
+        const pGrad = ctx.createLinearGradient(breakState.px, py, breakState.px, py + ph);
+        pGrad.addColorStop(0, '#e0f2fe');
+        pGrad.addColorStop(0.45, '#38bdf8');
+        pGrad.addColorStop(1, '#0369a1');
+        ctx.fillStyle = pGrad;
+        ctx.beginPath(); ctx.roundRect(breakState.px, py, breakState.pw, ph, 6); ctx.fill();
+
+        // Ponteiras laranja de impulso
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.roundRect(breakState.px, py, 10, ph, [6, 0, 0, 6]); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(breakState.px + breakState.pw - 10, py, 10, ph, [0, 6, 6, 0]); ctx.fill();
+      }
+
+      function step() {
+        if (currentGame !== 'blocos' || breakState.over) return;
+        drawArcadeBackground();
+
+        // Movimento contínuo e suave da barra
+        const moveSpd = 6.6;
+        if (keysPressed.ArrowLeft || holdBtns.LEFT) {
+          breakState.px = Math.max(4, breakState.px - moveSpd);
+        }
+        if (keysPressed.ArrowRight || holdBtns.RIGHT) {
+          breakState.px = Math.min(canvas.width - 4 - breakState.pw, breakState.px + moveSpd);
+        }
+
+        if (breakState.wideTimer > 0) {
+          breakState.wideTimer--;
+          if (breakState.wideTimer === 0) {
+            breakState.pw = breakState.basePw;
+            breakState.px = Math.min(canvas.width - 4 - breakState.pw, breakState.px);
+          }
+        }
+
+        // Atualizar e desenhar blocos
         let remaining = 0;
         breakState.bricks.forEach(b => {
           if (b.hp <= 0) return;
           remaining++;
-          if (breakState.bx + 5 > b.x && breakState.bx - 5 < b.x + b.w &&
-              breakState.by + 5 > b.y && breakState.by - 5 < b.y + b.h) {
-            b.hp -= 1;
-            breakState.vy *= -1;
-            updateScore(score + (b.hp === 0 ? 20 : 10));
-          }
-          if (b.hp > 0) {
-            ctx.fillStyle = BRICK_COLORS[b.hp] || '#f59e0b';
-            ctx.fillRect(b.x, b.y, b.w, b.h);
-            if (b.hp > 1) {
-              ctx.fillStyle = '#ffffff';
-              ctx.font = 'bold 11px sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText(b.hp, b.x + b.w / 2, b.y + 13);
-            }
+          if (b.flash > 0) b.flash--;
+
+          const theme = BRICK_THEMES[b.hp] || BRICK_THEMES[1];
+          const bGrad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+          bGrad.addColorStop(0, b.flash > 0 ? '#ffffff' : theme.top);
+          bGrad.addColorStop(1, b.flash > 0 ? '#e2e8f0' : theme.bottom);
+
+          ctx.fillStyle = bGrad;
+          ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 4); ctx.fill();
+
+          // Brilho superior chanfrado
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+
+          // Marca visual de dano se já perdeu vida
+          if (b.hp < b.maxHp) {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(b.x + b.w * 0.35, b.y + 2);
+            ctx.lineTo(b.x + b.w * 0.52, b.y + b.h * 0.55);
+            ctx.lineTo(b.x + b.w * 0.42, b.y + b.h - 2);
+            ctx.stroke();
           }
         });
 
+        // Atualizar esferas
+        const py = canvas.height - 22;
+        for (let bi = breakState.balls.length - 1; bi >= 0; bi--) {
+          const ball = breakState.balls[bi];
+
+          if (ball.stuck) {
+            ball.x = breakState.px + breakState.pw / 2;
+            ball.y = py - ball.r - 1;
+          } else {
+            ball.trail.push({ x: ball.x, y: ball.y });
+            if (ball.trail.length > 8) ball.trail.shift();
+
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            // Colisão paredes laterais e teto (abaixo do HUD de 30px)
+            if (ball.x - ball.r < 2) { ball.x = 2 + ball.r; ball.vx = Math.abs(ball.vx); }
+            if (ball.x + ball.r > canvas.width - 2) { ball.x = canvas.width - 2 - ball.r; ball.vx = -Math.abs(ball.vx); }
+            if (ball.y - ball.r < 31) { ball.y = 31 + ball.r; ball.vy = Math.abs(ball.vy); }
+
+            // Colisão com a barra do jogador
+            if (ball.vy > 0 &&
+                ball.y + ball.r >= py && ball.y - ball.r <= py + 11 &&
+                ball.x + ball.r >= breakState.px && ball.x - ball.r <= breakState.px + breakState.pw) {
+              const hitRatio = (ball.x - (breakState.px + breakState.pw / 2)) / (breakState.pw / 2);
+              const clamped = Math.max(-0.92, Math.min(0.92, hitRatio));
+              const currentSpd = Math.min(7.4, Math.hypot(ball.vx, ball.vy) * 1.015);
+              const bounceAngle = clamped * (Math.PI / 3); // máx 60 graus
+              ball.vx = Math.sin(bounceAngle) * currentSpd;
+              ball.vy = -Math.cos(bounceAngle) * currentSpd;
+              ball.y = py - ball.r - 1;
+              breakState.combo = 0;
+            }
+
+            // Colisão precisa com blocos (detecta lado horizontal vs vertical)
+            for (let i = 0; i < breakState.bricks.length; i++) {
+              const b = breakState.bricks[i];
+              if (b.hp <= 0) continue;
+
+              if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
+                  ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+                const overlapLeft = (ball.x + ball.r) - b.x;
+                const overlapRight = (b.x + b.w) - (ball.x - ball.r);
+                const overlapTop = (ball.y + ball.r) - b.y;
+                const overlapBottom = (b.y + b.h) - (ball.y - ball.r);
+                const minOverlapX = Math.min(overlapLeft, overlapRight);
+                const minOverlapY = Math.min(overlapTop, overlapBottom);
+
+                if (minOverlapX < minOverlapY) ball.vx *= -1;
+                else ball.vy *= -1;
+
+                b.hp -= 1;
+                b.flash = 4;
+                breakState.combo++;
+                const pts = (b.hp === 0 ? 20 : 10) * Math.min(5, breakState.combo);
+                updateScore(score + pts);
+
+                const theme = BRICK_THEMES[b.hp + 1] || BRICK_THEMES[1];
+                spawnBreakParticles(b.x + b.w / 2, b.y + b.h / 2, theme.top);
+
+                if (b.hp === 0) {
+                  remaining--;
+                  breakState.floatingTexts.push({ x: b.x + b.w / 2, y: b.y + 8, text: `+${pts}`, life: 28 });
+
+                  // 22% de chance de dropar Power-up
+                  if (Math.random() < 0.22 && breakState.powerups.length < 2) {
+                    const types = ['WIDE', 'MULTI', 'LIFE'];
+                    const pick = types[Math.floor(Math.random() * types.length)];
+                    breakState.powerups.push({ x: b.x + b.w / 2 - 12, y: b.y, w: 24, h: 14, type: pick });
+                  }
+                }
+                break;
+              }
+            }
+
+            // Bola caiu no fundo
+            if (ball.y - ball.r > canvas.height) {
+              breakState.balls.splice(bi, 1);
+            }
+          }
+        }
+
+        // Verificar perda de vida ou fim de jogo
+        if (breakState.balls.length === 0) {
+          breakState.lives--;
+          breakState.combo = 0;
+          if (breakState.lives > 0) {
+            breakState.pw = breakState.basePw;
+            breakState.wideTimer = 0;
+            breakState.balls.push({ x: breakState.px + breakState.pw / 2, y: py - 8, vx: 0, vy: 0, r: 6.5, stuck: true, trail: [] });
+          } else {
+            breakState.over = true;
+            drawGameOver('Fim de Jogo! Clique em Reiniciar');
+            return;
+          }
+        }
+
+        // Atualizar Power-ups
+        for (let pi = breakState.powerups.length - 1; pi >= 0; pi--) {
+          const p = breakState.powerups[pi];
+          p.y += 2.2;
+          const pColor = p.type === 'WIDE' ? '#0284c7' : (p.type === 'MULTI' ? '#d97706' : '#e11d48');
+          const pLabel = p.type === 'WIDE' ? 'L' : (p.type === 'MULTI' ? 'M' : '+1');
+
+          ctx.fillStyle = pColor;
+          ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 7); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(pLabel, p.x + p.w / 2, p.y + 11);
+
+          if (p.y + p.h >= py && p.y <= py + 11 && p.x + p.w >= breakState.px && p.x <= breakState.px + breakState.pw) {
+            if (p.type === 'WIDE') {
+              breakState.pw = Math.min(132, breakState.basePw + 34);
+              breakState.wideTimer = 600;
+            } else if (p.type === 'MULTI' && breakState.balls.length < 4) {
+              const ref = breakState.balls[0];
+              if (ref && !ref.stuck) {
+                breakState.balls.push({ x: ref.x, y: ref.y, vx: -ref.vx || 2.5, vy: ref.vy, r: 6.5, stuck: false, trail: [] });
+              }
+            } else if (p.type === 'LIFE') {
+              breakState.lives = Math.min(3, breakState.lives + 1);
+            }
+            updateScore(score + 30);
+            breakState.powerups.splice(pi, 1);
+          } else if (p.y > canvas.height) {
+            breakState.powerups.splice(pi, 1);
+          }
+        }
+
+        // Partículas e textos flutuantes
+        for (let i = breakState.particles.length - 1; i >= 0; i--) {
+          const pt = breakState.particles[i];
+          pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+          ctx.globalAlpha = 1;
+          if (pt.life <= 0) breakState.particles.splice(i, 1);
+        }
+
+        for (let i = breakState.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = breakState.floatingTexts[i];
+          ft.y -= 0.8; ft.life--;
+          ctx.globalAlpha = Math.max(0, ft.life / 28);
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.globalAlpha = 1;
+          if (ft.life <= 0) breakState.floatingTexts.splice(i, 1);
+        }
+
+        // Vitória de fase
         if (remaining === 0) {
           breakState.over = true;
+          updateScore(score + 150 * breakState.level);
           drawGameOver(`Fase ${breakState.level} Concluída! Próxima...`);
-          setTimeout(() => { if (currentGame === 'blocos') startBlocos(breakState.level + 1); }, 1300);
+          setTimeout(() => {
+            if (currentGame === 'blocos') startBlocos(breakState.level + 1, breakState.lives);
+          }, 1300);
           return;
         }
 
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(breakState.px, canvas.height - 18, breakState.pw, 10);
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(breakState.bx, breakState.by, 7, 0, Math.PI * 2); ctx.fill();
+        // Desenhar esferas com rastro
+        breakState.balls.forEach(ball => {
+          ball.trail.forEach((tr, idx) => {
+            ctx.fillStyle = `rgba(56, 189, 248, ${(idx + 1) / 22})`;
+            ctx.beginPath(); ctx.arc(tr.x, tr.y, ball.r * ((idx + 2) / 10), 0, Math.PI * 2); ctx.fill();
+          });
+
+          const bGrad = ctx.createRadialGradient(ball.x - 2, ball.y - 2, 1, ball.x, ball.y, ball.r);
+          bGrad.addColorStop(0, '#ffffff');
+          bGrad.addColorStop(0.6, '#bae6fd');
+          bGrad.addColorStop(1, '#0284c7');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        drawPaddle();
+
+        // Aviso de saque quando a bola está presa na barra
+        if (breakState.balls.some(b => b.stuck)) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.beginPath(); ctx.roundRect(canvas.width / 2 - 115, canvas.height / 2 + 36, 230, 28, 8); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Toque na tela ou Ação para lançar', canvas.width / 2, canvas.height / 2 + 54);
+        }
 
         animFrame = requestAnimationFrame(step);
       }
@@ -1755,7 +1674,7 @@
     }
 
     /* ==========================================================
-       9. DEFENSOR ESPACIAL (FORMAS DIFERENTES POR NÍVEL)
+       9. DEFENSOR ESPACIAL
        ========================================================== */
     let spaceState = {};
     function drawAlienByLevel(x, y, lvl) {
@@ -1778,7 +1697,7 @@
       stopLoops();
       canvas.width = 360; canvas.height = 400;
       setHudLevel(level);
-      document.getElementById('gameHelp').textContent = `Onda ${level}: mova com ◀ / ▶ e atire com "Ação / Girar".`;
+      document.getElementById('gameHelp').textContent = `Onda ${level}: mova com ◀ / ▶ e atire com "Ação / Lançar".`;
       const rows = Math.min(4, 2 + Math.ceil(level / 2)), aliens = [];
       for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) aliens.push({ x: c * 48 + 30, y: r * 30 + 28, alive: true });
       spaceState = { level, shipX: 165, bullets: [], aliens, dir: 1, speed: 1.0 + (level - 1) * 0.35, over: false };
@@ -1823,7 +1742,7 @@
     const SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
     function startEncaixe() {
       canvas.width = 240; canvas.height = 384;
-      document.getElementById('gameHelp').textContent = 'Setas ◀ / ▶ movem, ▼ acelera e "Ação / Girar" rotaciona a peça.';
+      document.getElementById('gameHelp').textContent = 'Setas ◀ / ▶ movem, ▼ acelera e "Ação / Lançar" rotaciona a peça.';
       const cols = 10, rows = 16;
       tetState = { cols, rows, sz: 24, board: Array.from({length: rows}, () => Array(cols).fill(0)), piece: null, px: 3, py: 0, over: false };
       spawnPiece();
@@ -1871,12 +1790,12 @@
     }
 
     /* ==========================================================
-       CONTROLES UNIFICADOS (TECLADO + TOQUE + SWIPE)
+       CONTROLES UNIFICADOS (TECLADO + TOQUE + MOUSE + SWIPE)
        ========================================================== */
     function handleInput(cmd) {
       if (currentGame === 'pong') {
-        if (cmd === 'LEFT') pongState.px = Math.max(18, pongState.px - 32);
-        if (cmd === 'RIGHT') pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 32);
+        if (cmd === 'LEFT') pongState.px = Math.max(18, pongState.px - 22);
+        if (cmd === 'RIGHT') pongState.px = Math.min(canvas.width - 18 - pongState.pw, pongState.px + 22);
       } else if (currentGame === 'frogger') {
         if (frogState.over) return;
         const c = frogState.cell;
@@ -1891,8 +1810,9 @@
         if (cmd === 'LEFT' && lastDir.x === 0) snakeState.dirQueue.push({ x: -1, y: 0 });
         if (cmd === 'RIGHT' && lastDir.x === 0) snakeState.dirQueue.push({ x: 1, y: 0 });
       } else if (currentGame === 'blocos') {
-        if (cmd === 'LEFT') breakState.px = Math.max(0, breakState.px - 28);
-        if (cmd === 'RIGHT') breakState.px = Math.min(canvas.width - breakState.pw, breakState.px + 28);
+        if (cmd === 'LEFT') breakState.px = Math.max(4, breakState.px - 22);
+        if (cmd === 'RIGHT') breakState.px = Math.min(canvas.width - 4 - breakState.pw, breakState.px + 22);
+        if (cmd === 'ACTION' || cmd === 'UP') launchBreakBall();
       } else if (currentGame === 'soma2048') {
         if (['UP','DOWN','LEFT','RIGHT'].includes(cmd)) move2048(cmd);
       } else if (currentGame === 'espacial') {
@@ -1916,8 +1836,8 @@
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
       if (e.key === 'ArrowUp') handleInput('UP');
       if (e.key === 'ArrowDown') handleInput('DOWN');
-      if (e.key === 'ArrowLeft' && currentGame !== 'pong') handleInput('LEFT');
-      if (e.key === 'ArrowRight' && currentGame !== 'pong') handleInput('RIGHT');
+      if (e.key === 'ArrowLeft' && currentGame !== 'pong' && currentGame !== 'blocos') handleInput('LEFT');
+      if (e.key === 'ArrowRight' && currentGame !== 'pong' && currentGame !== 'blocos') handleInput('RIGHT');
       if (e.key === ' ') handleInput('ACTION');
     });
 
@@ -1937,16 +1857,30 @@
     holder.addEventListener('touchend', e => {
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) {
+        if (currentGame === 'blocos') launchBreakBall();
+        return;
+      }
       if (Math.abs(dx) > Math.abs(dy)) handleInput(dx > 0 ? 'RIGHT' : 'LEFT');
       else handleInput(dy > 0 ? 'DOWN' : 'UP');
     }, { passive: true });
 
+    canvas.addEventListener('click', () => {
+      if (currentGame === 'blocos') launchBreakBall();
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (currentGame !== 'blocos') return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      breakState.px = Math.max(4, Math.min(canvas.width - 4 - breakState.pw, mx - breakState.pw / 2));
+    });
+
     canvas.addEventListener('touchmove', e => {
       const rect = canvas.getBoundingClientRect();
-      const tx = e.touches[0].clientX - rect.left;
+      const tx = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
       if (currentGame === 'pong') pongState.px = Math.max(18, Math.min(canvas.width - 18 - pongState.pw, tx - pongState.pw / 2));
-      if (currentGame === 'blocos') breakState.px = Math.max(0, Math.min(canvas.width - breakState.pw, tx - breakState.pw / 2));
+      if (currentGame === 'blocos') breakState.px = Math.max(4, Math.min(canvas.width - 4 - breakState.pw, tx - breakState.pw / 2));
       if (currentGame === 'espacial') spaceState.shipX = Math.max(0, Math.min(canvas.width - 30, tx - 15));
     }, { passive: true });
 
