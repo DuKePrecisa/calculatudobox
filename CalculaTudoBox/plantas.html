@@ -598,13 +598,46 @@
         </select>
       </div>
       <div class="filter-group">
+        <label for="filterState">Estado / Região (CUB)</label>
+        <select id="filterState" class="filter-select" onchange="changeRegionState(this.value)">
+          <option value="BR" selected>Média Nacional (Brasil)</option>
+          <option value="MA">Maranhão (MA)</option>
+          <option value="SP">São Paulo (SP)</option>
+          <option value="RJ">Rio de Janeiro (RJ)</option>
+          <option value="MG">Minas Gerais (MG)</option>
+          <option value="SC">Santa Catarina (SC)</option>
+          <option value="PR">Paraná (PR)</option>
+          <option value="RS">Rio Grande do Sul (RS)</option>
+          <option value="BA">Bahia (BA)</option>
+          <option value="CE">Ceará (CE)</option>
+          <option value="PE">Pernambuco (PE)</option>
+          <option value="GO">Goiás (GO)</option>
+          <option value="DF">Distrito Federal (DF)</option>
+          <option value="PA">Pará (PA)</option>
+          <option value="AM">Amazonas (AM)</option>
+          <option value="ES">Espírito Santo (ES)</option>
+          <option value="MT">Mato Grosso (MT)</option>
+          <option value="MS">Mato Grosso do Sul (MS)</option>
+          <option value="PB">Paraíba (PB)</option>
+          <option value="RN">Rio Grande do Norte (RN)</option>
+          <option value="PI">Piauí (PI)</option>
+          <option value="AL">Alagoas (AL)</option>
+          <option value="SE">Sergipe (SE)</option>
+          <option value="TO">Tocantins (TO)</option>
+          <option value="RO">Rondônia (RO)</option>
+          <option value="AC">Acre (AC)</option>
+          <option value="AP">Amapá (AP)</option>
+          <option value="RR">Roraima (RR)</option>
+        </select>
+      </div>
+      <div class="filter-group">
         <button type="button" class="btn-reset-filter" onclick="resetFilters()">Limpar Filtros</button>
       </div>
     </section>
 
     <div class="status-strip">
       <div id="resultsSummary">Exibindo <strong>20</strong> projetos na faixa selecionada.</div>
-      <div>💡 Clique na planta para ver cotas dos cômodos, custo estimado por padrão e legenda técnica.</div>
+      <div id="cubRefBanner" style="color:#fbbf24;font-weight:600;">📊 Base CUB: Média Nacional (Ref. Dezembro/2026)</div>
     </div>
 
     <section class="plans-grid" id="plansGrid"></section>
@@ -2315,11 +2348,6 @@
       const slabArea = Math.round(p.area * (isSobrado ? 1.05 : 1.0));
       const paintArea = Math.round(wallArea * 2.0);
 
-      // Estimativa de Custo por m² (Ref. CUB Médio Brasil 2026: Econômico R$ 2.150/m², Médio R$ 2.750/m², Alto R$ 3.550/m²)
-      const costEco = p.area * 2150;
-      const costMed = p.area * 2750;
-      const costAlto = p.area * 3550;
-
       return {
         ...p,
         id: `planta-${idx + 1}-${p.area}m2`,
@@ -2327,12 +2355,80 @@
         wallArea,
         slabArea,
         paintArea,
-        costEco,
-        costMed,
-        costAlto,
+        costEco: p.area * 2150,
+        costMed: p.area * 2750,
+        costAlto: p.area * 3550,
         rooms: generateRoomBreakdown(p)
       };
     });
+
+    let CUB_CONFIG = {
+      referencia: "Dezembro/2026",
+      fonte: "CUB Médio Nacional (Sinduscon)",
+      economico: 2150,
+      medio: 2750,
+      alto: 3550,
+      estados: {
+        BR: { nome: "Média Nacional (Brasil)", fator: 1.00 },
+        MA: { nome: "Maranhão (MA)", fator: 0.91 },
+        SP: { nome: "São Paulo (SP)", fator: 1.08 },
+        RJ: { nome: "Rio de Janeiro (RJ)", fator: 1.09 },
+        MG: { nome: "Minas Gerais (MG)", fator: 0.96 },
+        SC: { nome: "Santa Catarina (SC)", fator: 1.12 },
+        PR: { nome: "Paraná (PR)", fator: 1.05 },
+        RS: { nome: "Rio Grande do Sul (RS)", fator: 1.06 },
+        BA: { nome: "Bahia (BA)", fator: 0.94 },
+        CE: { nome: "Ceará (CE)", fator: 0.92 },
+        PE: { nome: "Pernambuco (PE)", fator: 0.93 },
+        GO: { nome: "Goiás (GO)", fator: 0.97 },
+        DF: { nome: "Distrito Federal (DF)", fator: 1.07 },
+        PA: { nome: "Pará (PA)", fator: 0.95 },
+        AM: { nome: "Amazonas (AM)", fator: 0.99 },
+        ES: { nome: "Espírito Santo (ES)", fator: 0.98 },
+        MT: { nome: "Mato Grosso (MT)", fator: 1.04 },
+        MS: { nome: "Mato Grosso do Sul (MS)", fator: 0.99 },
+        PB: { nome: "Paraíba (PB)", fator: 0.90 },
+        RN: { nome: "Rio Grande do Norte (RN)", fator: 0.91 },
+        PI: { nome: "Piauí (PI)", fator: 0.89 },
+        AL: { nome: "Alagoas (AL)", fator: 0.91 },
+        SE: { nome: "Sergipe (SE)", fator: 0.90 },
+        TO: { nome: "Tocantins (TO)", fator: 0.95 },
+        RO: { nome: "Rondônia (RO)", fator: 1.01 },
+        AC: { nome: "Acre (AC)", fator: 1.03 },
+        AP: { nome: "Amapá (AP)", fator: 1.01 },
+        RR: { nome: "Roraima (RR)", fator: 1.02 }
+      }
+    };
+    let selectedStateCode = localStorage.getItem('ctb_cub_uf') || 'BR';
+
+    function recalculateProjectCosts() {
+      const ufObj = (CUB_CONFIG.estados && CUB_CONFIG.estados[selectedStateCode]) || { nome: "Média Nacional", fator: 1.0 };
+      const fator = ufObj.fator || 1.0;
+      const m2Eco = Math.round(CUB_CONFIG.economico * fator);
+      const m2Med = Math.round(CUB_CONFIG.medio * fator);
+      const m2Alto = Math.round(CUB_CONFIG.alto * fator);
+
+      PLANS_DATA.forEach(p => {
+        p.m2Eco = m2Eco;
+        p.m2Med = m2Med;
+        p.m2Alto = m2Alto;
+        p.costEco = p.area * m2Eco;
+        p.costMed = p.area * m2Med;
+        p.costAlto = p.area * m2Alto;
+      });
+
+      const banner = document.getElementById('cubRefBanner');
+      if (banner) {
+        banner.textContent = `📊 Base CUB: ${ufObj.nome} • Econômico ${formatBRL(m2Eco)}/m² (Ref. ${CUB_CONFIG.referencia})`;
+      }
+    }
+
+    function changeRegionState(uf) {
+      selectedStateCode = uf;
+      localStorage.setItem('ctb_cub_uf', uf);
+      recalculateProjectCosts();
+      renderPlans();
+    }
 
     /* =========================================================================
        ESTADO DA INTERFACE, DESCOBERTA POR FAIXA E FAVORITOS
@@ -2614,7 +2710,8 @@
       document.getElementById('filterLot').value = 'all';
       document.getElementById('filterRooms').value = 'all';
       document.getElementById('filterFloors').value = 'all';
-      renderPlans();
+      document.getElementById('filterState').value = 'BR';
+      changeRegionState('BR');
     }
 
     function openPlanModal(planId) {
@@ -2632,9 +2729,9 @@
       modalFavBtn.onclick = () => toggleFavorite(plan.id);
 
       document.getElementById('modalCostGrid').innerHTML = `
-        <div class="est-box cost"><span>Padrão Econômico (R$ 2.150/m²)</span><strong>${formatBRL(plan.costEco)}</strong></div>
-        <div class="est-box cost"><span>Padrão Médio (R$ 2.750/m²)</span><strong>${formatBRL(plan.costMed)}</strong></div>
-        <div class="est-box cost"><span>Alto Padrão (R$ 3.550/m²)</span><strong>${formatBRL(plan.costAlto)}</strong></div>
+        <div class="est-box cost"><span>Padrão Econômico (${formatBRL(plan.m2Eco)}/m²)</span><strong>${formatBRL(plan.costEco)}</strong></div>
+        <div class="est-box cost"><span>Padrão Médio (${formatBRL(plan.m2Med)}/m²)</span><strong>${formatBRL(plan.costMed)}</strong></div>
+        <div class="est-box cost"><span>Alto Padrão (${formatBRL(plan.m2Alto)}/m²)</span><strong>${formatBRL(plan.costAlto)}</strong></div>
       `;
 
       document.getElementById('modalRoomsList').innerHTML = plan.rooms.map(r => `
@@ -2698,7 +2795,20 @@
       document.getElementById('favModal').classList.remove('open');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('cub-config.json?v=' + Date.now());
+        if (res.ok) {
+          const remoteCfg = await res.json();
+          if (remoteCfg && remoteCfg.economico) CUB_CONFIG = remoteCfg;
+        }
+      } catch (e) { /* Mantém fallback local caso aberto offline */ }
+
+      const stateSelect = document.getElementById('filterState');
+      if (stateSelect && CUB_CONFIG.estados[selectedStateCode]) {
+        stateSelect.value = selectedStateCode;
+      }
+      recalculateProjectCosts();
       updateFavBadge();
       renderPlans();
     });
