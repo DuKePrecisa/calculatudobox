@@ -315,23 +315,50 @@
                     </div>
                 </div>
 
-                <!-- Formulário 3: Concreto & Laje -->
+                <!-- Formulário 3: Concreto, Laje & Vigas -->
                 <div id="const-concreto" class="const-panel grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
                     <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Elemento Estrutural:</label>
+                            <select id="concTipoElemento" onchange="toggleConcreteMode(); calculateConcrete();" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200">
+                                <option value="laje_trelicada" selected>Laje Treliçada / Pré-moldada (Isopor/Cerâmica + Capa)</option>
+                                <option value="laje_macica">Laje Maciça ou Contrapiso / Calçada</option>
+                                <option value="vigas_pilares">Vigas (Baldrame / Respaldo) & Pilares</option>
+                            </select>
+                        </div>
+
+                        <!-- Campos para Laje Maciça ou Treliçada -->
+                        <div id="concInputsLaje" class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Área da Laje / Piso (m²):</label>
                                 <input type="number" id="concArea" value="50" step="0.5" oninput="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
                             </div>
-                            <div>
-                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Espessura (cm):</label>
-                                <input type="number" id="concEspessura" value="10" step="1" oninput="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
+                            <div id="concEspBox">
+                                <label id="concEspLabel" class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Altura Total / Capa (cm):</label>
+                                <input type="number" id="concEspessura" value="12" step="1" oninput="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
                             </div>
                         </div>
+
+                        <!-- Campos para Vigas e Pilares -->
+                        <div id="concInputsViga" class="grid grid-cols-3 gap-3 hidden">
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Largura (cm):</label>
+                                <input type="number" id="vigaLargura" value="15" step="1" oninput="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Altura (cm):</label>
+                                <input type="number" id="vigaAltura" value="30" step="1" oninput="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Compr. Total (m):</label>
+                                <input type="number" id="vigaComprimento" value="40" step="0.5" oninput="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-white focus:outline-none">
+                            </div>
+                        </div>
+
                         <div>
-                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Traço / Resistência:</label>
+                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Traço / Resistência (FCK):</label>
                             <select id="concTraco" onchange="calculateConcrete()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200">
-                                <option value="6.5" selected>Estrutural / Laje (FCK 25 MPa ~ 6.5 sacos/m³)</option>
+                                <option value="6.5" selected>Estrutural / Laje e Vigas (FCK 25 MPa ~ 6.5 sacos/m³)</option>
                                 <option value="5.5">Contrapiso / Calçada (FCK 20 MPa ~ 5.5 sacos/m³)</option>
                                 <option value="7.5">Pilares e Vigas Reforçadas (FCK 30 MPa ~ 7.5 sacos/m³)</option>
                             </select>
@@ -345,6 +372,11 @@
                         <div>
                             <span class="text-xs text-slate-400 uppercase">Insumos Estimados (Virado em Obra):</span>
                             <p id="resConcInsumos" class="text-sm font-semibold text-white mt-1">--</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800">
+                            <span class="text-xs text-slate-400 uppercase">Taxa Média de Aço (Referência Orçamentária):</span>
+                            <p id="resConcAco" class="text-xs font-semibold text-amber-400 mt-1">--</p>
+                            <p class="text-[11px] text-slate-400 mt-1">⚠️ Cálculo volumétrico para compra de material. Bitola de ferros, estribos e vãos exigem projeto estrutural (NBR 6118).</p>
                         </div>
                     </div>
                 </div>
@@ -652,12 +684,63 @@
             document.getElementById('resPisoBoxes').innerText = `Aprox. ${caixasEstimadas} caixa(s) padrão (considerando ~2.2m²/caixa).`;
         }
 
+        function toggleConcreteMode() {
+            const tipo = document.getElementById('concTipoElemento').value;
+            const boxLaje = document.getElementById('concInputsLaje');
+            const boxViga = document.getElementById('concInputsViga');
+            const espLabel = document.getElementById('concEspLabel');
+            const espInput = document.getElementById('concEspessura');
+
+            if (tipo === 'vigas_pilares') {
+                boxLaje.classList.add('hidden');
+                boxViga.classList.remove('hidden');
+            } else {
+                boxLaje.classList.remove('hidden');
+                boxViga.classList.add('hidden');
+                if (tipo === 'laje_trelicada') {
+                    espLabel.innerText = 'Capa de Concreto (cm):';
+                    if (parseFloat(espInput.value) > 8) espInput.value = '5';
+                } else {
+                    espLabel.innerText = 'Espessura Total (cm):';
+                    if (parseFloat(espInput.value) < 8) espInput.value = '10';
+                }
+            }
+        }
+
         function calculateConcrete() {
-            const area = parseFloat(document.getElementById('concArea').value) || 0;
-            const espCm = parseFloat(document.getElementById('concEspessura').value) || 10;
+            const tipo = document.getElementById('concTipoElemento') ? document.getElementById('concTipoElemento').value : 'laje_macica';
             const sacosPorM3 = parseFloat(document.getElementById('concTraco').value) || 6.5;
 
-            const volumeComPerda = area * (espCm / 100) * 1.08;
+            let volumeBase = 0;
+            let acoTexto = '';
+
+            if (tipo === 'vigas_pilares') {
+                const largM = (parseFloat(document.getElementById('vigaLargura').value) || 15) / 100;
+                const altM = (parseFloat(document.getElementById('vigaAltura').value) || 30) / 100;
+                const compM = parseFloat(document.getElementById('vigaComprimento').value) || 0;
+                volumeBase = largM * altM * compM;
+                const volFinal = volumeBase * 1.08;
+                const acoMin = Math.round(volFinal * 65);
+                const acoMax = Math.round(volFinal * 90);
+                acoTexto = `~${acoMin} kg a ${acoMax} kg de aço CA-50/CA-60 (média de 65 a 90 kg/m³ em vigas/pilares).`;
+            } else {
+                const area = parseFloat(document.getElementById('concArea').value) || 0;
+                const espCm = parseFloat(document.getElementById('concEspessura').value) || (tipo === 'laje_trelicada' ? 5 : 10);
+                // Na laje treliçada, além da capa (ex: 5cm = 0.05 m³/m²), há o preenchimento das nervuras (~0.012 m³/m²)
+                const fatorNervura = tipo === 'laje_trelicada' ? 0.012 : 0;
+                volumeBase = area * ((espCm / 100) + fatorNervura);
+                const volFinal = volumeBase * 1.08;
+                if (tipo === 'laje_trelicada') {
+                    const malhaKg = Math.round(area * 1.6);
+                    acoTexto = `Malha pop (Q92/Q138) + nervuras treliçadas: ~${malhaKg} kg de aço adicional na capa.`;
+                } else {
+                    const acoMin = Math.round(volFinal * 45);
+                    const acoMax = Math.round(volFinal * 65);
+                    acoTexto = `~${acoMin} kg a ${acoMax} kg de aço (armadura positiva/negativa média para laje maciça).`;
+                }
+            }
+
+            const volumeComPerda = volumeBase * 1.08;
             const sacosCimento = Math.ceil(volumeComPerda * sacosPorM3);
             const areiaM3 = (volumeComPerda * 0.55).toFixed(2);
             const britaM3 = (volumeComPerda * 0.80).toFixed(2);
@@ -665,6 +748,8 @@
             document.getElementById('resConcVolume').innerText = `${volumeComPerda.toFixed(2)} m³`;
             document.getElementById('resConcInsumos').innerText =
                 `~${sacosCimento} sacos de cimento (50kg) • ${areiaM3} m³ de areia • ${britaM3} m³ de brita.`;
+            const resAcoEl = document.getElementById('resConcAco');
+            if (resAcoEl) resAcoEl.innerText = acoTexto;
         }
 
         function calculatePintura() {
