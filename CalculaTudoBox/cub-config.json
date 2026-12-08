@@ -1,0 +1,121 @@
+{
+  "referencia": "Dezembro/2026",
+  "fonte": "CUB Médio Nacional (Sinduscon)",
+  "economico": 2150,
+  "medio": 2750,
+  "alto": 3550,
+  "estados": {
+    "BR": {
+      "nome": "Média Nacional (Brasil)",
+      "fator": 1.0
+    },
+    "AC": {
+      "nome": "Acre (AC)",
+      "fator": 1.03
+    },
+    "AL": {
+      "nome": "Alagoas (AL)",
+      "fator": 0.91
+    },
+    "AM": {
+      "nome": "Amazonas (AM)",
+      "fator": 0.99
+    },
+    "AP": {
+      "nome": "Amapá (AP)",
+      "fator": 1.01
+    },
+    "BA": {
+      "nome": "Bahia (BA)",
+      "fator": 0.94
+    },
+    "CE": {
+      "nome": "Ceará (CE)",
+      "fator": 0.92
+    },
+    "DF": {
+      "nome": "Distrito Federal (DF)",
+      "fator": 1.07
+    },
+    "ES": {
+      "nome": "Espírito Santo (ES)",
+      "fator": 0.98
+    },
+    "GO": {
+      "nome": "Goiás (GO)",
+      "fator": 0.97
+    },
+    "MA": {
+      "nome": "Maranhão (MA)",
+      "fator": 0.91
+    },
+    "MG": {
+      "nome": "Minas Gerais (MG)",
+      "fator": 0.96
+    },
+    "MS": {
+      "nome": "Mato Grosso do Sul (MS)",
+      "fator": 0.99
+    },
+    "MT": {
+      "nome": "Mato Grosso (MT)",
+      "fator": 1.04
+    },
+    "PA": {
+      "nome": "Pará (PA)",
+      "fator": 0.95
+    },
+    "PB": {
+      "nome": "Paraíba (PB)",
+      "fator": 0.9
+    },
+    "PE": {
+      "nome": "Pernambuco (PE)",
+      "fator": 0.93
+    },
+    "PI": {
+      "nome": "Piauí (PI)",
+      "fator": 0.89
+    },
+    "PR": {
+      "nome": "Paraná (PR)",
+      "fator": 1.05
+    },
+    "RJ": {
+      "nome": "Rio de Janeiro (RJ)",
+      "fator": 1.09
+    },
+    "RN": {
+      "nome": "Rio Grande do Norte (RN)",
+      "fator": 0.91
+    },
+    "RO": {
+      "nome": "Rondônia (RO)",
+      "fator": 1.01
+    },
+    "RR": {
+      "nome": "Roraima (RR)",
+      "fator": 1.02
+    },
+    "RS": {
+      "nome": "Rio Grande do Sul (RS)",
+      "fator": 1.06
+    },
+    "SC": {
+      "nome": "Santa Catarina (SC)",
+      "fator": 1.12
+    },
+    "SE": {
+      "nome": "Sergipe (SE)",
+      "fator": 0.9
+    },
+    "SP": {
+      "nome": "São Paulo (SP)",
+      "fator": 1.08
+    },
+    "TO": {
+      "nome": "Tocantins (TO)",
+      "fator": 0.95
+    }
+  }
+}
