@@ -10,15 +10,15 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056"
      crossorigin="anonymous"></script>
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#020617">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js')
-      .then(() => console.log('Service Worker registrado com sucesso!'))
-      .catch((err) => console.log('Erro ao registrar Service Worker:', err));
-  }
-</script>
-  <link rel="canonical" href="https://dukeprecisa.com.br" />
+  <meta name="theme-color" content="#020617">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => console.log('Service Worker registrado com sucesso!'))
+        .catch((err) => console.log('Erro ao registrar Service Worker:', err));
+    }
+  </script>
+  <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br" />
   <title>CalculaTudoBox - Calculadoras Online</title>
   <style>
     :root { --bg: #020617; --card: #0f172a; --hover: #1e293b; --border: #1e293b; --text: #f8fafc; --muted: #94a3b8; --blue: #3b82f6; }
@@ -29,13 +29,12 @@
     .nav { max-width: 1200px; margin: 0 auto; padding: 0 20px; height: 68px; display: flex; align-items: center; justify-content: space-between; }
     .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.3rem; }
     .logo span { color: var(--blue); }
-    .nav-links { display: flex; gap: 20px; }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
     .nav-links button { background: none; border: none; color: var(--muted); font-size: 0.9rem; font-weight: 600; cursor: pointer; }
     .nav-links button:hover { color: var(--blue); }
     .theme-btn { background: var(--hover); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; width: 100%; }
-    .ad-top { margin-top: 24px; height: 90px; background: var(--card); border: 2px dashed var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.75rem; letter-spacing: 1.5px; }
-    .hero { text-align: center; padding: 48px 0 32px; max-width: 760px; margin: 0 auto; }
+    .hero { text-align: center; padding: 48px 20px 32px; max-width: 780px; margin: 0 auto; }
     .hero h1 { font-size: 2.3rem; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
     .hero h1 span { color: var(--blue); }
     .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 28px; }
@@ -44,16 +43,16 @@
     .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
     .cat-btn { padding: 8px 16px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
     .cat-btn.active, .cat-btn:hover { background: var(--blue); color: white; border-color: var(--blue); }
-    .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 28px; margin: 24px 0 60px; }
+    .main-grid { max-width: 1200px; width: 100%; padding: 0 20px; display: grid; grid-template-columns: 2fr 1fr; gap: 28px; margin: 24px auto 60px; }
     .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .calc-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-decoration: none; color: var(--text); display: block; position: relative; transition: 0.15s; }
     .calc-card:hover { transform: translateY(-3px); border-color: var(--blue); }
     .badge { position: absolute; top: 16px; right: 16px; background: rgba(59, 130, 246, 0.15); color: var(--blue); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    .badge.new { background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .card-icon { font-size: 1.6rem; margin-bottom: 12px; display: inline-block; }
     .calc-card h2 { font-size: 1.1rem; margin-bottom: 6px; }
     .calc-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
     .sidebar { display: flex; flex-direction: column; gap: 20px; }
-    .ad-side { height: 260px; background: var(--card); border: 2px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--muted); font-size: 0.75rem; }
     .widget { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
     .widget h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 14px; }
     .widget ul { list-style: none; }
@@ -62,7 +61,7 @@
     .widget a:hover { color: var(--blue); }
     footer { background: var(--card); border-top: 1px solid var(--border); padding: 28px 0; margin-top: auto; }
     .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-    .footer-links { display: flex; gap: 20px; }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; }
     .footer-links a:hover { color: var(--blue); }
     #no-results { display: none; text-align: center; padding: 40px; background: var(--card); border-radius: 16px; border: 1px solid var(--border); }
@@ -70,7 +69,6 @@
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 1.8rem; } }
   </style>
   <meta name="google-site-verification" content="sU6bm8gTcrfPO0vapa6nrLURVisY8jnrrrrhBi4FqWc" />
-  <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="CalculaTudoBox" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
@@ -86,20 +84,22 @@
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
       <a href="https://invescalc.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">📈 InvesCalc</a>
       <a href="https://buscafarma.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">💊 BuscaFarma</a>
-      <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" style="color:#c4b5fd; font-weight:600; text-decoration:none;">🛍️ Loja Parceira ↗</a>
+      <a href="plantas.html" style="color:#34d399; font-weight:700; text-decoration:none;">📐 Plantas & Obra</a>
       <a href="games.html" style="color:#38bdf8; font-weight:700; text-decoration:none;">🕹️ Games Offline</a>
-
+      <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" style="color:#c4b5fd; font-weight:600; text-decoration:none;">🛍️ Loja Parceira ↗</a>
     </div>
     <button type="button" onclick="triggerPwaInstall()" style="background:#2563eb; color:#fff; border:1px solid #60a5fa; border-radius:8px; padding:5px 11px; font-size:12px; font-weight:700; cursor:pointer;">
-    📲 Instalar App
+      📲 Instalar App
     </button>
   </div>
 </div>
+
   <header>
     <div class="nav">
       <a href="index.html" class="logo">📦 Calcula<span>Tudo</span>Box</a>
       <nav class="nav-links">
         <button onclick="filterCategory('todos')">Todas</button>
+        <button onclick="filterCategory('engenharia')">Engenharia & Obra</button>
         <button onclick="filterCategory('games')">Games & Hardware</button>
         <button onclick="filterCategory('financas')">Finanças & Câmbio</button>
         <button onclick="filterCategory('unidades')">Unidades</button>
@@ -111,108 +111,126 @@
   </header>
 
   <section class="hero">
-      <h1>Todas as calculadoras que você precisa em <span>um só lugar</span></h1>
-      <p>Do desempenho do seu PC nos jogos até cotações de moedas e conversões de medidas. Rápido, preciso e 100% gratuito.</p>
-      <input type="text" id="search-input" class="search-box" onkeyup="searchCalculators()" placeholder="O que você quer calcular hoje? Ex: FPS, Dólar, Porcentagem, IMC..." />
-      <div class="pills">
-        <button onclick="filterCategory('todos')" data-cat="todos" class="cat-btn active">Todas</button>
-        <button onclick="filterCategory('games')" data-cat="games" class="cat-btn">🎮 Games & Hardware</button>
-        <button onclick="filterCategory('financas')" data-cat="financas" class="cat-btn">💱 Finanças & Câmbio</button>
-        <button onclick="filterCategory('unidades')" data-cat="unidades" class="cat-btn">📏 Unidades & Medidas</button>
-        <button onclick="filterCategory('utilidades')" data-cat="utilidades" class="cat-btn">⚡ Dia a Dia</button>
-      </div>
-    </section>
-
-    <div class="main-grid">
-      <div>
-        <div class="cards-grid" id="calculators-grid">
-          <a href="calculadora-fps.html" class="calc-card" data-category="games" data-keywords="fps jogos hardware placa de video cpu pc gamer bottleneck">
-            <span class="badge">Destaque</span>
-            <span class="card-icon">🎮</span>
-            <h2>Calculadora de FPS & Gargalo</h2>
-            <p>Simule o desempenho da sua CPU e GPU nos jogos atuais e antigos.</p>
-          </a>
-
-          <a href="calculadora-cambio.html" class="calc-card" data-category="financas" data-keywords="cambio moeda dolar euro real libra cotacao dinheiro">
-            <span class="card-icon">💱</span>
-            <h2>Conversor de Câmbio</h2>
-            <p>Converta Dólar, Euro, Libra e Real com cotação atualizada.</p>
-          </a>
-
-          <a href="conversor-unidades.html" class="calc-card" data-category="unidades" data-keywords="unidades medidas engenharia pressao bar psi hpa inhg eletrica fios iluminacao lumens automotivo construcao civil alvenaria piso horas tempo">
-            <span class="card-icon">📐</span>
-            <h2>Conversor de Unidades & Engenharia</h2>
-            <p>Conversões de pressão, medidas e calculadoras técnicas de elétrica, construção civil, iluminação e automotivo.</p>
-          </a>
-
-          <a href="calculadora-porcentagem.html" class="calc-card" data-category="financas" data-keywords="porcentagem desconto aumento juros regra de tres">
-            <span class="card-icon">📊</span>
-            <h2>Calculadora de Porcentagem</h2>
-            <p>Calcule descontos, acréscimos e proporções de forma simples.</p>
-          </a>
-
-          <a href="calculadora-consumo.html" class="calc-card" data-category="utilidades" data-keywords="consumo energia kwh luz eletrodomesticos conta de luz watts geladeira chuveiro ar condicionado ia">
-            <span class="badge">✨ Com IA</span>
-            <span class="card-icon">🔌</span>
-            <h2>Consumo de Energia (kWh)</h2>
-            <p>Calcule o gasto em kWh e em reais dos eletrodomésticos da sua casa com ajuda da IA.</p>
-          </a>
-
-          <a href="calculadora-imc.html" class="calc-card" data-category="utilidades" data-keywords="imc peso altura saude massa corporal">
-            <span class="card-icon">❤️</span>
-            <h2>Calculadora de IMC</h2>
-            <p>Descubra seu Índice de Massa Corporal e faixa de peso ideal.</p>
-          </a>
-
-          <a href="calculadora.html" class="calc-card" data-category="utilidades" data-keywords="calculadora basica matematica somar subtrair multiplicar dividir">
-            <span class="card-icon">🧮</span>
-            <h2>Calculadora Básica</h2>
-            <p>Faça operações matemáticas rápidas do dia a dia com uma interface moderna e leve.</p>
-          </a>
-
-          <a href="calculadora-fonte-pc.html" class="calc-card" data-category="games" data-keywords="fonte watts psu consumo energia pc hardware">
-            <span class="card-icon">⚡</span>
-            <h2>Calculadora de Fonte (PSU)</h2>
-            <p>Veja quantos Watts seu computador precisa para rodar com folga.</p>
-          </a>
-          
-          <a href="games.html" class="calc-card" data-category="games" data-keywords="games jogos retro offline serpente snake quebra blocos 2048 campo minado espacial encaixe">
-            <span class="badge">Offline</span>
-            <span class="card-icon">🕹️</span>
-            <h2>Games Retrô Offline</h2>
-            <p>Games clássicos leves (Serpente, Quebra-Blocos, Soma 2048, Campo Minado, Defensor Espacial e outros) que rodam sem internet.</p>
-          </a>
-
-        </div>
-
-        <div id="no-results">
-          <h3>Nenhuma calculadora encontrada</h3>
-          <p style="color: var(--muted); margin-top: 6px;">Tente buscar por outro termo ou clique em "Todas".</p>
-        </div>
-      </div>
-
-      <aside class="sidebar">
-        <div class="widget" style="border-color: var(--blue); background: linear-gradient(145deg, var(--card), rgba(59, 130, 246, 0.12));">
-  <h3>🛒 Loja Parceira</h3>
-  <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">
-    Procurando produtos, ofertas e utilidades? Visite nossa loja oficial.
-  </p>
-  <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener noreferrer" style="display: block; text-align: center; background: var(--blue); color: #ffffff; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;">
-    Acessar DuKêPrecisa →
-  </a>
-</div>
-
-       <div class="widget">
-          <h3>🔥 Mais Acessadas</h3>
-          <ul>
-            <li><a href="calculadora-fps.html">1. Calculadora de FPS</a></li>
-            <li><a href="calculadora-cambio.html">2. Dólar Hoje (Câmbio)</a></li>
-            <li><a href="calculadora-porcentagem.html">3. Cálculo de Porcentagem</a></li>
-            <li><a href="games.html">4. 🕹️ Games Retrô Offline</a></li>
-          </ul>
-        </div>
-      </aside>
+    <h1>Todas as calculadoras que você precisa em <span>um só lugar</span></h1>
+    <p>Engenharia civil, projetos de casas, desempenho de PC nos jogos, câmbio e conversões técnicas. Rápido, preciso e 100% gratuito.</p>
+    <input type="text" id="search-input" class="search-box" onkeyup="searchCalculators()" placeholder="O que você quer calcular hoje? Ex: Tijolos, Piso, Concreto, Pintura, FPS, Dólar..." />
+    <div class="pills">
+      <button onclick="filterCategory('todos')" data-cat="todos" class="cat-btn active">Todas</button>
+      <button onclick="filterCategory('engenharia')" data-cat="engenharia" class="cat-btn">🏗️ Engenharia & Obra</button>
+      <button onclick="filterCategory('games')" data-cat="games" class="cat-btn">🎮 Games & Hardware</button>
+      <button onclick="filterCategory('financas')" data-cat="financas" class="cat-btn">💱 Finanças & Câmbio</button>
+      <button onclick="filterCategory('unidades')" data-cat="unidades" class="cat-btn">📏 Unidades & Medidas</button>
+      <button onclick="filterCategory('utilidades')" data-cat="utilidades" class="cat-btn">⚡ Dia a Dia</button>
     </div>
+  </section>
+
+  <div class="main-grid">
+    <div>
+      <div class="cards-grid" id="calculators-grid">
+
+        <!-- CARD DEDICADO: CALCULADORA DE ENGENHARIA & CONSTRUÇÃO -->
+        <a href="conversor-unidades.html?tab=construcao" class="calc-card" data-category="engenharia" data-keywords="engenharia construcao civil alvenaria tijolos blocos piso revestimento concreto laje pintura tinta eletrica fios iluminacao lumens">
+          <span class="badge new">Engenharia</span>
+          <span class="card-icon">🏗️</span>
+          <h2>Calculadora de Engenharia & Obra</h2>
+          <p>Calcule tijolos, piso, concreto, pintura, bitola de fios elétricos e iluminação (lumens) em um só painel.</p>
+        </a>
+
+        <!-- CARD NOVO: IDEIAS DE PLANTAS DE CASAS ATÉ 300m² -->
+        <a href="plantas.html" class="calc-card" data-category="engenharia" data-keywords="plantas casas projetos arquitetura terreno sobrado terrea 300m2 quartos obra">
+          <span class="badge new">Novo</span>
+          <span class="card-icon">📐</span>
+          <h2>Plantas de Casas (até 300m²)</h2>
+          <p>Estudos preliminares com medidas dos cômodos e envio direto para cálculo de tijolos, piso, concreto e pintura.</p>
+        </a>
+
+        <a href="conversor-unidades.html?tab=unidades" class="calc-card" data-category="unidades" data-keywords="unidades medidas pressao bar psi hpa inhg comprimento massa temperatura velocidade dados automotivo horas tempo">
+          <span class="card-icon">📏</span>
+          <h2>Conversor de Unidades & Medidas</h2>
+          <p>Converta pressão (bar, PSI, hPa), comprimento, massa, temperatura, velocidade, dados e horas.</p>
+        </a>
+
+        <a href="calculadora-fps.html" class="calc-card" data-category="games" data-keywords="fps jogos hardware placa de video cpu pc gamer bottleneck">
+          <span class="badge">Destaque</span>
+          <span class="card-icon">🎮</span>
+          <h2>Calculadora de FPS & Gargalo</h2>
+          <p>Simule o desempenho da sua CPU e GPU nos jogos atuais e antigos.</p>
+        </a>
+
+        <a href="calculadora-cambio.html" class="calc-card" data-category="financas" data-keywords="cambio moeda dolar euro real libra cotacao dinheiro">
+          <span class="card-icon">💱</span>
+          <h2>Conversor de Câmbio</h2>
+          <p>Converta Dólar, Euro, Libra e Real com cotação atualizada.</p>
+        </a>
+
+        <a href="calculadora-porcentagem.html" class="calc-card" data-category="financas" data-keywords="porcentagem desconto aumento juros regra de tres">
+          <span class="card-icon">📊</span>
+          <h2>Calculadora de Porcentagem</h2>
+          <p>Calcule descontos, acréscimos e proporções de forma simples.</p>
+        </a>
+
+        <a href="calculadora-consumo.html" class="calc-card" data-category="utilidades" data-keywords="consumo energia kwh luz eletrodomesticos conta de luz watts geladeira chuveiro ar condicionado ia">
+          <span class="badge">✨ Com IA</span>
+          <span class="card-icon">🔌</span>
+          <h2>Consumo de Energia (kWh)</h2>
+          <p>Calcule o gasto em kWh e em reais dos eletrodomésticos da sua casa com ajuda da IA.</p>
+        </a>
+
+        <a href="calculadora-imc.html" class="calc-card" data-category="utilidades" data-keywords="imc peso altura saude massa corporal">
+          <span class="card-icon">❤️</span>
+          <h2>Calculadora de IMC</h2>
+          <p>Descubra seu Índice de Massa Corporal e faixa de peso ideal.</p>
+        </a>
+
+        <a href="calculadora.html" class="calc-card" data-category="utilidades" data-keywords="calculadora basica matematica somar subtrair multiplicar dividir">
+          <span class="card-icon">🧮</span>
+          <h2>Calculadora Básica</h2>
+          <p>Faça operações matemáticas rápidas do dia a dia com uma interface moderna e leve.</p>
+        </a>
+
+        <a href="calculadora-fonte-pc.html" class="calc-card" data-category="games" data-keywords="fonte watts psu consumo energia pc hardware">
+          <span class="card-icon">⚡</span>
+          <h2>Calculadora de Fonte (PSU)</h2>
+          <p>Veja quantos Watts seu computador precisa para rodar com folga.</p>
+        </a>
+
+        <a href="games.html" class="calc-card" data-category="games" data-keywords="games jogos retro offline serpente snake quebra blocos 2048 campo minado espacial encaixe">
+          <span class="badge">Offline</span>
+          <span class="card-icon">🕹️</span>
+          <h2>Games Retrô Offline</h2>
+          <p>Games clássicos leves (Serpente, Quebra-Blocos, Soma 2048, Campo Minado, Defensor Espacial e outros) que rodam sem internet.</p>
+        </a>
+
+      </div>
+
+      <div id="no-results">
+        <h3>Nenhuma calculadora encontrada</h3>
+        <p style="color: var(--muted); margin-top: 6px;">Tente buscar por outro termo ou clique em "Todas".</p>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="widget" style="border-color: var(--blue); background: linear-gradient(145deg, var(--card), rgba(59, 130, 246, 0.12));">
+        <h3>🛒 Loja Parceira</h3>
+        <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">
+          Procurando produtos, ofertas e utilidades? Visite nossa loja oficial.
+        </p>
+        <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener noreferrer" style="display: block; text-align: center; background: var(--blue); color: #ffffff; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;">
+          Acessar DuKêPrecisa →
+        </a>
+      </div>
+
+      <div class="widget">
+        <h3>🔥 Mais Acessadas</h3>
+        <ul>
+          <li><a href="conversor-unidades.html?tab=construcao">1. 🏗️ Engenharia & Construção</a></li>
+          <li><a href="plantas.html">2. 📐 Ideias de Plantas até 300m²</a></li>
+          <li><a href="calculadora-fps.html">3. 🎮 Calculadora de FPS</a></li>
+          <li><a href="calculadora-cambio.html">4. 💱 Dólar Hoje (Câmbio)</a></li>
+          <li><a href="games.html">5. 🕹️ Games Retrô Offline</a></li>
+        </ul>
+      </div>
+    </aside>
   </div>
 
   <footer>
@@ -287,51 +305,51 @@
     }
   </script>
   <script>
-function generateCalcIcon(size) {
-  const c = document.createElement('canvas');
-  c.width = size; c.height = size;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `800 ${Math.round(size * 0.48)}px Arial, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('+=', size * 0.5, size * 0.52);
-  return c.toDataURL('image/png');
-}
+    function generateCalcIcon(size) {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(size * 0.48)}px Arial, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('+=', size * 0.5, size * 0.52);
+      return c.toDataURL('image/png');
+    }
 
-(function initPwaCalc() {
-  document.getElementById('apple-touch-icon').href = generateCalcIcon(180);
-  const manifest = {
-    name: "CalculaTudoBox — Calculadoras Online",
-    short_name: "CalculaTudoBox",
-    start_url: "/",
-    display: "standalone",
-    background_color: "#1e3a8a",
-    theme_color: "#1d4ed8",
-    icons: [
-      { src: generateCalcIcon(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
-      { src: generateCalcIcon(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
-    ]
-  };
-  document.getElementById('pwa-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    const sw = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));`;
-    navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
-  }
-})();
+    (function initPwaCalc() {
+      document.getElementById('apple-touch-icon').href = generateCalcIcon(180);
+      const manifest = {
+        name: "CalculaTudoBox — Calculadoras Online",
+        short_name: "CalculaTudoBox",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#1e3a8a",
+        theme_color: "#1d4ed8",
+        icons: [
+          { src: generateCalcIcon(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: generateCalcIcon(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const sw = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));`;
+        navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
+      }
+    })();
 
-let deferredPwaPrompt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPwaPrompt = e; });
+    let deferredPwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPwaPrompt = e; });
 
-function triggerPwaInstall() {
-  if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
-    deferredPwaPrompt.userChoice.finally(() => { deferredPwaPrompt = null; });
-  } else {
-    alert('Para instalar o CalculaTudoBox no celular:\n\n• Android (Chrome): Toque nos 3 pontinhos e escolha "Instalar aplicativo".\n• iPhone (Safari): Toque em Compartilhar e selecione "Adicionar à Tela de Início".');
-  }
-}
-</script>
+    function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        deferredPwaPrompt.userChoice.finally(() => { deferredPwaPrompt = null; });
+      } else {
+        alert('Para instalar o CalculaTudoBox no celular:\n\n• Android (Chrome): Toque nos 3 pontinhos e escolha "Instalar aplicativo".\n• iPhone (Safari): Toque em Compartilhar e selecione "Adicionar à Tela de Início".');
+      }
+    }
+  </script>
 </body>
 </html>
