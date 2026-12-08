@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ideias de Plantas de Casas até 300m² — CalculaTudoBox</title>
+  <meta name="description" content="Explore estudos preliminares e ideias de plantas de casas térreas e sobrados de 58m² até 300m² com medidas, área dos cômodos e links para calcular tijolos, piso, concreto e pintura." />
+  <meta name="theme-color" content="#020617" />
+  <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br/plantas.html" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-alt: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --border: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+
+    .top-bar {
+      background: #051020;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 8px 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .top-bar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .top-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .top-links a:hover { color: #fff; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .badge-cad {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .hero { padding: 26px 0 14px; }
+    .hero h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; max-width: 800px; }
+
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 18px 0 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+    .filter-select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset-filter {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-reset-filter:hover { background: #334155; }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .plan-card:hover {
+      transform: translateY(-3px);
+      border-color: #60a5fa;
+    }
+    .blueprint-preview {
+      background: #060d1f;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 14px;
+      border-bottom: 1px solid #334155;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 230px;
+      cursor: pointer;
+    }
+    .area-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(2, 6, 23, 0.92);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .type-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .plan-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+    .plan-title { font-size: 1.08rem; font-weight: 800; color: #f8fafc; }
+    .plan-specs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: #cbd5e1; }
+    .spec-pill {
+      background: var(--bg);
+      border: 1px solid #334155;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .plan-desc { font-size: 0.85rem; color: var(--muted); }
+
+    .calc-links-box {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+    }
+    .calc-links-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      display: block;
+    }
+    .calc-grid-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .calc-link-btn {
+      background: var(--bg);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .calc-link-btn:hover {
+      background: var(--primary);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .btn-inspect {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-inspect:hover { filter: brightness(1.08); }
+
+    .legal-notice {
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+      color: #fde68a;
+      margin-bottom: 24px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid #475569;
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 16px;
+    }
+    .modal-close {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-blueprint {
+      background: #060d1f;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .estimates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .est-box {
+      background: var(--bg);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .est-box span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .est-box strong { font-size: 1.05rem; color: #38bdf8; }
+    .rooms-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+    .room-item {
+      background: var(--surface-alt);
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 0 36px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-links">
+        <a href="index.html">← Voltar ao Início</a>
+        <a href="conversor-unidades.html?tab=construcao">🏗️ Calculadora de Engenharia</a>
+        <a href="games.html">🕹️ Games Retrô</a>
+        <a href="https://dukeprecisa.com.br">Portal DuKêPrecisa</a>
+      </div>
+      <span>Estudos Preliminares & Cálculo de Obra</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="index.html" class="brand">📐 Calcula<span style="color:#3b82f6;">Tudo</span>Box <span style="color:#38bdf8;">Plantas</span></a>
+      <span class="badge-cad">Projetos de 58m² até 300m²</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Ideias de Plantas de Casas (58m² a 300m²)</h1>
+      <p>Explore layouts otimizados para diferentes tamanhos de terreno, visualize a distribuição dos cômodos e abra diretamente a <strong>Calculadora de Engenharia</strong> já preenchida com as medidas para <strong>tijolos, piso, concreto e pintura</strong>.</p>
+    </section>
+
+    <section class="filter-bar" aria-label="Filtros de Plantas">
+      <div class="filter-group">
+        <label for="filterArea">Metragem Máxima</label>
+        <select id="filterArea" class="filter-select" onchange="renderPlans()">
+          <option value="300" selected>Todas até 300 m²</option>
+          <option value="80">Compactas (até 80 m²)</option>
+          <option value="140">Médias (até 140 m²)</option>
+          <option value="220">Amplos (até 220 m²)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterRooms">Quartos</label>
+        <select id="filterRooms" class="filter-select" onchange="renderPlans()">
+          <option value="all" selected>Qualquer quantidade</option>
+          <option value="2">2 Quartos</option>
+          <option value="3">3 Quartos</option>
+          <option value="4">4 Quartos / Suítes</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterFloors">Pavimentos</label>
+        <select id="filterFloors" class="filter-select" onchange="renderPlans()">
+          <option value="all" selected>Térrea e Sobrado</option>
+          <option value="Térrea">Casa Térrea</option>
+          <option value="Sobrado">Sobrado (2 Pisos)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <button type="button" class="btn-reset-filter" onclick="resetFilters()">Limpar Filtros</button>
+      </div>
+    </section>
+
+    <section class="plans-grid" id="plansGrid"></section>
+
+    <div class="legal-notice">
+      <strong>Nota Técnica:</strong> As plantas desta página são <em>estudos preliminares de layout e referência arquitetônica</em> para planejamento de espaços e estimativa inicial de materiais. Para execução da obra e aprovação na prefeitura, contrate um arquiteto ou engenheiro civil habilitado (CAU/CREA).
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="planModal" onclick="if(event.target===this) closePlanModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" style="font-size:1.25rem;font-weight:800;">Planta</h2>
+          <p id="modalSubtitle" style="font-size:0.84rem;color:#94a3b8;"></p>
+        </div>
+        <button type="button" class="modal-close" onclick="closePlanModal()" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="modal-blueprint" id="modalSvgBox"></div>
+
+      <h3 style="font-size:0.95rem;margin-bottom:6px;color:#e2e8f0;">Distribuição dos Cômodos</h3>
+      <div class="rooms-list" id="modalRoomsList"></div>
+
+      <h3 style="font-size:0.95rem;margin-top:16px;color:#e2e8f0;">Quantitativos Base desta Planta</h3>
+      <div class="estimates-grid" id="modalEstimates"></div>
+
+      <div class="calc-links-box" style="margin-top:14px;">
+        <span class="calc-links-title">Abrir Calculadora de Engenharia com os Dados desta Planta:</span>
+        <div class="calc-grid-btns" id="modalCalcButtons"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>CalculaTudoBox — Ferramentas de cálculo para engenharia, construção civil e utilidades.</p>
+    </div>
+  </footer>
+
+  <script>
+    const PLANS_DATA = [
+      {
+        id: 'compacta-58',
+        title: 'Casa Térrea Compacta 2 Quartos',
+        area: 58,
+        lot: '6m x 20m',
+        roomsCount: 2,
+        baths: 1,
+        garage: 1,
+        floors: 'Térrea',
+        wallArea: 148,
+        slabArea: 58,
+        paintArea: 295,
+        desc: 'Layout econômico com sala e cozinha integradas, banheiro social centralizado para reduzir tubulação e área de serviço nos fundos.',
+        rooms: [
+          { name: 'Sala Estar/Jantar', dim: '3,20 x 4,50 m', area: '14,4 m²' },
+          { name: 'Cozinha Integrada', dim: '2,40 x 3,20 m', area: '7,7 m²' },
+          { name: 'Quarto Casal', dim: '3,00 x 3,40 m', area: '10,2 m²' },
+          { name: 'Quarto Solteiro', dim: '2,80 x 3,10 m', area: '8,7 m²' },
+          { name: 'Banheiro Social', dim: '1,50 x 2,40 m', area: '3,6 m²' },
+          { name: 'Lavanderia Coberta', dim: '1,60 x 2,60 m', area: '4,2 m²' }
+        ],
+        drawBoxes: [
+          { x: 10, y: 10, w: 120, h: 110, label: 'Sala / Cozinha' },
+          { x: 130, y: 10, w: 100, h: 75, label: 'Quarto 1' },
+          { x: 130, y: 85, w: 45, h: 55, label: 'BWC' },
+          { x: 175, y: 85, w: 55, h: 55, label: 'Lavand.' },
+          { x: 10, y: 120, w: 120, h: 70, label: 'Quarto 2' }
+        ]
+      },
+      {
+        id: 'terrea-96',
+        title: 'Casa Térrea 3 Quartos (1 Suíte) + Varanda',
+        area: 96,
+        lot: '8m x 22m',
+        roomsCount: 3,
+        baths: 2,
+        garage: 2,
+        floors: 'Térrea',
+        wallArea: 235,
+        slabArea: 96,
+        paintArea: 470,
+        desc: 'Planta equilibrada para terreno estreito de 8m de frente, separando bem a ala social da área íntima com corredor de circulação.',
+        rooms: [
+          { name: 'Sala de Estar', dim: '3,60 x 4,40 m', area: '15,8 m²' },
+          { name: 'Cozinha + Copa', dim: '3,10 x 3,80 m', area: '11,8 m²' },
+          { name: 'Suíte Casal', dim: '3,30 x 3,60 m', area: '11,9 m²' },
+          { name: 'Quarto 2', dim: '3,00 x 3,20 m', area: '9,6 m²' },
+          { name: 'Quarto 3', dim: '2,90 x 3,10 m', area: '9,0 m²' },
+          { name: 'Varanda Gourmet', dim: '2,50 x 4,20 m', area: '10,5 m²' }
+        ],
+        drawBoxes: [
+          { x: 10, y: 10, w: 115, h: 85, label: 'Sala Estar' },
+          { x: 125, y: 10, w: 105, h: 85, label: 'Cozinha / Copa' },
+          { x: 10, y: 95, w: 75, h: 65, label: 'Quarto 2' },
+          { x: 85, y: 95, w: 70, h: 65, label: 'Quarto 3' },
+          { x: 155, y: 95, w: 75, h: 95, label: 'Suíte + BWC' },
+          { x: 10, y: 160, w: 145, h: 30, label: 'Varanda Gourmet' }
+        ]
+      },
+      {
+        id: 'terrea-138',
+        title: 'Casa Térrea Moderna Lote 10x25 com Gourmet',
+        area: 138,
+        lot: '10m x 25m',
+        roomsCount: 3,
+        baths: 3,
+        garage: 2,
+        floors: 'Térrea',
+        wallArea: 320,
+        slabArea: 138,
+        paintArea: 640,
+        desc: 'Conceito aberto integrando sala com pé-direito alto, cozinha com ilha e varanda gourmet voltada para o quintal dos fundos.',
+        rooms: [
+          { name: 'Living Integrado', dim: '4,50 x 5,20 m', area: '23,4 m²' },
+          { name: 'Cozinha com Ilha', dim: '3,40 x 4,00 m', area: '13,6 m²' },
+          { name: 'Suíte Master + Closet', dim: '3,80 x 4,60 m', area: '17,5 m²' },
+          { name: 'Quarto 2', dim: '3,20 x 3,40 m', area: '10,9 m²' },
+          { name: 'Quarto 3', dim: '3,20 x 3,40 m', area: '10,9 m²' },
+          { name: 'Área Gourmet', dim: '3,50 x 5,40 m', area: '18,9 m²' }
+        ],
+        drawBoxes: [
+          { x: 10, y: 10, w: 120, h: 95, label: 'Living Integrado' },
+          { x: 130, y: 10, w: 100, h: 95, label: 'Cozinha Ilha' },
+          { x: 10, y: 105, w: 72, h: 55, label: 'Quarto 2' },
+          { x: 82, y: 105, w: 72, h: 55, label: 'Quarto 3' },
+          { x: 154, y: 105, w: 76, h: 85, label: 'Suíte Master' },
+          { x: 10, y: 160, w: 144, h: 30, label: 'Área Gourmet' }
+        ]
+      },
+      {
+        id: 'sobrado-185',
+        title: 'Sobrado Contemporâneo 3 Suítes + Home Office',
+        area: 185,
+        lot: '10m x 25m',
+        roomsCount: 3,
+        baths: 4,
+        garage: 2,
+        floors: 'Sobrado',
+        wallArea: 430,
+        slabArea: 195,
+        paintArea: 860,
+        desc: 'Térreo 100% social com escritório na entrada, lavabo, sala ampla e gourmet; pavimento superior reservado para 3 suítes.',
+        rooms: [
+          { name: 'Sala 2 Ambientes', dim: '4,60 x 6,00 m', area: '27,6 m²' },
+          { name: 'Home Office + Lavabo', dim: '2,80 x 3,20 m', area: '9,0 m²' },
+          { name: 'Cozinha + Gourmet', dim: '4,20 x 5,80 m', area: '24,4 m²' },
+          { name: 'Suíte Master (Sup.)', dim: '4,20 x 4,80 m', area: '20,2 m²' },
+          { name: 'Suíte 2 (Sup.)', dim: '3,40 x 3,80 m', area: '12,9 m²' },
+          { name: 'Suíte 3 (Sup.)', dim: '3,40 x 3,80 m', area: '12,9 m²' }
+        ],
+        drawBoxes: [
+          { x: 10, y: 10, w: 65, h: 55, label: 'Escritório' },
+          { x: 75, y: 10, w: 155, h: 85, label: 'Sala 2 Ambientes' },
+          { x: 10, y: 65, w: 65, h: 65, label: 'Escada/Lav.' },
+          { x: 75, y: 95, w: 155, h: 50, label: 'Cozinha & Gourmet' },
+          { x: 10, y: 145, w: 220, h: 45, label: 'Pav. Sup: 3 Suítes + Varanda' }
+        ]
+      },
+      {
+        id: 'terrea-240',
+        title: 'Casa Térrea em "L" 4 Quartos + Piscina',
+        area: 240,
+        lot: '15m x 30m',
+        roomsCount: 4,
+        baths: 4,
+        garage: 3,
+        floors: 'Térrea',
+        wallArea: 520,
+        slabArea: 240,
+        paintArea: 1040,
+        desc: 'Planta em formato "L" que abraça a área de lazer, garantindo privacidade total para os 4 dormitórios e integração com o deck.',
+        rooms: [
+          { name: 'Living + Jantar', dim: '5,20 x 6,80 m', area: '35,4 m²' },
+          { name: 'Cozinha + Despensa', dim: '3,80 x 4,60 m', area: '17,5 m²' },
+          { name: 'Suíte Master + Closet', dim: '4,40 x 5,20 m', area: '22,9 m²' },
+          { name: '3 Quartos / Demi-suítes', dim: '3,60 x 3,80 m cada', area: '41,0 m²' },
+          { name: 'Varanda Gourmet', dim: '4,20 x 7,00 m', area: '29,4 m²' },
+          { name: 'Garagem Coberta', dim: '5,50 x 6,00 m', area: '33,0 m²' }
+        ],
+        drawBoxes: [
+          { x: 10, y: 10, w: 85, h: 65, label: 'Garagem 3V' },
+          { x: 95, y: 10, w: 135, h: 65, label: 'Living + Jantar' },
+          { x: 10, y: 75, w: 85, h: 55, label: 'Suíte Master' },
+          { x: 10, y: 130, w: 85, h: 60, label: '3 Quartos' },
+          { x: 95, y: 75, w: 135, h: 45, label: 'Cozinha + Gourmet' },
+          { x: 95, y: 120, w: 135, h: 70, label: 'Deck & Piscina' }
+        ]
+      },
+      {
+        id: 'sobrado-300',
+        title: 'Sobrado Alto Padrão 300m² (4 Suítes + Lazer)',
+        area: 300,
+        lot: '15m x 30m',
+        roomsCount: 4,
+        baths: 6,
+        garage: 4,
+        floors: 'Sobrado',
+        wallArea: 660,
+        slabArea: 315,
+        paintArea: 1320,
+        desc: 'Projeto máximo de 300m² com suíte térrea de acessibilidade, pé-direito duplo no living, área gourmet fechada e 3 suítes superiores.',
+        rooms: [
+          { name: 'Living Pé-Direito Duplo', dim: '5,50 x 7,20 m', area: '39,6 m²' },
+          { name: 'Cozinha + Ilha + Desp.', dim: '4,20 x 5,40 m', area: '22,7 m²' },
+          { name: 'Espaço Gourmet + Vestiário', dim: '4,50 x 6,50 m', area: '29,3 m²' },
+          { name: 'Suíte Térrea (Hóspedes)', dim: '3,60 x 4,00 m', area: '14,4 m²' },
+          { name: 'Suíte Master + Hidro (Sup.)', dim: '5,00 x 5,60 m', area: '28,0 m²' },
+          { name: '2 Suítes + Sala Íntima (Sup.)', dim: '4,00 x 4,20 m cada', area: '44,0 m²' }
+        ],
+        drawBoxes: [
+          { x: 10, y: 10, w: 115, h: 75, label: 'Living Pé-Dir. Duplo' },
+          { x: 125, y: 10, w: 105, h: 75, label: 'Cozinha + Gourmet' },
+          { x: 10, y: 85, w: 80, h: 55, label: 'Suíte Térrea' },
+          { x: 90, y: 85, w: 140, h: 55, label: 'Garagem 4 Carros' },
+          { x: 10, y: 140, w: 220, h: 50, label: 'Pav. Superior: Suíte Master + 2 Suítes' }
+        ]
+      }
+    ];
+
+    /* ==========================================================
+       LINKS DIRETOS PARA CONVERSOR-UNIDADES.HTML (ABA CONSTRUÇÃO)
+       ========================================================== */
+    function buildCalculatorLinks(plan) {
+      const concreteM3 = (plan.slabArea * 0.15).toFixed(1);
+      const q = `tab=construcao&area=${plan.area}&parede=${plan.wallArea}&laje=${plan.slabArea}&pintura=${plan.paintArea}&planta=${encodeURIComponent(plan.title)}`;
+
+      return [
+        {
+          icon: '🧱',
+          label: `Tijolos (${plan.wallArea}m²)`,
+          href: `conversor-unidades.html?sub=alvenaria&${q}`
+        },
+        {
+          icon: '🟦',
+          label: `Piso (${plan.area}m²)`,
+          href: `conversor-unidades.html?sub=piso&${q}`
+        },
+        {
+          icon: '🏗️',
+          label: `Concreto (${concreteM3}m³)`,
+          href: `conversor-unidades.html?sub=concreto&${q}`
+        },
+        {
+          icon: '🎨',
+          label: `Pintura (${plan.paintArea}m²)`,
+          href: `conversor-unidades.html?sub=pintura&${q}`
+        }
+      ];
+    }
+
+    function generateBlueprintSvg(plan, width = 240, height = 200) {
+      const rects = plan.drawBoxes.map(b => `
+        <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"
+              fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" />
+        <line x1="${b.x + 8}" y1="${b.y}" x2="${b.x + 24}" y2="${b.y}" stroke="#fde047" stroke-width="2.5" />
+        <text x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + 3}"
+              fill="#e2e8f0" font-size="8.5" font-weight="700" text-anchor="middle" font-family="sans-serif">
+          ${b.label}
+        </text>
+      `).join('');
+
+      return `
+        <svg viewBox="0 0 240 200" width="${width}" height="${height}" role="img" aria-label="Planta baixa ${plan.title}">
+          <rect x="6" y="6" width="228" height="188" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" />
+          ${rects}
+          <text x="120" y="198" fill="#7dd3fc" font-size="7.5" font-weight="700" text-anchor="middle" font-family="monospace">
+            LOTE SUGERIDO: ${plan.lot} • ÁREA CONSTRUÍDA: ${plan.area} m²
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderPlans() {
+      const maxArea = Number(document.getElementById('filterArea').value);
+      const roomsVal = document.getElementById('filterRooms').value;
+      const floorsVal = document.getElementById('filterFloors').value;
+
+      const filtered = PLANS_DATA.filter(p => {
+        if (p.area > maxArea) return false;
+        if (roomsVal !== 'all' && p.roomsCount !== Number(roomsVal)) return false;
+        if (floorsVal !== 'all' && p.floors !== floorsVal) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('plansGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:#94a3b8;grid-column:1/-1;text-align:center;padding:24px;">Nenhuma planta encontrada com essa combinação de filtros.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(plan => {
+        const links = buildCalculatorLinks(plan);
+        const btnsHtml = links.map(l => `
+          <a href="${l.href}" class="calc-link-btn" title="Abrir calculadora já preenchida com as medidas desta planta">
+            <span>${l.icon}</span><span>${l.label}</span>
+          </a>
+        `).join('');
+
+        return `
+          <article class="plan-card">
+            <div class="blueprint-preview" onclick="openPlanModal('${plan.id}')">
+              <span class="type-badge">${plan.floors}</span>
+              <span class="area-badge">${plan.area} m²</span>
+              ${generateBlueprintSvg(plan, 240, 195)}
+            </div>
+            <div class="plan-body">
+              <h2 class="plan-title">${plan.title}</h2>
+              <div class="plan-specs">
+                <span class="spec-pill">📏 Lote: ${plan.lot}</span>
+                <span class="spec-pill">🛏️ ${plan.roomsCount} Quartos</span>
+                <span class="spec-pill">🚿 ${plan.baths} BWC</span>
+                <span class="spec-pill">🚗 ${plan.garage} Vagas</span>
+              </div>
+              <p class="plan-desc">${plan.desc}</p>
+
+              <div class="calc-links-box">
+                <span class="calc-links-title">Calcular Materiais desta Planta:</span>
+                <div class="calc-grid-btns">
+                  ${btnsHtml}
+                </div>
+                <button type="button" class="btn-inspect" onclick="openPlanModal('${plan.id}')">
+                  📐 Ver Medidas dos Cômodos & Detalhes
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('filterArea').value = '300';
+      document.getElementById('filterRooms').value = 'all';
+      document.getElementById('filterFloors').value = 'all';
+      renderPlans();
+    }
+
+    function openPlanModal(planId) {
+      const plan = PLANS_DATA.find(p => p.id === planId);
+      if (!plan) return;
+
+      document.getElementById('modalTitle').textContent = `${plan.title} (${plan.area} m²)`;
+      document.getElementById('modalSubtitle').textContent = `${plan.floors} • Lote mínimo sugerido: ${plan.lot} • ${plan.roomsCount} quartos, ${plan.baths} banheiros`;
+      document.getElementById('modalSvgBox').innerHTML = generateBlueprintSvg(plan, 420, 320);
+
+      document.getElementById('modalRoomsList').innerHTML = plan.rooms.map(r => `
+        <div class="room-item">
+          <span>${r.name} <small style="color:#94a3b8;">(${r.dim})</small></span>
+          <strong style="color:#38bdf8;">${r.area}</strong>
+        </div>
+      `).join('');
+
+      const concreteM3 = (plan.slabArea * 0.15).toFixed(1);
+      document.getElementById('modalEstimates').innerHTML = `
+        <div class="est-box"><span>Alvenaria (Paredes)</span><strong>${plan.wallArea} m²</strong></div>
+        <div class="est-box"><span>Área de Piso / Revest.</span><strong>${plan.area} m²</strong></div>
+        <div class="est-box"><span>Concreto Est. (Laje/Base)</span><strong>${concreteM3} m³</strong></div>
+        <div class="est-box"><span>Área de Pintura (Int/Ext)</span><strong>${plan.paintArea} m²</strong></div>
+      `;
+
+      const links = buildCalculatorLinks(plan);
+      document.getElementById('modalCalcButtons').innerHTML = links.map(l => `
+        <a href="${l.href}" class="calc-link-btn" style="padding:10px;font-size:0.84rem;">
+          <span>${l.icon}</span><span>Calcular ${l.label}</span>
+        </a>
+      `).join('');
+
+      document.getElementById('planModal').classList.add('open');
+    }
+
+    function closePlanModal() {
+      document.getElementById('planModal').classList.remove('open');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderPlans);
+  </script>
+</body>
+</html>
