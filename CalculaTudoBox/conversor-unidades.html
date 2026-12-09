@@ -774,7 +774,7 @@
 
             const partes = [];
             if (latas18 > 0) partes.push(`${latas18} Lata${latas18 > 1 ? 's' : ''} (18L)`);
-            if (galoes36 > 0) partes.push(`${galoes36} Galão${galoes36 > 1 ? 'ões' : ''} (3,6L)`);
+            if (galoes36 > 0) partes.push(`${galoes36} Galão${galoes36 > 1 ? ' (ões)' : ''} (3,6L)`);
 
             document.getElementById('resLitrosTotais').innerText = `${litrosComMargem.toFixed(1)} Litros`;
             document.getElementById('resEmbalagens').innerText = partes.join(' + ') || '1 Galão (3,6L)';
