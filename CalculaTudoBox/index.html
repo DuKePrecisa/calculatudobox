@@ -84,6 +84,7 @@
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
       <a href="https://invescalc.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">📈 InvesCalc</a>
       <a href="https://buscafarma.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">💊 BuscaFarma</a>
+      <a href="https://buscapassagem.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">🚌 BuscaPassagem</a>
       <a href="plantas.html" style="color:#34d399; font-weight:700; text-decoration:none;">📐 Plantas & Obra</a>
       <a href="games.html" style="color:#38bdf8; font-weight:700; text-decoration:none;">🕹️ Games Offline</a>
       <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" style="color:#c4b5fd; font-weight:600; text-decoration:none;">🛍️ Loja Parceira ↗</a>
@@ -113,7 +114,7 @@
   <section class="hero">
     <h1>Todas as calculadoras que você precisa em <span>um só lugar</span></h1>
     <p>Engenharia civil, projetos de casas, desempenho de PC nos jogos, câmbio e conversões técnicas. Rápido, preciso e 100% gratuito.</p>
-    <input type="text" id="search-input" class="search-box" onkeyup="searchCalculators()" placeholder="O que você quer calcular hoje? Ex: Tijolos, Piso, Concreto, Pintura, FPS, Dólar..." />
+    <input type="text" id="search-input" class="search-box" onkeyup="searchCalculators()" placeholder="O que você quer calcular hoje? Ex: Tijolos, Piso, Concreto, Combustível, FPS, Dólar..." />
     <div class="pills">
       <button onclick="filterCategory('todos')" data-cat="todos" class="cat-btn active">Todas</button>
       <button onclick="filterCategory('engenharia')" data-cat="engenharia" class="cat-btn">🏗️ Engenharia & Obra</button>
@@ -144,7 +145,15 @@
           <p>Estudos preliminares com medidas dos cômodos e envio direto para cálculo de tijolos, piso, concreto e pintura.</p>
         </a>
 
-        <a href="conversor-unidades.html?tab=unidades" class="calc-card" data-category="unidades" data-keywords="unidades medidas pressao bar psi hpa inhg comprimento massa temperatura velocidade dados automotivo horas tempo">
+        <!-- CARD DEDICADO: CONSUMO AUTOMOTIVO (ÁLCOOL VS GASOLINA & KM/L) -->
+        <a href="conversor-unidades.html?tab=automotivo" class="calc-card" data-category="utilidades" data-keywords="automotivo carro combustivel gasolina etanol alcool km por litro consumo viagem custo por km">
+          <span class="badge new">Automotivo</span>
+          <span class="card-icon">⛽</span>
+          <h2>Consumo de Combustível (Km/L)</h2>
+          <p>Calcule a média em Km/l, o custo por quilômetro rodado e veja se compensa abastecer com Álcool ou Gasolina.</p>
+        </a>
+
+        <a href="conversor-unidades.html?tab=unidades" class="calc-card" data-category="unidades" data-keywords="unidades medidas pressao bar psi hpa inhg comprimento massa temperatura velocidade dados horas tempo">
           <span class="card-icon">📏</span>
           <h2>Conversor de Unidades & Medidas</h2>
           <p>Converta pressão (bar, PSI, hPa), comprimento, massa, temperatura, velocidade, dados e horas.</p>
@@ -225,9 +234,9 @@
         <ul>
           <li><a href="conversor-unidades.html?tab=construcao">1. 🏗️ Engenharia & Construção</a></li>
           <li><a href="plantas.html">2. 📐 Ideias de Plantas até 300m²</a></li>
-          <li><a href="calculadora-fps.html">3. 🎮 Calculadora de FPS</a></li>
-          <li><a href="calculadora-cambio.html">4. 💱 Dólar Hoje (Câmbio)</a></li>
-          <li><a href="games.html">5. 🕹️ Games Retrô Offline</a></li>
+          <li><a href="conversor-unidades.html?tab=automotivo">3. ⛽ Consumo de Combustível (Km/L)</a></li>
+          <li><a href="calculadora-fps.html">4. 🎮 Calculadora de FPS</a></li>
+          <li><a href="calculadora-cambio.html">5. 💱 Dólar Hoje (Câmbio)</a></li>
         </ul>
       </div>
     </aside>
