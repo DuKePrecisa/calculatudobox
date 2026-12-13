@@ -528,7 +528,85 @@
                 </div>
             </div>
         </div>
+        
+        <!-- 8. CALCULADORA DE DATAS HISTÓRICAS (a.C. / d.C.) -->
+        <div id="section-datas" class="calc-section hidden space-y-6">
+            <div class="bg-cardBg border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <h2 class="text-xl font-bold text-blue-400">Calculadora de Datas Históricas (a.C. e d.C.)</h2>
+                    <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full">Calendário Juliano / Gregoriano</span>
+                </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <!-- Data Inicial -->
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-2">
+                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Data Inicial:</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <input type="number" id="d1Day" value="15" min="1" max="31" oninput="calculateHistoricalDates()" placeholder="Dia" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-white text-center text-sm">
+                                <select id="d1Month" onchange="calculateHistoricalDates()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-slate-200 text-sm">
+                                    <option value="1">Jan</option><option value="2">Fev</option><option value="3" selected>Mar</option>
+                                    <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+                                    <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+                                    <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+                                </select>
+                                <input type="number" id="d1Year" value="44" min="1" oninput="calculateHistoricalDates()" placeholder="Ano" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-white text-center text-sm">
+                                <select id="d1Era" onchange="calculateHistoricalDates()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-amber-400 font-bold text-sm">
+                                    <option value="BC" selected>a.C.</option>
+                                    <option value="AD">d.C.</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Data Final -->
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Data Final:</label>
+                                <button type="button" onclick="setTodayEndDate()" class="text-xs text-blue-400 hover:underline font-semibold">Usar Hoje</button>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2">
+                                <input type="number" id="d2Day" value="13" min="1" max="31" oninput="calculateHistoricalDates()" placeholder="Dia" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-white text-center text-sm">
+                                <select id="d2Month" onchange="calculateHistoricalDates()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-slate-200 text-sm">
+                                    <option value="1">Jan</option><option value="2">Fev</option><option value="3">Mar</option>
+                                    <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+                                    <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+                                    <option value="10">Out</option><option value="11">Nov</option><option value="12" selected>Dez</option>
+                                </select>
+                                <input type="number" id="d2Year" value="2026" min="1" oninput="calculateHistoricalDates()" placeholder="Ano" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-white text-center text-sm">
+                                <select id="d2Era" onchange="calculateHistoricalDates()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-emerald-400 font-bold text-sm">
+                                    <option value="BC">a.C.</option>
+                                    <option value="AD" selected>d.C.</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Exemplos Históricos Rápidos -->
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="presetDate(21,4,753,'BC')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg">Fundação de Roma (753 a.C.)</button>
+                            <button type="button" onclick="presetDate(15,3,44,'BC')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg">Idos de Março (44 a.C.)</button>
+                            <button type="button" onclick="presetDate(22,4,1500,'AD')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg">Descobrimento do Brasil (1500 d.C.)</button>
+                        </div>
+                    </div>
+
+                    <!-- Resultados -->
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 flex flex-col justify-center space-y-4">
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase">Intervalo Total em Anos:</span>
+                            <p id="resDateYears" class="text-2xl font-bold text-blue-400">--</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase">Total Exato em Dias:</span>
+                            <p id="resDateDays" class="text-xl font-bold text-white">-- dias</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+                            <p id="resDateWeeks">--</p>
+                            <p id="resDateNote">Considera a ausência do ano 0 histórico (1 a.C. → 1 d.C.) e a reforma Gregoriana de 1582.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+        
     </main>
 
     <!-- Footer -->
