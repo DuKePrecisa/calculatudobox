@@ -1,25 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="manifest" href="/site.webmanifest">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056"
-     crossorigin="anonymous"></script>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#020617">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
+
+  <title>CalculaTudoBox - Calculadoras Online</title>
+  <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br" />
+  <meta name="google-site-verification" content="sU6bm8gTcrfPO0vapa6nrLURVisY8jnrrrrhBi4FqWc" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CalculaTudoBox" />
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="manifest" href="/manifest.json" />
+
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js')
-        .then(() => console.log('Service Worker registrado com sucesso!'))
+      navigator.serviceWorker.register('/sw.js')
         .catch((err) => console.log('Erro ao registrar Service Worker:', err));
     }
   </script>
-  <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br" />
-  <title>CalculaTudoBox - Calculadoras Online</title>
+
   <style>
     :root { --bg: #020617; --card: #0f172a; --hover: #1e293b; --border: #1e293b; --text: #f8fafc; --muted: #94a3b8; --blue: #3b82f6; }
     body.light { --bg: #f8fafc; --card: #ffffff; --hover: #f1f5f9; --border: #e2e8f0; --text: #0f172a; --muted: #475569; }
@@ -32,7 +37,27 @@
     .nav-links { display: flex; gap: 18px; align-items: center; }
     .nav-links button { background: none; border: none; color: var(--muted); font-size: 0.9rem; font-weight: 600; cursor: pointer; }
     .nav-links button:hover { color: var(--blue); }
-    .theme-btn { background: var(--hover); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
+    .theme-btn { background: var(--hover); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; white-space: nowrap; }
+
+    .btn-pwa-top {
+      background: #2563eb;
+      color: #fff;
+      border: 1px solid #60a5fa;
+      border-radius: 8px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-pwa-top:hover { background: #1d4ed8; }
+    .btn-pwa-top.hidden { display: none; }
+
     .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; width: 100%; }
     .hero { text-align: center; padding: 48px 20px 32px; max-width: 780px; margin: 0 auto; }
     .hero h1 { font-size: 2.3rem; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
@@ -65,20 +90,63 @@
     .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; }
     .footer-links a:hover { color: var(--blue); }
     #no-results { display: none; text-align: center; padding: 40px; background: var(--card); border-radius: 16px; border: 1px solid var(--border); }
+
+    /* Modal PWA */
+    .pwa-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .pwa-modal-backdrop.show { display: flex; }
+    .pwa-modal {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .pwa-modal h3 { font-size: 1.12rem; margin-bottom: 10px; }
+    .pwa-modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .pwa-steps {
+      background: var(--hover);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      line-height: 1.45;
+    }
+    .pwa-close-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
     @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 1.8rem; } }
   </style>
-  <meta name="google-site-verification" content="sU6bm8gTcrfPO0vapa6nrLURVisY8jnrrrrhBi4FqWc" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="CalculaTudoBox" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="pwa-manifest" rel="manifest" href="" />
 </head>
 <body>
 <!-- Barra de Rede DuKêPrecisa -->
 <div style="background:#051020; color:#94a3b8; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13px; padding:8px 16px; border-bottom:1px solid rgba(255,255,255,0.08);">
   <div style="max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-    <a href="https://dukeprecisa.com.br" style="color:#ffffff; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+    <a href="https://dukeprecisa.com.br" style="color:#ffffff; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
       ← Portal <span style="color:#10b981;">DuKêPrecisa</span>
     </a>
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
@@ -89,7 +157,7 @@
       <a href="games.html" style="color:#38bdf8; font-weight:700; text-decoration:none;">🕹️ Games Offline</a>
       <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" style="color:#c4b5fd; font-weight:600; text-decoration:none;">🛍️ Loja Parceira ↗</a>
     </div>
-    <button type="button" onclick="triggerPwaInstall()" style="background:#2563eb; color:#fff; border:1px solid #60a5fa; border-radius:8px; padding:5px 11px; font-size:12px; font-weight:700; cursor:pointer;">
+    <button type="button" id="btnPwaInstall" class="btn-pwa-top" onclick="triggerPwaInstall()">
       📲 Instalar App
     </button>
   </div>
@@ -129,7 +197,6 @@
     <div>
       <div class="cards-grid" id="calculators-grid">
 
-        <!-- CARD DEDICADO: CALCULADORA DE ENGENHARIA & CONSTRUÇÃO -->
         <a href="conversor-unidades.html?tab=construcao" class="calc-card" data-category="engenharia" data-keywords="engenharia construcao civil alvenaria tijolos blocos piso revestimento concreto laje pintura tinta eletrica fios iluminacao lumens">
           <span class="badge new">Engenharia</span>
           <span class="card-icon">🏗️</span>
@@ -137,7 +204,6 @@
           <p>Calcule tijolos, piso, concreto, pintura, bitola de fios elétricos e iluminação (lumens) em um só painel.</p>
         </a>
 
-        <!-- CARD NOVO: IDEIAS DE PLANTAS DE CASAS ATÉ 300m² -->
         <a href="plantas.html" class="calc-card" data-category="engenharia" data-keywords="plantas casas projetos arquitetura terreno sobrado terrea 300m2 quartos obra">
           <span class="badge new">Novo</span>
           <span class="card-icon">📐</span>
@@ -145,7 +211,6 @@
           <p>Estudos preliminares com medidas dos cômodos e envio direto para cálculo de tijolos, piso, concreto e pintura.</p>
         </a>
 
-        <!-- CARD DEDICADO: CONSUMO AUTOMOTIVO (ÁLCOOL VS GASOLINA & KM/L) -->
         <a href="conversor-unidades.html?tab=automotivo" class="calc-card" data-category="utilidades" data-keywords="automotivo carro combustivel gasolina etanol alcool km por litro consumo viagem custo por km">
           <span class="badge new">Automotivo</span>
           <span class="card-icon">⛽</span>
@@ -258,6 +323,19 @@
     </div>
   </footer>
 
+  <!-- Modal limpo de instalação PWA -->
+  <div id="pwaModal" class="pwa-modal-backdrop" onclick="if(event.target===this) closePwaModal()">
+    <div class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+      <h3 id="pwaModalTitle">📲 Instalar App CalculaTudoBox</h3>
+      <p>Instale o CalculaTudoBox na sua tela inicial para usar todas as calculadoras e jogos retrô mesmo sem internet:</p>
+      <div class="pwa-steps">
+        <div><strong>Android (Chrome):</strong> toque nos 3 pontinhos (⋮) no canto superior e selecione <em>"Instalar aplicativo"</em> ou <em>"Adicionar à tela inicial"</em>.</div>
+        <div><strong>iPhone (Safari):</strong> toque no ícone de Compartilhar (⍐) na barra inferior e escolha <em>"Adicionar à Tela de Início"</em>.</div>
+      </div>
+      <button type="button" class="pwa-close-btn" onclick="closePwaModal()">Entendi</button>
+    </div>
+  </div>
+
   <script>
     function filterCategory(category) {
       var cards = document.querySelectorAll('.calc-card');
@@ -312,52 +390,41 @@
         noRes.style.display = visibleCount === 0 ? 'block' : 'none';
       }
     }
-  </script>
-  <script>
-    function generateCalcIcon(size) {
-      const c = document.createElement('canvas');
-      c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#1e3a8a';
-      ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `800 ${Math.round(size * 0.48)}px Arial, sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('+=', size * 0.5, size * 0.52);
-      return c.toDataURL('image/png');
+
+    const btnPwaInstall = document.getElementById('btnPwaInstall');
+    let deferredPwaPrompt = null;
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      btnPwaInstall.classList.add('hidden');
     }
 
-    (function initPwaCalc() {
-      document.getElementById('apple-touch-icon').href = generateCalcIcon(180);
-      const manifest = {
-        name: "CalculaTudoBox — Calculadoras Online",
-        short_name: "CalculaTudoBox",
-        start_url: "/",
-        display: "standalone",
-        background_color: "#1e3a8a",
-        theme_color: "#1d4ed8",
-        icons: [
-          { src: generateCalcIcon(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
-          { src: generateCalcIcon(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        const sw = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));`;
-        navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
-      }
-    })();
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      btnPwaInstall.classList.remove('hidden');
+    });
 
-    let deferredPwaPrompt = null;
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPwaPrompt = e; });
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      btnPwaInstall.classList.add('hidden');
+    });
 
     function triggerPwaInstall() {
       if (deferredPwaPrompt) {
         deferredPwaPrompt.prompt();
-        deferredPwaPrompt.userChoice.finally(() => { deferredPwaPrompt = null; });
+        deferredPwaPrompt.userChoice.then(choice => {
+          if (choice.outcome === 'accepted') {
+            btnPwaInstall.classList.add('hidden');
+          }
+          deferredPwaPrompt = null;
+        });
       } else {
-        alert('Para instalar o CalculaTudoBox no celular:\n\n• Android (Chrome): Toque nos 3 pontinhos e escolha "Instalar aplicativo".\n• iPhone (Safari): Toque em Compartilhar e selecione "Adicionar à Tela de Início".');
+        document.getElementById('pwaModal').classList.add('show');
       }
+    }
+
+    function closePwaModal() {
+      document.getElementById('pwaModal').classList.remove('show');
     }
   </script>
 </body>
