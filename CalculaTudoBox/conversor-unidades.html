@@ -950,6 +950,89 @@
             }
         }
 
+        // 8. CALCULADORA DE DATAS HISTÓRICAS (a.C. e d.C.)
+        function toJulianDay(day, month, yearInput, era) {
+            // Ano histórico: 1 a.C. corresponde ao ano astronômico 0; 2 a.C. = -1, etc.
+            let y = era === 'BC' ? (1 - Math.abs(yearInput)) : Math.abs(yearInput);
+            let m = month;
+            if (m <= 2) {
+                y -= 1;
+                m += 12;
+            }
+            const a = Math.floor(y / 100);
+            // Reforma Gregoriana a partir de 15/10/1582
+            const isGregorian = (y > 1582) || (y === 1582 && (month > 10 || (month === 10 && day >= 15)));
+            const b = isGregorian ? (2 - a + Math.floor(a / 4)) : 0;
+
+            return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5;
+        }
+
+        function setTodayEndDate() {
+            const now = new Date();
+            document.getElementById('d2Day').value = now.getDate();
+            document.getElementById('d2Month').value = now.getMonth() + 1;
+            document.getElementById('d2Year').value = now.getFullYear();
+            document.getElementById('d2Era').value = 'AD';
+            calculateHistoricalDates();
+        }
+
+        function presetDate(d, m, y, era) {
+            document.getElementById('d1Day').value = d;
+            document.getElementById('d1Month').value = m;
+            document.getElementById('d1Year').value = y;
+            document.getElementById('d1Era').value = era;
+            calculateHistoricalDates();
+        }
+
+        function calculateHistoricalDates() {
+            const d1 = Math.max(1, Math.min(31, parseInt(document.getElementById('d1Day').value) || 1));
+            const m1 = parseInt(document.getElementById('d1Month').value) || 1;
+            const y1 = Math.max(1, parseInt(document.getElementById('d1Year').value) || 1);
+            const era1 = document.getElementById('d1Era').value;
+
+            const d2 = Math.max(1, Math.min(31, parseInt(document.getElementById('d2Day').value) || 1));
+            const m2 = parseInt(document.getElementById('d2Month').value) || 1;
+            const y2 = Math.max(1, parseInt(document.getElementById('d2Year').value) || 1);
+            const era2 = document.getElementById('d2Era').value;
+
+            const jdn1 = toJulianDay(d1, m1, y1, era1);
+            const jdn2 = toJulianDay(d2, m2, y2, era2);
+            const totalDays = Math.round(Math.abs(jdn2 - jdn1));
+
+            const astroY1 = era1 === 'BC' ? (1 - y1) : y1;
+            const astroY2 = era2 === 'BC' ? (1 - y2) : y2;
+
+            const minAstro = Math.min(astroY1, astroY2);
+            const maxAstro = Math.max(astroY1, astroY2);
+            const minM = astroY1 <= astroY2 ? m1 : m2;
+            const maxM = astroY1 <= astroY2 ? m2 : m1;
+            const minD = astroY1 <= astroY2 ? d1 : d2;
+            const maxD = astroY1 <= astroY2 ? d2 : d1;
+
+            let yearsDiff = maxAstro - minAstro;
+            let monthsDiff = maxM - minM;
+            let daysDiff = maxD - minD;
+
+            if (daysDiff < 0) {
+                monthsDiff -= 1;
+                daysDiff += 30;
+            }
+            if (monthsDiff < 0) {
+                yearsDiff -= 1;
+                monthsDiff += 12;
+            }
+
+            const weeks = Math.floor(totalDays / 7);
+            const remDays = totalDays % 7;
+
+            document.getElementById('resDateYears').innerText =
+                `${yearsDiff.toLocaleString('pt-BR')} ano(s), ${monthsDiff} mês(es) e ${daysDiff} dia(s)`;
+            document.getElementById('resDateDays').innerText =
+                `${totalDays.toLocaleString('pt-BR')} dias`;
+            document.getElementById('resDateWeeks').innerText =
+                `Equivale a ${weeks.toLocaleString('pt-BR')} semana(s) e ${remDays} dia(s) • ~${Math.round(totalDays / 30.4375).toLocaleString('pt-BR')} meses.`;
+        }
+
         // Inicializar todas as calculadoras
         setSubUnit('pressao');
         calculateElectric();
