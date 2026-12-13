@@ -552,6 +552,9 @@
                 }
             });
             lucide.createIcons();
+            if (tabId === 'construcao' && !document.querySelector('.const-panel:not(.hidden)')) {
+            switchConstSub('alvenaria');
+            }
         }
 
         // 1. UNIDADES
