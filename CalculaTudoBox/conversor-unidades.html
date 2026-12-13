@@ -834,6 +834,7 @@
 
             if (tab) switchTab(tab);
             if (sub && tab === 'construcao') switchConstSub(sub);
+            if (sub && (!tab || tab === 'unidades') && unitsData[sub]) setSubUnit(sub);
 
             // Preenche Alvenaria a partir da área de parede da planta (considerando pé-direito 2.80m)
             if (!isNaN(parede) && parede > 0) {
