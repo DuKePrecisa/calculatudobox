@@ -14,14 +14,12 @@
   .btn { background: #1e293b; color: #fff; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; }
   .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
   .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 32px; }
-  h1 { margin-bottom: 16px; color: #3b82f6; }
-  p { color: #cbd5e1; margin-bottom: 16px; font-size: 0.95rem; }
-  .support-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; color: #93c5fd; font-size: 0.9rem; }
+  h1 { margin-top: 0; margin-bottom: 16px; color: #3b82f6; }
+  p { color: #cbd5e1; margin-bottom: 20px; font-size: 0.95rem; }
+  .support-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 18px 20px; border-radius: 10px; color: #93c5fd; font-size: 0.95rem; }
   .support-box strong { color: #fff; }
-  input, textarea { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-family: inherit; font-size: 0.95rem; outline: none; }
-  input:focus, textarea:focus { border-color: #3b82f6; }
-  button { background: #3b82f6; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
-  button:hover { opacity: 0.9; }
+  .mail-link { display: inline-block; margin-top: 12px; background: #3b82f6; color: #fff; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: opacity 0.2s; }
+  .mail-link:hover { opacity: 0.9; }
 </style>
 </head>
 <body>
@@ -34,24 +32,12 @@
 <div class="container">
   <div class="card">
     <h1>Entre em Contato</h1>
-    <p>Tem alguma sugestão de nova calculadora, encontrou algum erro ou deseja falar sobre parcerias comerciais? Utilize o formulário abaixo ou envie um e-mail diretamente para nossa equipe.</p>
+    <p>Tem alguma sugestão de nova calculadora, encontrou algum erro ou deseja falar sobre parcerias comerciais? Envie um e-mail diretamente para nossa equipe.</p>
     
     <div class="support-box">
-      📧 <strong>E-mail direto de suporte:</strong> <a href="mailto:contato@dukeprecisa.com.br" style="color: #60a5fa; text-decoration: none;">contato@dukeprecisa.com.br</a>
+      📧 <strong>E-mail oficial de suporte:</strong> <a href="mailto:contato@dukeprecisa.com.br?subject=Contato%20-%20CalculaTudoBox" style="color: #60a5fa; text-decoration: underline;">contato@dukeprecisa.com.br</a><br>
+      <a href="mailto:contato@dukeprecisa.com.br?subject=Contato%20-%20CalculaTudoBox" class="mail-link">Abrir aplicativo de e-mail</a>
     </div>
-
-    <form action="https://formsubmit.co/contato@dukeprecisa.com.br" method="POST">
-      <input type="hidden" name="_subject" value="Novo contato - CalculaTudoBox">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="https://calculatudobox.dukeprecisa.com.br/contato.html">
-      <input type="text" name="_honey" style="display:none">
-      
-      <input type="text" name="name" placeholder="Seu Nome" required>
-      <input type="email" name="email" placeholder="Seu E-mail" required>
-      <textarea name="message" rows="5" placeholder="Sua mensagem ou sugestão de calculadora..." required></textarea>
-      <button type="submit">Enviar Mensagem</button>
-    </form>
   </div>
 </div>
 </body>
