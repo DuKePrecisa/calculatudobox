@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="canonical" href="https://dukeprecisa.com.br" />
+<link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br/contato.html" />
 <title>Contato - CalculaTudoBox</title>
 <style>
   body { background: #020617; color: #f8fafc; font-family: system-ui, sans-serif; line-height: 1.7; margin: 0; }
@@ -18,10 +18,14 @@
   p { color: #cbd5e1; margin-bottom: 16px; font-size: 0.95rem; }
   .support-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; color: #93c5fd; font-size: 0.9rem; }
   .support-box strong { color: #fff; }
-  input, textarea { width: 100%; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-family: inherit; font-size: 0.95rem; outline: none; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-family: inherit; font-size: 0.95rem; outline: none; }
   input:focus, textarea:focus { border-color: #3b82f6; }
   button { background: #3b82f6; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
   button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .status-msg { margin-top: 14px; padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; display: none; }
+  .status-msg.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+  .status-msg.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
 </style>
 </head>
 <body>
@@ -40,13 +44,54 @@
       📧 <strong>E-mail direto de suporte:</strong> <a href="mailto:contato@dukeprecisa.com.br" style="color: #60a5fa; text-decoration: none;">contato@dukeprecisa.com.br</a>
     </div>
 
-    <form onsubmit="event.preventDefault(); alert('Mensagem enviada com sucesso! Obrigado pelo contato.'); this.reset();">
-      <input type="text" placeholder="Seu Nome" required>
-      <input type="email" placeholder="Seu E-mail" required>
-      <textarea rows="5" placeholder="Sua mensagem ou sugestão de calculadora..." required></textarea>
-      <button type="submit">Enviar Mensagem</button>
+    <form id="contactForm">
+      <input type="hidden" name="_subject" value="Novo contato - CalculaTudoBox">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="_honey" style="display:none">
+      
+      <input type="text" name="name" placeholder="Seu Nome" required>
+      <input type="email" name="email" placeholder="Seu E-mail" required>
+      <textarea name="message" rows="5" placeholder="Sua mensagem ou sugestão de calculadora..." required></textarea>
+      <button type="submit" id="submitBtn">Enviar Mensagem</button>
+      <div id="statusMsg" class="status-msg"></div>
     </form>
   </div>
 </div>
+
+<script>
+  document.getElementById('contactForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const status = document.getElementById('statusMsg');
+    const formData = new FormData(this);
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+    status.className = 'status-msg';
+
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/contato@dukeprecisa.com.br', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+      const result = await response.json();
+
+      if (response.ok && (result.success === 'true' || result.success === true)) {
+        status.textContent = 'Mensagem enviada com sucesso! Responderemos em breve para o seu e-mail.';
+        status.className = 'status-msg ok';
+        this.reset();
+      } else {
+        throw new Error('Falha no envio');
+      }
+    } catch (err) {
+      status.textContent = 'Não foi possível enviar pelo formulário agora. Envie diretamente para contato@dukeprecisa.com.br.';
+      status.className = 'status-msg err';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enviar Mensagem';
+    }
+  });
+</script>
 </body>
 </html>
