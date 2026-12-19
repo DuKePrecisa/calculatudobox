@@ -182,6 +182,13 @@
   <section class="hero">
     <h1>Todas as calculadoras que você precisa em <span>um só lugar</span></h1>
     <p>Engenharia civil, projetos de casas, desempenho de PC nos jogos, câmbio e conversões técnicas. Rápido, preciso e 100% gratuito.</p>
+      <div style="margin-top: 22px;">
+        <button type="button"
+                onclick="compartilharPagina()"
+                style="background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); padding: 10px 20px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s ease;">
+          📲 Compartilhar
+        </button>
+      </div>
     <input type="text" id="search-input" class="search-box" onkeyup="searchCalculators()" placeholder="O que você quer calcular hoje? Ex: Tijolos, Piso, Concreto, Combustível, FPS, Dólar..." />
     <div class="pills">
       <button onclick="filterCategory('todos')" data-cat="todos" class="cat-btn active">Todas</button>
@@ -490,6 +497,25 @@
     function closePwaModal() {
       document.getElementById('pwaModal').classList.remove('show');
     }
-  </script>
+        async function compartilharPagina() {
+      const titulo = document.title || "DuKêPrecisa";
+      const texto = "Faça cálculos rápidos do dia a dia grátis no CalculaTudoBox";
+      const url = window.location.href;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: titulo, text: texto, url: url });
+        } catch (err) {}
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(`${texto} ${url}`);
+        alert("Link copiado! Agora é só colar no WhatsApp ou onde quiser.");
+      } catch (e) {
+        prompt("Copie o link abaixo para compartilhar:", url);
+      }
+    }
+</script>
 </body>
 </html>
