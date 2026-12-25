@@ -468,11 +468,39 @@
     .modal-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
       gap: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid #334155;
       margin-bottom: 16px;
+    }
+    .modal-header > div:first-child {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+    .modal-header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .modal-header .btn-fav-drawer {
+      white-space: nowrap;
+      padding: 6px 11px;
+    }
+    @media (max-width: 600px) {
+      .modal-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .modal-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .modal-header-actions .modal-close {
+        margin-left: auto;
+      }
     }
     .modal-close {
       background: #1e293b;
@@ -728,15 +756,13 @@
           <h2 id="modalTitle" style="font-size:1.25rem;font-weight:800;">Planta</h2>
           <p id="modalSubtitle" style="font-size:0.84rem;color:#94a3b8;"></p>
         </div>
-        <div class="modal-share-actions" style="display:flex;gap:6px;">
-          <button type="button" class="btn-fav-drawer" style="border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,0.12);" onclick="shareCurrentPlan()">🔗 Link</button>
-          <button type="button" class="btn-fav-drawer" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,0.12);" onclick="window.print()">🖨️ PDF</button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        
+     <div class="modal-header-actions">
+          <button type="button" class="btn-fav-drawer modal-share-actions" style="border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,0.12);" onclick="shareCurrentPlan()">🔗 Link</button>
+          <button type="button" class="btn-fav-drawer modal-share-actions" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,0.12);" onclick="window.print()">🖨️ PDF</button>
           <button type="button" id="modalFavBtn" class="btn-fav-drawer" onclick="">❤️ Salvar</button>
           <button type="button" class="modal-close" onclick="closePlanModal()" aria-label="Fechar">✕</button>
-        </div>
-      </div>
+  b  </div>
 
       <div class="modal-blueprint">
         <div class="modal-view-tabs">
@@ -2906,9 +2932,6 @@
         `;
         discoverBox.innerHTML = '';
         return;
-        
-        const isTopoOk = validateBlueprintTopology(LAYOUT_ARCHETYPES[plan.arch]);
-        if (!isTopoOk) console.warn('Alerta topológico no layout:', plan.arch);
       }
 
       // Quando o usuário clica em "Todas as Plantas (80)", mostra 16 inicialmente com botão para revelar todas as 80
@@ -3014,6 +3037,9 @@
       if (!plan) return;
       currentModalPlan = plan;
 
+      const isTopoOk = validateBlueprintTopology(LAYOUT_ARCHETYPES[plan.arch]);
+      if (!isTopoOk) console.warn('Alerta topológico no layout:', plan.arch);
+      
       document.getElementById('modalStyleTag').textContent = `Projeto #${String(plan.num).padStart(2, '0')} • ${plan.style} • ${plan.floors}`;
       document.getElementById('modalTitle').textContent = `${plan.title} (${plan.area} m²)`;
       document.getElementById('modalSubtitle').textContent = `Lote sugerido: ${plan.lot} • ${plan.roomsCount} quartos, ${plan.baths} banheiros, ${plan.garage} vagas`;
