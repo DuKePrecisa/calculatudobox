@@ -31,7 +31,7 @@
                 }
             }
         }
-    </script>
+</script>
 </head>
 <body class="bg-darkBg text-slate-100 min-h-screen flex flex-col justify-between font-sans">
 
@@ -704,21 +704,98 @@
         }
 
         // 4. AUTOMOTIVO
+        let autoDistMode = 'direct';
+
+        function setAutoDistMode(mode) {
+            autoDistMode = mode;
+            const boxDirect = document.getElementById('autoBoxDirect');
+            const boxOdo = document.getElementById('autoBoxOdo');
+            const btnDirect = document.getElementById('btnAutoDistDirect');
+            const btnOdo = document.getElementById('btnAutoDistOdo');
+
+            if (mode === 'odo') {
+                boxDirect.classList.add('hidden');
+                boxOdo.classList.remove('hidden');
+                btnOdo.className = 'px-3 py-1.5 rounded-lg font-semibold bg-blue-600 text-white transition';
+                btnDirect.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition';
+            } else {
+                boxOdo.classList.add('hidden');
+                boxDirect.classList.remove('hidden');
+                btnDirect.className = 'px-3 py-1.5 rounded-lg font-semibold bg-blue-600 text-white transition';
+                btnOdo.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition';
+            }
+            calculateAuto();
+        }
+
+        function fillLitrosFromReais() {
+            const valorPago = parseFloat(document.getElementById('autoValorPago').value);
+            const precoGas = parseFloat(document.getElementById('autoGas').value) || 0;
+            if (valorPago > 0 && precoGas > 0) {
+                document.getElementById('autoLitros').value = (valorPago / precoGas).toFixed(2);
+                calculateAuto();
+            }
+        }
+
+        function saveAutoInputs() {
+            const data = {
+                mode: autoDistMode,
+                km: document.getElementById('autoKm').value,
+                kmIni: document.getElementById('autoKmIni').value,
+                kmFim: document.getElementById('autoKmFim').value,
+                litros: document.getElementById('autoLitros').value,
+                gas: document.getElementById('autoGas').value,
+                etanol: document.getElementById('autoEtanol').value
+            };
+            localStorage.setItem('ctb_auto_calc', JSON.stringify(data));
+        }
+
+        function loadAutoInputs() {
+            const saved = localStorage.getItem('ctb_auto_calc');
+            if (!saved) return;
+            try {
+                const d = JSON.parse(saved);
+                if (d.km !== undefined) document.getElementById('autoKm').value = d.km;
+                if (d.kmIni !== undefined) document.getElementById('autoKmIni').value = d.kmIni;
+                if (d.kmFim !== undefined) document.getElementById('autoKmFim').value = d.kmFim;
+                if (d.litros !== undefined) document.getElementById('autoLitros').value = d.litros;
+                if (d.gas !== undefined) document.getElementById('autoGas').value = d.gas;
+                if (d.etanol !== undefined) document.getElementById('autoEtanol').value = d.etanol;
+                if (d.mode === 'odo') setAutoDistMode('odo');
+            } catch (e) {}
+        }
+
         function calculateAuto() {
-            const km = parseFloat(document.getElementById('autoKm').value) || 0;
+            let km = 0;
+            if (autoDistMode === 'odo') {
+                const ini = parseFloat(document.getElementById('autoKmIni').value) || 0;
+                const fim = parseFloat(document.getElementById('autoKmFim').value) || 0;
+                km = Math.max(0, fim - ini);
+            } else {
+                km = parseFloat(document.getElementById('autoKm').value) || 0;
+            }
+
             const litros = parseFloat(document.getElementById('autoLitros').value) || 0;
             const gas = parseFloat(document.getElementById('autoGas').value) || 0;
             const etanol = parseFloat(document.getElementById('autoEtanol').value) || 0;
 
             const consumo = litros > 0 ? (km / litros) : 0;
-            const custoKm = km > 0 ? (litros * gas) / km : 0;
-            document.getElementById('resConsumo').innerText = `${consumo.toFixed(2)} Km/l (R$ ${custoKm.toFixed(2)}/km)`;
+            const custoKm = consumo > 0 ? (gas / consumo) : 0;
 
-            if(gas > 0 && etanol > 0) {
+            document.getElementById('resConsumo').innerText = `${consumo.toFixed(2)} Km/l` + (autoDistMode === 'odo' ? ` (${km} km rodados)` : '');
+            document.getElementById('resCustoKm').innerText = `Custo por km rodado (Gasolina): R$ ${custoKm.toFixed(2)}/km`;
+
+            if (gas > 0 && etanol > 0) {
                 const razao = (etanol / gas) * 100;
-                const melhor = razao <= 70 ? `Abasteça com ETANOL (${razao.toFixed(0)}% do valor)` : `Abasteça com GASOLINA (${razao.toFixed(0)}% do valor)`;
+                const tetoEtanol = gas * 0.70;
+                const melhor = razao <= 70
+                    ? `Abasteça com ETANOL (${razao.toFixed(0)}% do valor)`
+                    : `Abasteça com GASOLINA (${razao.toFixed(0)}% do valor)`;
                 document.getElementById('resCombustivel').innerText = melhor;
+                document.getElementById('resLimiteEtanol').innerText =
+                    `Etanol compensa até R$ ${tetoEtanol.toFixed(2)}/L para gasolina a R$ ${gas.toFixed(2)}/L.`;
             }
+
+            saveAutoInputs();
         }
 
         // 5. CONSTRUÇÃO CIVIL (ALVENARIA, PISO, CONCRETO, PINTURA)
@@ -1037,6 +1114,7 @@
         setSubUnit('pressao');
         calculateElectric();
         calculateLighting();
+        loadAutoInputs();
         calculateAuto();
         applyUrlParams();
         calculateConstruction();
