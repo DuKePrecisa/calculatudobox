@@ -190,40 +190,102 @@
         <!-- 4. AUTOMOTIVO -->
         <div id="section-automotivo" class="calc-section hidden space-y-6">
             <div class="bg-cardBg border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
-                <h2 class="text-xl font-bold mb-6 text-blue-400">Consumo de Combustível & Álcool vs Gasolina</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <h2 class="text-xl font-bold text-blue-400">Consumo de Combustível & Álcool vs Gasolina</h2>
+                    <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+                        <button type="button" id="btnAutoDistDirect" onclick="setAutoDistMode('direct')" class="px-3 py-1.5 rounded-lg font-semibold bg-blue-600 text-white transition">Km Rodados</button>
+                        <button type="button" id="btnAutoDistOdo" onclick="setAutoDistMode('odo')" class="px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">Km Inicial / Final</button>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
+                        <div id="autoBoxDirect">
+                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Distância Percorrida (Km):</label>
+                            <input type="number" id="autoKm" value="350" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div id="autoBoxOdo" class="hidden grid grid-cols-2 gap-4">
                             <div>
-                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Km Rodados:</label>
-                                <input type="number" id="autoKm" value="350" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Km Inicial (Painel):</label>
+                                <input type="number" id="autoKmIni" value="45120" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
                             </div>
                             <div>
-                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Litros:</label>
-                                <input type="number" id="autoLitros" value="30" step="0.1" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Km Final (Painel):</label>
+                                <input type="number" id="autoKmFim" value="45470" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
                             </div>
                         </div>
+
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Preço Gasolina (R$):</label>
-                                <input type="number" id="autoGas" value="5.89" step="0.01" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Litros Abastecidos:</label>
+                                <input type="number" id="autoLitros" value="30" step="0.1" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
                             </div>
                             <div>
-                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Preço Etanol (R$):</label>
-                                <input type="number" id="autoEtanol" value="3.99" step="0.01" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none">
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold" title="Opcional: preenche os litros automaticamente usando o preço da gasolina">Ou Valor Pago (R$):</label>
+                                <input type="number" id="autoValorPago" placeholder="Ex: 150.00" step="0.01" oninput="fillLitrosFromReais()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Preço Gasolina (R$/L):</label>
+                                <input type="number" id="autoGas" value="5.89" step="0.01" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Preço Etanol (R$/L):</label>
+                                <input type="number" id="autoEtanol" value="3.99" step="0.01" oninput="calculateAuto()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
                             </div>
                         </div>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 flex flex-col justify-center space-y-3">
+
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 flex flex-col justify-center space-y-4">
                         <div>
-                            <span class="text-xs text-slate-400 uppercase">Média / Custo por Km (Gasolina):</span>
-                            <p id="resConsumo" class="text-xl font-bold text-white">-- Km/l (R$ --/km)</p>
+                            <span class="text-xs text-slate-400 uppercase">Consumo Médio do Veículo:</span>
+                            <p id="resConsumo" class="text-2xl font-bold text-emerald-400">-- Km/l</p>
+                            <p id="resCustoKm" class="text-xs text-slate-400 mt-1">Custo por km rodado: R$ --/km</p>
                         </div>
-                        <div>
-                            <span class="text-xs text-slate-400 uppercase">Qual Vale Mais a Pena (Regra 70%):</span>
-                            <p id="resCombustivel" class="text-xl font-bold text-blue-400">--</p>
+                        <div class="pt-3 border-t border-slate-800">
+                            <span class="text-xs text-slate-400 uppercase">Flex — Qual Vale Mais a Pena (Regra 70%):</span>
+                            <p id="resCombustivel" class="text-lg font-bold text-blue-400 mt-0.5">--</p>
+                            <p id="resLimiteEtanol" class="text-xs text-slate-400 mt-1">--</p>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Card Explicativo: Como Calcular o Consumo Km/L -->
+            <div class="bg-cardBg border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400">
+                        <i data-lucide="info" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-100">Como medir o consumo real (Km/L) do seu carro</h3>
+                        <p class="text-xs text-slate-400">Passo a passo simples usando o método mais preciso (tanque cheio)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                        <span class="inline-block text-xs font-bold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full mb-2">1º Passo</span>
+                        <h4 class="text-sm font-bold text-white mb-1">Encha o tanque e zere o Trip</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Complete o tanque até o desarme automático da bomba e zere o hodômetro parcial (Trip A) — ou anote a quilometragem total do painel.</p>
+                    </div>
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                        <span class="inline-block text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full mb-2">2º Passo</span>
+                        <h4 class="text-sm font-bold text-white mb-1">Rode normalmente e complete de novo</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Depois de rodar (ex.: 200 km ou mais), volte ao posto e complete novamente até o desarme. Os <strong>litros que entrarem agora</strong> foram exatamente o que você gastou.</p>
+                    </div>
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                        <span class="inline-block text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full mb-2">3º Passo</span>
+                        <h4 class="text-sm font-bold text-white mb-1">Divida os Km pelos Litros</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">A fórmula é <strong class="text-slate-200">Consumo = Km Rodados ÷ Litros</strong>. Ex.: rodou <strong>350 km</strong> e entraram <strong>30 litros</strong> → 350 ÷ 30 = <strong class="text-emerald-400">11,67 Km/L</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-300">
+                    <strong class="text-blue-400">💡 Dica para carro Flex (Regra dos 70%):</strong> O etanol tem cerca de 70% do poder calorífico da gasolina. Divida o <strong>preço do Etanol pelo da Gasolina</strong>: se der <strong>até 0,70 (70%)</strong>, abasteça com Etanol; acima disso, Gasolina compensa mais.
                 </div>
             </div>
         </div>
