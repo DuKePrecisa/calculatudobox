@@ -2899,7 +2899,7 @@
               <span class="type-badge">#${String(plan.num).padStart(2, '0')} • ${plan.floors}</span>
               <span class="area-badge">${plan.area} m²</span>
               ${is3d ? buildRenderHtml(plan, false) : generateBlueprintSvg(plan, 260, 210)}
-              <button type="button" class="view-toggle-btn" onclick="toggleCardView('${plan.id}', event)" title="Alternar entre Planta Baixa CAD e Foto Renderizada 3D">
+              <button type="button" class="view-toggle-btn" onclick="toggleCardView('${plan.id}', event)" title="Alternar entre Planta Baixa CAD e Maquete 3D Isométrica">
                 ${is3d ? '📐 Planta Baixa' : '🧊 Planta 3D'}
               </button>
               <button type="button" class="fav-btn-card ${isSaved ? 'saved' : ''}" onclick="toggleFavorite('${plan.id}', event)">
