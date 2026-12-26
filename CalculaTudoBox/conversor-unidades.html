@@ -132,6 +132,11 @@
                                 <option value="12">12V (Automotivo / Solar)</option>
                             </select>
                         </div>
+                        <div>
+                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Distância do Quadro até a Carga (m):</label>
+                            <input type="number" id="elecDist" value="10" min="0" step="1" oninput="calculateElectric()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                            <p class="text-[11px] text-slate-500 mt-1">Comprimento só de ida. O cálculo já considera ida e volta (2×).</p>
+                        </div>
                     </div>
                     <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 flex flex-col justify-center space-y-4">
                         <div>
@@ -148,8 +153,16 @@
                             <p id="resDisjuntor" class="text-2xl font-bold text-amber-400">-- A</p>
                             <p id="resDicaDisjuntor" class="text-xs text-slate-400 mt-1"></p>
                         </div>
+                        <div class="pt-3 border-t border-slate-800">
+                            <span class="text-xs text-slate-400 uppercase">Queda de Tensão Estimada:</span>
+                            <p id="resQuedaTensao" class="text-lg font-bold text-emerald-400">-- %</p>
+                            <p id="resQuedaDetalhe" class="text-[11px] text-slate-400 mt-1"></p>
+                        </div>
                     </div>
                 </div>
+                <p class="text-[11px] text-slate-400 mt-5 pt-4 border-t border-slate-800">
+                    ⚠️ <strong>Premissas de cálculo (NBR 5410):</strong> condutores de <strong>cobre</strong>, circuito exclusivo em eletroduto embutido (<strong>método B1</strong>, 2 condutores carregados) e <strong>fator de potência = 1</strong> (carga resistiva). Queda de tensão máxima adotada: <strong>4%</strong> (127V/220V) ou <strong>3%</strong> (12V).
+                </p>
             </div>
         </div>
 
@@ -822,52 +835,98 @@
             document.getElementById('outputValue').value = Math.abs(res) < 1e-6 || Math.abs(res) > 1e6 ? res.toExponential(4) : parseFloat(res.toFixed(4));
         }
 
-        // 2. ELÉTRICA
+        // 2. ELÉTRICA (Capacidade de Corrente + Queda de Tensão)
         function calculateElectric() {
             const watts = parseFloat(document.getElementById('elecWatts').value) || 0;
             const volts = parseFloat(document.getElementById('elecVolts').value) || 127;
+            const distEl = document.getElementById('elecDist');
+            const dist = distEl ? (parseFloat(distEl.value) || 0) : 0;
             const amperes = watts / volts;
             document.getElementById('resAmperes').innerText = amperes.toFixed(2) + " A";
 
-            let bitola = "1.5 mm²";
+            const bitolasPadrao = [1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0];
+            let bitolaCorr = 1.5;
             let disjuntor = "10 A";
             let dica = "Recomendado para iluminação e pequenos aparelhos.";
             let dicaDisj = "Proteção compatível com circuito de 1,5 mm² (NBR 5410).";
+
             if(amperes > 10 && amperes <= 16) {
-                bitola = "2.5 mm²";
+                bitolaCorr = 2.5;
                 disjuntor = "16 A";
                 dica = "Ideal para tomadas de uso geral (TUG).";
                 dicaDisj = "Use disjuntor de 16A (ou até 20A em casos específicos com fio 2,5 mm²).";
             } else if(amperes > 16 && amperes <= 20) {
-                bitola = "2.5 mm²";
+                bitolaCorr = 2.5;
                 disjuntor = "20 A";
                 dica = "Ideal para tomadas de uso específico (TUE) de média corrente.";
-                dicaDisj = "Disjuntor de 20A protege adequadamente o cabo de 2,5 mm².";
+                dicaDisj = "Disjuntor de 20A protege adequadamente o cabo de 2,5 mm² (limite 21A método B1).";
             } else if(amperes > 20 && amperes <= 25) {
-                bitola = "4.0 mm²";
+                bitolaCorr = 4.0;
                 disjuntor = "25 A";
                 dica = "Indicado para circuitos de média potência (forno, torneira, ar).";
-                dicaDisj = "Disjuntor de 25A compatível com cabo de 4,0 mm².";
+                dicaDisj = "Disjuntor de 25A compatível com cabo de 4,0 mm² (limite 28A método B1).";
             } else if(amperes > 25 && amperes <= 32) {
-                bitola = "6.0 mm²";
+                bitolaCorr = 6.0;
                 disjuntor = "32 A";
                 dica = "Ideal para chuveiros, torneiras elétricas ou ar-condicionado.";
-                dicaDisj = "Disjuntor de 32A para circuito com cabo de 6,0 mm².";
+                dicaDisj = "Disjuntor de 32A para circuito com cabo de 6,0 mm² (limite 36A método B1).";
             } else if(amperes > 32 && amperes <= 40) {
-                bitola = "6.0 mm²";
+                bitolaCorr = 10.0;
                 disjuntor = "40 A";
-                dica = "Chuveiros de alta potência (ex.: 220V até 8800W).";
-                dicaDisj = "Disjuntor de 40A (avalie usar cabo 10 mm² para trechos longos).";
+                dica = "Chuveiros e cargas de alta potência. Cabo de 10 mm² garante proteção segura.";
+                dicaDisj = "Disjuntor de 40A exige cabo de 10,0 mm² (6,0 mm² suporta apenas até 36A no método B1).";
             } else if(amperes > 40) {
-                bitola = "10.0 mm² ou superior";
+                bitolaCorr = 16.0;
                 disjuntor = "50 A ou superior";
                 dica = "Alta corrente. Requer cabos reforçados e avaliação técnica.";
                 dicaDisj = "Recomendado avaliação de engenheiro/eletricista (NBR 5410).";
             }
-            document.getElementById('resBitola').innerText = bitola;
-            document.getElementById('resDicaFio').innerText = dica;
+
+            // Queda de tensão (cobre rho = 0.0172 ohm.mm²/m)
+            const rho = 0.0172;
+            const maxDropPct = volts === 12 ? 3.0 : 4.0;
+            const maxDropVolts = volts * (maxDropPct / 100);
+            const sMinQueda = (dist > 0 && amperes > 0) ? ((2 * rho * dist * amperes) / maxDropVolts) : 0;
+
+            let bitolaFinal = bitolaCorr;
+            for (const b of bitolasPadrao) {
+                if (b >= Math.max(bitolaCorr, sMinQueda)) {
+                    bitolaFinal = b;
+                    break;
+                }
+            }
+            if (Math.max(bitolaCorr, sMinQueda) > bitolasPadrao[bitolasPadrao.length - 1]) {
+                bitolaFinal = Math.max(bitolaCorr, sMinQueda);
+            }
+
+            const aumentouPorDist = bitolaFinal > bitolaCorr;
+            const dropVoltsReal = (dist > 0 && bitolaFinal > 0) ? ((2 * rho * dist * amperes) / bitolaFinal) : 0;
+            const dropPctReal = volts > 0 ? (dropVoltsReal / volts) * 100 : 0;
+
+            document.getElementById('resBitola').innerText = (amperes > 40 && !aumentouPorDist)
+                ? "10.0 mm² ou superior"
+                : `${bitolaFinal.toFixed(1)} mm²`;
+            document.getElementById('resDicaFio').innerText = aumentouPorDist
+                ? `${dica} (Aumentado de ${bitolaCorr.toFixed(1)} mm² para ${bitolaFinal.toFixed(1)} mm² por causa da distância de ${dist} m).`
+                : dica;
             document.getElementById('resDisjuntor').innerText = disjuntor;
             document.getElementById('resDicaDisjuntor').innerText = dicaDisj;
+
+            const elQueda = document.getElementById('resQuedaTensao');
+            const elQuedaDet = document.getElementById('resQuedaDetalhe');
+            if (elQueda && elQuedaDet) {
+                if (dist > 0 && amperes > 0) {
+                    elQueda.innerText = `${dropPctReal.toFixed(2)}% (${dropVoltsReal.toFixed(2)} V)`;
+                    elQueda.className = dropPctReal <= maxDropPct
+                        ? "text-lg font-bold text-emerald-400"
+                        : "text-lg font-bold text-rose-400";
+                    elQuedaDet.innerText = `Limite adotado: ${maxDropPct}% (${maxDropVolts.toFixed(2)} V) em ${dist} m.`;
+                } else {
+                    elQueda.innerText = "0.00% (0.00 V)";
+                    elQueda.className = "text-lg font-bold text-slate-300";
+                    elQuedaDet.innerText = "Informe a distância em metros para calcular a queda de tensão.";
+                }
+            }
         }
 
         // 3. ILUMINAÇÃO
