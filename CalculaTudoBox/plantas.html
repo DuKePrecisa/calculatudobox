@@ -769,9 +769,11 @@
         <div class="modal-view-tabs">
           <button type="button" id="modalTabCad" class="modal-tab-btn active" onclick="switchModalPreview('cad')">📐 Planta Baixa (CAD)</button>
           <button type="button" id="modalTab3d" class="modal-tab-btn" onclick="switchModalPreview('3d')">🧊 Maquete 3D da Planta</button>
+          <button type="button" id="modalTabFacade" class="modal-tab-btn" onclick="switchModalPreview('facade')">🏠 Fachada 3D</button>
         </div>
         <div id="modalSvgBox" style="width:100%;display:flex;justify-content:center;"></div>
         <div id="modalRenderBox" style="width:100%;max-width:540px;height:320px;display:none;"></div>
+        <div id="modalFacadeBox" style="width:100%;max-width:560px;display:none;justify-content:center;"></div>
         <div class="legend-bar" id="modalCadLegend">
           <span class="legend-item"><span class="legend-swatch" style="background:#fde047;"></span>Porta / Acesso</span>
           <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;border:1px solid #fff;"></span>Janela / Ventilação</span>
@@ -826,6 +828,7 @@
   const LAYOUT_ARCHETYPES = {
   "hallCentral2Q": {
     "floors": "Térrea",
+    "facadeImg": "hallCentral2Q.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 86, "h": 96, "label": "Sala Estar" },
       { "x": 14, "y": 112, "w": 86, "h": 68, "label": "Cozinha" },
@@ -855,6 +858,7 @@
   },
   "estreitaGeminada": {
     "floors": "Térrea",
+    "facadeImg": "estreitaGeminada.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 212, "h": 18, "label": "Corredor Lateral Ventilação", "isHall": true },
       { "x": 14, "y": 34, "w": 72, "h": 74, "label": "Sala Estar" },
@@ -887,6 +891,7 @@
   },
   "ediculaFundo": {
     "floors": "Térrea",
+    "facadeImg": "ediculaFundo.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 212, "h": 38, "label": "Varanda Gourmet Frontal" },
       { "x": 14, "y": 54, "w": 94, "h": 72, "label": "Sala / Cozinha" },
@@ -911,6 +916,7 @@
   },
   "terrea3QCorredor": {
     "floors": "Térrea",
+    "facadeImg": "terrea3QCorredor.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 82, "h": 78, "label": "Sala Estar" },
       { "x": 14, "y": 94, "w": 82, "h": 56, "label": "Cozinha/Copa" },
@@ -944,6 +950,7 @@
   },
   "conceitoAbertoIlha": {
     "floors": "Térrea",
+    "facadeImg": "conceitoAbertoIlha.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 88, "h": 74, "label": "Living Integrado" },
       { "x": 14, "y": 90, "w": 88, "h": 52, "label": "Cozinha Ilha" },
@@ -977,6 +984,7 @@
   },
   "casaEmL": {
     "floors": "Térrea",
+    "facadeImg": "casaEmL.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 66, "h": 52, "label": "Garagem" },
       { "x": 80, "y": 16, "w": 78, "h": 52, "label": "Living/Jantar" },
@@ -1010,6 +1018,7 @@
   },
   "casaEmU": {
     "floors": "Térrea",
+    "facadeImg": "casaEmU.jpg",
     "drawBoxes": [
       { "x": 14, "y": 16, "w": 64, "h": 56, "label": "Suíte Master" },
       { "x": 14, "y": 72, "w": 20, "h": 66, "label": "Corr.", "isHall": true },
@@ -1043,6 +1052,7 @@
   },
   "sobradoClassico": {
     "floors": "Sobrado",
+    "facadeImg": "sobradoClassico.jpg",
     "floorHeaders": [
       { "x": 63, "y": 16, "text": "PAV. TÉRREO" },
       { "x": 177, "y": 16, "text": "PAV. SUPERIOR" }
@@ -1082,6 +1092,7 @@
   },
   "sobradoSuiteTerrea": {
     "floors": "Sobrado",
+    "facadeImg": "sobradoSuiteTerrea.jpg",
     "floorHeaders": [
       { "x": 63, "y": 16, "text": "PAV. TÉRREO" },
       { "x": 177, "y": 16, "text": "PAV. SUPERIOR" }
@@ -1120,6 +1131,7 @@
   },
   "chaleMezanino": {
     "floors": "Sobrado",
+    "facadeImg": "chaleMezanino.jpg",
     "floorHeaders": [
       { "x": 63, "y": 16, "text": "TÉRREO" },
       { "x": 177, "y": 16, "text": "MEZANINO" }
@@ -1545,23 +1557,34 @@
     function switchModalPreview(mode) {
       const svgBox = document.getElementById('modalSvgBox');
       const renderBox = document.getElementById('modalRenderBox');
+      const facadeBox = document.getElementById('modalFacadeBox');
       const legend = document.getElementById('modalCadLegend');
       const tabCad = document.getElementById('modalTabCad');
       const tab3d = document.getElementById('modalTab3d');
+      const tabFacade = document.getElementById('modalTabFacade');
+
+      [tabCad, tab3d, tabFacade].forEach(t => t && t.classList.remove('active'));
+      svgBox.style.display = 'none';
+      renderBox.style.display = 'none';
+      if (facadeBox) facadeBox.style.display = 'none';
+      legend.style.display = 'none';
 
       if (mode === '3d' && currentModalPlan) {
-        svgBox.style.display = 'none';
-        legend.style.display = 'none';
         renderBox.style.display = 'flex';
         renderBox.innerHTML = buildRenderHtml(currentModalPlan, true);
         tab3d.classList.add('active');
-        tabCad.classList.remove('active');
+      } else if (mode === 'facade' && currentModalPlan && facadeBox) {
+        const arch = LAYOUT_ARCHETYPES[currentModalPlan.arch];
+        const imgSrc = arch && arch.facadeImg ? arch.facadeImg : '';
+        facadeBox.style.display = 'flex';
+        facadeBox.innerHTML = imgSrc
+          ? `<img src="${imgSrc}" alt="Fachada 3D - ${currentModalPlan.title}" style="width:100%;max-height:340px;object-fit:cover;border-radius:10px;border:1px solid #334155;" loading="lazy">`
+          : `<p style="color:#94a3b8;padding:30px;">Imagem de fachada não configurada para este arquétipo.</p>`;
+        tabFacade.classList.add('active');
       } else {
-        renderBox.style.display = 'none';
         svgBox.style.display = 'flex';
         legend.style.display = 'flex';
         tabCad.classList.add('active');
-        tab3d.classList.remove('active');
       }
     }
 
@@ -1660,47 +1683,153 @@
 
     function generateBlueprintSvg(plan, width = 260, height = 210) {
       const arch = LAYOUT_ARCHETYPES[plan.arch];
+      const isSobrado = arch.floors === 'Sobrado';
+
+      // Escala proporcional para exibir cotas externas reais em metros
+      const effArea = isSobrado ? plan.area / 2 : plan.area;
+      const estW = Math.sqrt(effArea * (212 / 164)).toFixed(1);
+      const estH = Math.sqrt(effArea * (164 / 212)).toFixed(1);
+
       const floorHeadersSvg = (arch.floorHeaders || []).map(h => `
         <text x="${h.x}" y="${h.y}" fill="#94a3b8" font-size="6.8" font-weight="800" text-anchor="middle" font-family="sans-serif">
           ${h.text}
         </text>
       `).join('');
 
+      // Desenha mobiliário técnico proporcional + banheiro interno para toda SUÍTE
+      function drawRoomFurnishings(b) {
+        const lbl = b.label.toLowerCase();
+        let g = '';
+        const x = b.x, y = b.y, w = b.w, h = b.h;
+
+        // 1. SUÍTE: sempre desenha banheiro interno privativo + cama de casal
+        if (lbl.includes('suíte') || lbl.includes('suite')) {
+          const bw = Math.max(18, Math.min(26, w * 0.34));
+          const bh = Math.max(20, Math.min(28, h * 0.38));
+          const bx = x + w - bw;
+          const by = y;
+
+          g += `
+            <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="rgba(51,65,85,0.45)" stroke="#38bdf8" stroke-width="1.2"/>
+            <line x1="${bx}" y1="${by + bh - 8}" x2="${bx}" y2="${by + bh - 2}" stroke="#fde047" stroke-width="2"/>
+            <rect x="${bx + 2}" y="${by + 2}" width="${Math.max(6, bw * 0.42)}" height="${Math.max(8, bh - 4)}" fill="rgba(14,165,233,0.18)" stroke="#7dd3fc" stroke-width="0.6"/>
+            <ellipse cx="${bx + bw - 5}" cy="${by + 7}" rx="2.6" ry="3.4" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>
+            <text x="${bx + bw / 2}" y="${by + bh - 2.5}" fill="#7dd3fc" font-size="3.9" font-weight="700" text-anchor="middle" font-family="sans-serif">BWC</text>
+          `;
+
+          const bedW = Math.min(26, Math.max(16, (w - bw) * 0.58));
+          const bedH = Math.min(24, Math.max(15, h * 0.42));
+          const bedX = x + 4;
+          const bedY = y + h - bedH - 4;
+          g += `
+            <rect x="${bedX}" y="${bedY}" width="${bedW}" height="${bedH}" rx="1.5" fill="rgba(148,163,184,0.22)" stroke="#94a3b8" stroke-width="0.8"/>
+            <rect x="${bedX + 2}" y="${bedY + 2}" width="${(bedW - 6) / 2}" height="4" rx="1" fill="#cbd5e1"/>
+            <rect x="${bedX + 4 + (bedW - 6) / 2}" y="${bedY + 2}" width="${(bedW - 6) / 2}" height="4" rx="1" fill="#cbd5e1"/>
+          `;
+          return g;
+        }
+
+        // 2. QUARTO COMUM: cama + travesseiro
+        if (lbl.includes('quarto') || lbl.includes('dorm')) {
+          const bedW = Math.min(24, Math.max(14, w * 0.45));
+          const bedH = Math.min(22, Math.max(14, h * 0.42));
+          g += `
+            <rect x="${x + 4}" y="${y + 4}" width="${bedW}" height="${bedH}" rx="1.5" fill="rgba(148,163,184,0.2)" stroke="#94a3b8" stroke-width="0.7"/>
+            <rect x="${x + 6}" y="${y + 6}" width="${bedW - 4}" height="4" rx="1" fill="#cbd5e1"/>
+          `;
+          return g;
+        }
+
+        // 3. BANHEIRO SOCIAL (BWC): box + vaso
+        if (lbl.includes('bwc')) {
+          g += `
+            <rect x="${x + 2}" y="${y + 2}" width="${Math.max(8, w * 0.44)}" height="${Math.max(10, h * 0.48)}" fill="rgba(14,165,233,0.18)" stroke="#7dd3fc" stroke-width="0.6"/>
+            <ellipse cx="${x + w - 7}" cy="${y + h - 8}" rx="3" ry="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>
+          `;
+          return g;
+        }
+
+        // 4. SALA / LIVING: sofá + mesa de centro
+        if (lbl.includes('sala') || lbl.includes('living')) {
+          const sw = Math.min(34, w * 0.55);
+          g += `
+            <rect x="${x + 5}" y="${y + 8}" width="${sw}" height="8" rx="1.5" fill="rgba(148,163,184,0.25)" stroke="#94a3b8" stroke-width="0.7"/>
+            <rect x="${x + 11}" y="${y + 20}" width="${Math.max(10, sw - 12)}" height="6" rx="1" fill="none" stroke="#64748b" stroke-width="0.7"/>
+          `;
+          return g;
+        }
+
+        // 5. COZINHA: bancada + fogão
+        if (lbl.includes('cozinha')) {
+          g += `
+            <rect x="${x + 2}" y="${y + 2}" width="${Math.max(14, w - 4)}" height="8" fill="rgba(148,163,184,0.18)" stroke="#94a3b8" stroke-width="0.7"/>
+            <circle cx="${x + 10}" cy="${y + 6}" r="1.4" fill="#cbd5e1"/>
+            <circle cx="${x + 15}" cy="${y + 6}" r="1.4" fill="#cbd5e1"/>
+          `;
+          return g;
+        }
+
+        return '';
+      }
+
       const rects = arch.drawBoxes.map(b => {
+        const lbl = b.label.toLowerCase();
+        const isWet = lbl.includes('bwc') || lbl.includes('cozinha') || lbl.includes('lavand');
         const fill = b.isHall
-          ? 'rgba(16, 185, 129, 0.16)'
+          ? 'rgba(16, 185, 129, 0.14)'
           : b.isPool
-            ? 'rgba(14, 165, 233, 0.22)'
-            : 'rgba(56, 189, 248, 0.08)';
-        const fontSize = b.w < 36 ? '6.3' : b.w < 55 ? '7.1' : '8.1';
+            ? 'rgba(14, 165, 233, 0.24)'
+            : isWet
+              ? 'rgba(51, 65, 85, 0.35)'
+              : 'rgba(56, 189, 248, 0.06)';
+        const fontSize = b.w < 36 ? '5.8' : b.w < 55 ? '6.8' : '7.6';
 
         return `
           <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"
                 fill="${fill}" stroke="#38bdf8" stroke-width="1.8" />
-          <text x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + 2.8}"
-                fill="${b.isHall ? '#6ee7b7' : '#e2e8f0'}" font-size="${fontSize}" font-weight="700" text-anchor="middle" font-family="sans-serif">
+          ${drawRoomFurnishings(b)}
+          <text x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + 2.5}"
+                fill="${b.isHall ? '#6ee7b7' : '#f1f5f9'}" font-size="${fontSize}" font-weight="700"
+                text-anchor="middle" font-family="sans-serif" stroke="#020617" stroke-width="1.6" paint-order="stroke">
             ${b.label}
           </text>
         `;
       }).join('');
 
-      const doorsSvg = (arch.doors || []).map(d => `
-        <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#060d1f" stroke-width="3.6" />
-        <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" />
-      `).join('');
+      // Portas com arco de abertura arquitetônico (90°)
+      const doorsSvg = (arch.doors || []).map(d => {
+        const dx = d.x2 - d.x1;
+        const dy = d.y2 - d.y1;
+        const r = Math.hypot(dx, dy);
+        const ox = d.x1 - dy * 0.85;
+        const oy = d.y1 + dx * 0.85;
+        return `
+          <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#060d1f" stroke-width="3.4" />
+          <line x1="${d.x1}" y1="${d.y1}" x2="${ox}" y2="${oy}" stroke="#fde047" stroke-width="1.4" />
+          <path d="M ${ox} ${oy} A ${r} ${r} 0 0 1 ${d.x2} ${d.y2}" fill="none" stroke="#fde047" stroke-width="0.7" stroke-dasharray="2 1.5" opacity="0.8"/>
+        `;
+      }).join('');
 
       const windowsSvg = (arch.windows || []).map(w => `
-        <line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="3 2" />
+        <line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3 2" />
       `).join('');
+
+      // Cotas externas aproximadas em metros
+      const dimLinesSvg = `
+        <line x1="14" y1="8" x2="226" y2="8" stroke="#64748b" stroke-width="0.7" />
+        <text x="120" y="6.5" fill="#94a3b8" font-size="5.6" font-weight="700" text-anchor="middle" font-family="monospace">~${estW} m</text>
+        <text x="5" y="100" fill="#94a3b8" font-size="5.6" font-weight="700" text-anchor="middle" font-family="monospace" transform="rotate(-90 5 100)">~${estH} m</text>
+      `;
 
       return `
         <svg viewBox="0 0 240 202" width="${width}" height="${height}" role="img" aria-label="Planta baixa ${plan.title}">
-          <rect x="6" y="6" width="228" height="184" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" />
+          <rect x="6" y="6" width="228" height="184" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="4 3" />
+          ${dimLinesSvg}
           ${floorHeadersSvg}
           ${rects}
           ${windowsSvg}
           ${doorsSvg}
-          <text x="120" y="198" fill="#7dd3fc" font-size="7.3" font-weight="700" text-anchor="middle" font-family="monospace">
+          <text x="120" y="198" fill="#7dd3fc" font-size="7.1" font-weight="700" text-anchor="middle" font-family="monospace">
             LOTE SUGERIDO: ${plan.lot} • ÁREA CONSTRUÍDA: ${plan.area} m²
           </text>
         </svg>
