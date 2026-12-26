@@ -182,7 +182,7 @@
   <section class="hero">
     <h1>Todas as calculadoras que você precisa em <span>um só lugar</span></h1>
     <p>Engenharia civil, projetos de casas, desempenho de PC nos jogos, câmbio e conversões técnicas. Rápido, preciso e 100% gratuito.</p>
-      <div style="margin-top: 22px;">
+      <div style="margin: 18px 0 22px;">
         <button type="button"
                 onclick="compartilharPagina()"
                 style="background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); padding: 10px 20px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s ease;">
@@ -243,8 +243,8 @@
         <a href="conversor-unidades.html?tab=eletrica" class="calc-card" data-category="engenharia" data-keywords="eletrica fio bitola cabo amperes corrente disjuntor watts 127v 220v 12v">
           <span class="badge new">Direto</span>
           <span class="card-icon">⚡</span>
-          <h2>Dimensionamento de Fios & Corrente</h2>
-          <p>Calcule a corrente em Ampères e a bitola mínima recomendada do fio (mm²) para 127V, 220V ou 12V.</p>
+          <h2>Dimensionamento de Fios & Disjuntor</h2>
+          <p>Calcule a corrente em Ampères, a bitola mínima do fio (mm²) e o disjuntor recomendado para 127V, 220V ou 12V.</p>
         </a>
 
         <a href="conversor-unidades.html?tab=iluminacao" class="calc-card" data-category="engenharia" data-keywords="iluminacao lumens lux lampadas led ambiente quarto cozinha escritorio">
@@ -282,10 +282,10 @@
           <p>Calcule a média em Km/l, o custo por quilômetro rodado e veja se compensa abastecer com Álcool ou Gasolina.</p>
         </a>
 
-        <a href="conversor-unidades.html?tab=unidades" class="calc-card" data-category="unidades" data-keywords="unidades medidas pressao bar psi hpa inhg comprimento massa temperatura velocidade dados horas tempo">
+        <a href="conversor-unidades.html?tab=unidades" class="calc-card" data-category="unidades" data-keywords="unidades medidas pressao bar psi hpa inhg comprimento massa temperatura velocidade volume litros m3 galoes dados horas tempo">
           <span class="card-icon">📏</span>
           <h2>Conversor de Unidades & Medidas</h2>
-          <p>Converta pressão (bar, PSI, hPa), comprimento, massa, temperatura, velocidade, dados e horas.</p>
+          <p>Converta pressão (bar, PSI, hPa), volume (litros, m³, galões), comprimento, massa, temperatura, velocidade e dados.</p>
         </a>
 
         <a href="calculadora-fps.html" class="calc-card" data-category="games" data-keywords="fps jogos hardware placa de video cpu pc gamer bottleneck">
@@ -301,10 +301,17 @@
           <p>Converta Dólar, Euro, Libra e Real com cotação atualizada.</p>
         </a>
 
-        <a href="calculadora-porcentagem.html" class="calc-card" data-category="financas" data-keywords="porcentagem desconto aumento juros regra de tres">
+        <a href="calculadora-porcentagem.html" class="calc-card" data-category="financas" data-keywords="porcentagem desconto aumento juros">
           <span class="card-icon">📊</span>
           <h2>Calculadora de Porcentagem</h2>
-          <p>Calcule descontos, acréscimos e proporções de forma simples.</p>
+          <p>Calcule descontos, acréscimos e variações percentuais de forma simples.</p>
+        </a>
+
+        <a href="conversor-unidades.html?tab=regra3" class="calc-card" data-category="utilidades" data-keywords="regra de 3 regra de tres simples direta inversa proporcao calculo x">
+          <span class="badge new">Direto</span>
+          <span class="card-icon">📐</span>
+          <h2>Calculadora de Regra de 3</h2>
+          <p>Resolva proporções diretas e inversas com o passo a passo da fórmula e exemplos práticos.</p>
         </a>
 
         <a href="calculadora-consumo.html" class="calc-card" data-category="utilidades" data-keywords="consumo energia kwh luz eletrodomesticos conta de luz watts geladeira chuveiro ar condicionado ia">
@@ -441,7 +448,18 @@
       var input = document.getElementById('search-input');
       var query = input.value.toLowerCase().trim();
       var cards = document.querySelectorAll('.calc-card');
+      var buttons = document.querySelectorAll('.cat-btn');
       var visibleCount = 0;
+
+      if (query.length > 0) {
+        for (var b = 0; b < buttons.length; b++) {
+          if (buttons[b].getAttribute('data-cat') === 'todos') {
+            buttons[b].classList.add('active');
+          } else {
+            buttons[b].classList.remove('active');
+          }
+        }
+      }
 
       for (var i = 0; i < cards.length; i++) {
         var title = cards[i].querySelector('h2').innerText.toLowerCase();
