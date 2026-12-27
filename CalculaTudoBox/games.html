@@ -74,12 +74,7 @@
     }
 
 
-    .games-toggle-mobile {
-      display: none;
-      width: 100%;
-      justify-content: center;
-      margin: 14px 0 8px;
-    }
+    .games-toggle-mobile { display: none !important; }
     .btn-games-toggle {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -95,7 +90,7 @@
     }
     .btn-games-toggle:hover { border-color: var(--primary); }
     @media (max-width: 640px) {
-      .games-toggle-mobile { display: flex; }
+      .games-toggle-mobile { display: none !important; }
   
     /* Estilos Caça-Palavras */
     .ws-wrap {
@@ -719,6 +714,32 @@
       border-top: 1px solid var(--border);
       margin-top: 32px;
     }
+  
+    /* Palavras Cruzadas */
+    .cw-wrap { display: none; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 420px; margin: 0 auto; }
+    .cw-wrap.active { display: flex; }
+    .cw-board { display: grid; gap: 2px; background: #0f172a; padding: 6px; border-radius: 10px; border: 2px solid #334155; }
+    .cw-cell { width: 32px; height: 32px; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 800; font-size: 16px; text-transform: uppercase; user-select: none; }
+    .cw-cell.block { background: #020617; }
+    .cw-cell.slot { background: #f8fafc; color: #0f172a; cursor: pointer; border: 1px solid #cbd5e1; }
+    .cw-cell.slot.selected { background: #fef08a; border-color: #eab308; box-shadow: inset 0 0 0 2px #eab308; }
+    .cw-cell.slot.active-word { background: #e0f2fe; }
+    .cw-cell.slot.correct { background: #bbf7d0; color: #14532d; border-color: #22c55e; }
+    .cw-cell.slot.wrong { background: #fecaca; color: #7f1d1d; border-color: #ef4444; }
+    .cw-num { position: absolute; top: 1px; left: 2px; font-size: 8px; font-weight: 700; color: #475569; line-height: 1; pointer-events: none; }
+    .cw-clues { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; text-align: left; }
+    .cw-clue-box { background: rgba(15,23,42,0.75); border: 1px solid #334155; border-radius: 8px; padding: 8px; max-height: 150px; overflow-y: auto; }
+    .cw-clue-box h4 { margin: 0 0 4px; color: #38bdf8; font-size: 12px; }
+    .cw-clue-item { padding: 3px 4px; border-radius: 4px; cursor: pointer; color: #e2e8f0; margin-bottom: 2px; line-height: 1.25; }
+    .cw-clue-item:hover { background: rgba(56,189,248,0.18); }
+    .cw-clue-item.active { background: rgba(250,204,21,0.25); color: #fef08a; }
+    .cw-clue-item.done { text-decoration: line-through; color: #4ade80; }
+    .cw-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .cw-btn { padding: 6px 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .cw-btn:hover { background: #334155; }
+    .cw-hidden-input { position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+    @media (max-width: 480px) { .cw-cell { width: 27px; height: 27px; font-size: 14px; } .cw-clues { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body>
@@ -1638,12 +1659,12 @@
       const stepMs = { 1: 185, 2: 140, 3: 105, 4: 80, 5: 60 }[level];
       const pointsPerFood = level * 10;
       document.getElementById('gameHelp').textContent = `Dificuldade Nível ${level}: cada maçã vale ${pointsPerFood} pts.`;
-      const grid = 20, cols = canvas.width / grid, rows = canvas.height / grid;
-      const initSnake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
+      const grid = 15, cols = canvas.width / grid, rows = canvas.height / grid;
+      const initSnake = [{ x: 12, y: 12 }, { x: 11, y: 12 }, { x: 10, y: 12 }];
       snakeState = {
         grid, cols, rows, stepMs,
         snake: initSnake.map(s => ({ ...s })), prevSnake: initSnake.map(s => ({ ...s })),
-        dir: { x: 1, y: 0 }, dirQueue: [], food: { x: 14, y: 9 },
+        dir: { x: 1, y: 0 }, dirQueue: [], food: { x: 18, y: 12 },
         lastTick: performance.now(), over: false
       };
 
@@ -4220,6 +4241,216 @@
         animFrame = requestAnimationFrame(step);
       }
       animFrame = requestAnimationFrame(step);
+    }
+
+    
+    /* ==========================================================
+       21. PALAVRAS CRUZADAS (Português)
+       ========================================================== */
+    const CW_PUZZLES = [
+      {
+        size: 9,
+        words: [
+          { num: 1, dir: 'across', r: 0, c: 0, answer: 'BRASIL', clue: 'Nosso país' },
+          { num: 2, dir: 'down',   r: 0, c: 0, answer: 'BANANA', clue: 'Fruta amarela' },
+          { num: 3, dir: 'across', r: 2, c: 0, answer: 'NUVEM',  clue: 'Fica no céu' },
+          { num: 4, dir: 'down',   r: 2, c: 4, answer: 'MARTE',  clue: 'Planeta vermelho' },
+          { num: 5, dir: 'across', r: 4, c: 0, answer: 'NORTE',  clue: 'Ponto cardeal' },
+          { num: 6, dir: 'down',   r: 0, c: 2, answer: 'AVIAO',  clue: 'Voa pelos céus' },
+          { num: 7, dir: 'across', r: 6, c: 2, answer: 'TREM',   clue: 'Anda sobre trilhos' },
+          { num: 8, dir: 'down',   r: 4, c: 3, answer: 'TERRA',  clue: 'Nosso planeta' }
+        ]
+      },
+      {
+        size: 9,
+        words: [
+          { num: 1, dir: 'across', r: 0, c: 1, answer: 'CAFE',   clue: 'Bebida matinal' },
+          { num: 2, dir: 'down',   r: 0, c: 1, answer: 'CASA',   clue: 'Onde moramos' },
+          { num: 3, dir: 'across', r: 2, c: 1, answer: 'SOL',    clue: 'Estrela do dia' },
+          { num: 4, dir: 'down',   r: 0, c: 3, answer: 'FLOR',   clue: 'Nasce no jardim' },
+          { num: 5, dir: 'across', r: 4, c: 0, answer: 'LIVRO',  clue: 'Tem páginas para ler' },
+          { num: 6, dir: 'down',   r: 2, c: 5, answer: 'PRAIA',  clue: 'Tem areia e mar' },
+          { num: 7, dir: 'across', r: 6, c: 3, answer: 'PEIXE',  clue: 'Vive na água' }
+        ]
+      }
+    ];
+
+    let cwState = { puzzleIdx: -1, puzzle: null, grid: [], selR: 0, selC: 0, dir: 'across', activeWord: null };
+
+    function startCruzadas() {
+      stopLoops();
+      const wrap = document.getElementById('crosswordWrap');
+      if (wrap) wrap.classList.add('active');
+      canvas.style.display = 'none';
+      const pad = document.querySelector('.dpad') || document.getElementById('mobileControls');
+      if (pad) pad.style.display = 'none';
+      document.getElementById('gameHelp').textContent = 'Toque em um quadradinho ou dica e digite a letra.';
+      setHudLevel(1);
+
+      cwState.puzzleIdx = (cwState.puzzleIdx + 1) % CW_PUZZLES.length;
+      const p = CW_PUZZLES[cwState.puzzleIdx];
+      cwState.puzzle = p;
+      cwState.grid = Array.from({ length: p.size }, () => Array.from({ length: p.size }, () => null));
+
+      for (const w of p.words) {
+        for (let i = 0; i < w.answer.length; i++) {
+          const r = w.r + (w.dir === 'down' ? i : 0);
+          const c = w.c + (w.dir === 'across' ? i : 0);
+          if (!cwState.grid[r][c]) {
+            cwState.grid[r][c] = { answer: w.answer[i], val: '', num: null, words: [], status: '' };
+          }
+          cwState.grid[r][c].words.push(w);
+          if (i === 0) cwState.grid[r][c].num = w.num;
+        }
+      }
+
+      cwState.activeWord = p.words[0];
+      cwState.selR = p.words[0].r;
+      cwState.selC = p.words[0].c;
+      cwState.dir = p.words[0].dir;
+      renderCruzadas();
+    }
+
+    function renderCruzadas() {
+      const p = cwState.puzzle;
+      const board = document.getElementById('cwBoard');
+      const acrossEl = document.getElementById('cwAcross');
+      const downEl = document.getElementById('cwDown');
+      if (!board || !p) return;
+
+      board.style.gridTemplateColumns = `repeat(${p.size}, 1fr)`;
+      board.innerHTML = '';
+
+      for (let r = 0; r < p.size; r++) {
+        for (let c = 0; c < p.size; c++) {
+          const cell = cwState.grid[r][c];
+          const div = document.createElement('div');
+          if (!cell) {
+            div.className = 'cw-cell block';
+          } else {
+            const inActiveWord = cwState.activeWord && cell.words.includes(cwState.activeWord);
+            const isSel = r === cwState.selR && c === cwState.selC;
+            div.className = 'cw-cell slot' + (inActiveWord ? ' active-word' : '') + (isSel ? ' selected' : '') + (cell.status ? ' ' + cell.status : '');
+            if (cell.num) {
+              const sp = document.createElement('span');
+              sp.className = 'cw-num';
+              sp.textContent = cell.num;
+              div.appendChild(sp);
+            }
+            const txt = document.createTextNode(cell.val || '');
+            div.appendChild(txt);
+            div.onclick = () => {
+              if (cwState.selR === r && cwState.selC === c && cell.words.length > 1) {
+                cwState.dir = cwState.dir === 'across' ? 'down' : 'across';
+              }
+              cwState.selR = r;
+              cwState.selC = c;
+              cwState.activeWord = cell.words.find(w => w.dir === cwState.dir) || cell.words[0];
+              cwState.dir = cwState.activeWord.dir;
+              renderCruzadas();
+              const inp = document.getElementById('cwInput');
+              if (inp) { inp.value = ''; inp.focus(); }
+            };
+          }
+          board.appendChild(div);
+        }
+      }
+
+      acrossEl.innerHTML = '';
+      downEl.innerHTML = '';
+      for (const w of p.words) {
+        let solved = true;
+        for (let i = 0; i < w.answer.length; i++) {
+          const r = w.r + (w.dir === 'down' ? i : 0);
+          const c = w.c + (w.dir === 'across' ? i : 0);
+          if (cwState.grid[r][c].val !== w.answer[i]) solved = false;
+        }
+        const item = document.createElement('div');
+        item.className = 'cw-clue-item' + (cwState.activeWord === w ? ' active' : '') + (solved ? ' done' : '');
+        item.textContent = `${w.num}. ${w.clue}`;
+        item.onclick = () => {
+          cwState.activeWord = w;
+          cwState.dir = w.dir;
+          cwState.selR = w.r;
+          cwState.selC = w.c;
+          renderCruzadas();
+          const inp = document.getElementById('cwInput');
+          if (inp) { inp.value = ''; inp.focus(); }
+        };
+        (w.dir === 'across' ? acrossEl : downEl).appendChild(item);
+      }
+    }
+
+    function cwAdvance(step) {
+      const w = cwState.activeWord;
+      if (!w) return;
+      const idx = (w.dir === 'across' ? cwState.selC - w.c : cwState.selR - w.r) + step;
+      if (idx >= 0 && idx < w.answer.length) {
+        cwState.selR = w.r + (w.dir === 'down' ? idx : 0);
+        cwState.selC = w.c + (w.dir === 'across' ? idx : 0);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (currentGame !== 'cruzadas' || !cwState.puzzle) return;
+      const key = e.key.toUpperCase();
+      if (/^[A-Z]$/.test(key)) {
+        const cell = cwState.grid[cwState.selR][cwState.selC];
+        if (cell) {
+          cell.val = key;
+          cell.status = '';
+          cwAdvance(1);
+          renderCruzadas();
+          cwCheckSolvedSilent();
+        }
+      } else if (e.key === 'Backspace') {
+        const cell = cwState.grid[cwState.selR][cwState.selC];
+        if (cell) {
+          if (cell.val) { cell.val = ''; cell.status = ''; }
+          else { cwAdvance(-1); cwState.grid[cwState.selR][cwState.selC].val = ''; }
+          renderCruzadas();
+        }
+      }
+    });
+
+    function cwHint() {
+      if (!cwState.puzzle) return;
+      const cell = cwState.grid[cwState.selR][cwState.selC];
+      if (!cell) return;
+      cell.val = cell.answer;
+      cell.status = 'correct';
+      cwAdvance(1);
+      renderCruzadas();
+      cwCheckSolvedSilent();
+    }
+
+    function cwCheck() {
+      if (!cwState.puzzle) return;
+      let allOk = true;
+      for (let r = 0; r < cwState.puzzle.size; r++) {
+        for (let c = 0; c < cwState.puzzle.size; c++) {
+          const cell = cwState.grid[r][c];
+          if (!cell) continue;
+          if (!cell.val) { allOk = false; cell.status = ''; }
+          else if (cell.val === cell.answer) cell.status = 'correct';
+          else { cell.status = 'wrong'; allOk = false; }
+        }
+      }
+      renderCruzadas();
+      if (allOk) {
+        updateScore(score + 300);
+        document.getElementById('gameHelp').textContent = '🎉 Parabéns! Você completou as Palavras Cruzadas!';
+      }
+    }
+
+    function cwCheckSolvedSilent() {
+      for (let r = 0; r < cwState.puzzle.size; r++) {
+        for (let c = 0; c < cwState.puzzle.size; c++) {
+          const cell = cwState.grid[r][c];
+          if (cell && cell.val !== cell.answer) return;
+        }
+      }
+      cwCheck();
     }
 
     function drawGameOver(msg) {
