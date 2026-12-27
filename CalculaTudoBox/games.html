@@ -72,9 +72,11 @@
       border-radius: 999px;
       font-weight: 600;
     }
-
-
-    .games-toggle-mobile { display: none !important; }
+    .games-toggle-mobile {
+      display: block;
+      margin: 16px 0 8px;
+      text-align: left;
+    }
     .btn-games-toggle {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -89,9 +91,22 @@
       gap: 8px;
     }
     .btn-games-toggle:hover { border-color: var(--primary); }
+
+    .games-nav {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin: 10px 0 18px;
+    }
+    .games-nav.open {
+      display: grid;
+    }
     @media (max-width: 640px) {
-      .games-toggle-mobile { display: none !important; }
-  
+      .games-nav.open {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     /* Estilos Caça-Palavras */
     .ws-wrap {
       background: linear-gradient(145deg, #070b14, #0f172a);
@@ -156,11 +171,7 @@
       .ws-grid { grid-template-columns: repeat(10, 26px); gap: 2px; }
       .ws-cell { width: 26px; height: 26px; font-size: 0.78rem; }
     }
-
-    .games-nav { display: none; margin-top: 8px; }
-      .games-nav.open { display: grid; grid-template-columns: repeat(2, 1fr); }
-    }
-
+    
     /* Estilos Memória, Jogo da Velha & Conecte 4 */
     .mem-grid {
       display: grid;
