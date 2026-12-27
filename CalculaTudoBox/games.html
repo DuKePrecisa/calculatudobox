@@ -826,6 +826,25 @@
       <div class="canvas-holder" id="canvasHolder">
         <canvas id="gameCanvas" width="380" height="440"></canvas>
         <div id="boardHtml" class="board-html"></div>
+        <div id="crosswordWrap" class="cw-wrap">
+          <div id="cwBoard" class="cw-board"></div>
+          <div class="cw-controls">
+            <button type="button" class="cw-btn" onclick="cwHint()">💡 Dica</button>
+            <button type="button" class="cw-btn" onclick="cwCheck()">✔ Verificar</button>
+            <button type="button" class="cw-btn" onclick="startCruzadas()">↻ Outro Tabuleiro</button>
+          </div>
+          <div class="cw-clues">
+            <div class="cw-clue-box">
+              <h4>Horizontais</h4>
+              <div id="cwAcross"></div>
+            </div>
+            <div class="cw-clue-box">
+              <h4>Verticais</h4>
+              <div id="cwDown"></div>
+            </div>
+          </div>
+          <input id="cwInput" class="cw-hidden-input" type="text" autocomplete="off" autocapitalize="characters" />
+        </div>
       </div>
 
       <div class="mobile-controls" id="mobileControls">
