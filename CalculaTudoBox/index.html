@@ -138,6 +138,67 @@
       cursor: pointer;
     }
 
+
+    /* Menu Rede (recolhido só no celular) */
+    .btn-rede-mobile {
+      display: none;
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .rede-links-desktop {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .rede-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      .rede-bar-inner {
+        position: relative;
+      }
+      .btn-rede-mobile {
+        display: inline-flex;
+      }
+      .rede-links-desktop {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        margin-top: 8px;
+        padding: 6px 0;
+        order: 3;
+      }
+      .rede-links-desktop.open {
+        display: flex;
+      }
+      .rede-links-desktop a {
+        padding: 9px 14px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+      }
+      .rede-links-desktop a:last-child {
+        border-bottom: none;
+      }
+    }
+
     @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 1.8rem; } }
   </style>
@@ -145,11 +206,11 @@
 <body>
 <!-- Barra de Rede DuKêPrecisa -->
 <div style="background:#051020; color:#94a3b8; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:13px; padding:8px 16px; border-bottom:1px solid rgba(255,255,255,0.08);">
-  <div style="max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+  <div class="rede-bar-inner" style="max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
     <a href="https://dukeprecisa.com.br" style="color:#ffffff; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
       ← Portal <span style="color:#10b981;">DuKêPrecisa</span>
     </a>
-    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+    <div id="redeLinksMenu" class="rede-links-desktop">
       <a href="https://invescalc.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">📈 InvesCalc</a>
       <a href="https://buscafarma.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">💊 BuscaFarma</a>
       <a href="https://buscapassagem.dukeprecisa.com.br" style="color:#cbd5e1; text-decoration:none;">🚌 BuscaPassagem</a>
@@ -157,9 +218,14 @@
       <a href="games.html" style="color:#38bdf8; font-weight:700; text-decoration:none;">🕹️ Games Offline</a>
       <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" style="color:#c4b5fd; font-weight:600; text-decoration:none;">🛍️ Loja Parceira ↗</a>
     </div>
-    <button type="button" id="btnPwaInstall" class="btn-pwa-top" onclick="triggerPwaInstall()">
-      📲 Instalar App
-    </button>
+    <div class="rede-actions-right">
+      <button type="button" id="btnRedeMobile" class="btn-rede-mobile" onclick="toggleRedeMenu()" aria-expanded="false" aria-controls="redeLinksMenu">
+        Rede ▾
+      </button>
+      <button type="button" id="btnPwaInstall" class="btn-pwa-top" onclick="triggerPwaInstall()">
+        📲 Instalar App
+      </button>
+    </div>
   </div>
 </div>
 
@@ -422,6 +488,16 @@
   </div>
 
   <script>
+
+    function toggleRedeMenu() {
+      var menu = document.getElementById('redeLinksMenu');
+      var btn = document.getElementById('btnRedeMobile');
+      if (!menu || !btn) return;
+      var aberto = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+      btn.innerText = aberto ? 'Rede ▴' : 'Rede ▾';
+    }
+
     function filterCategory(category) {
       var cards = document.querySelectorAll('.calc-card');
       var buttons = document.querySelectorAll('.cat-btn');
