@@ -72,7 +72,7 @@
             </a>
         </div>
 
-        <!-- Seletor de Categoria Principal (9 Categorias) -->
+        <!-- Seletor de Categoria Principal (10 Categorias) -->
         <div class="flex flex-wrap gap-2 mb-8 justify-center" id="mainTabs">
             <button onclick="switchTab('unidades')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 text-white shadow-lg transition flex items-center gap-1.5" data-tab="unidades"><i data-lucide="ruler" class="w-4 h-4"></i> Unidades & Pressão</button>
             <button onclick="switchTab('construcao')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="construcao"><i data-lucide="brick-wall" class="w-4 h-4"></i> Construção Civil</button>
@@ -82,7 +82,8 @@
             <button onclick="switchTab('tempo')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="tempo"><i data-lucide="clock" class="w-4 h-4"></i> Horas & Tempo</button>
             <button onclick="switchTab('saude')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="saude"><i data-lucide="heart-pulse" class="w-4 h-4"></i> Saúde (TMB/Calorias)</button>
             <button onclick="switchTab('datas')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="datas"><i data-lucide="calendar-range" class="w-4 h-4"></i> Datas (a.C. / d.C.)</button>
-            <button onclick="switchTab('regra3')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="regra3"><i data-lucide="move-diagonal-2" class="w-4 h-4"></i> Regra de 3</button>
+            <button onclick="switchTab('regra3')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="regra3"><i data-lucide="percent" class="w-4 h-4"></i> Regra de 3</button>
+            <button onclick="switchTab('btus')" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5" data-tab="btus"><i data-lucide="wind" class="w-4 h-4"></i> Climatização (BTUs)</button>
         </div>
 
         <!-- 1. UNIDADES E PRESSÃO -->
@@ -768,6 +769,65 @@
             </div>
         </div>
 
+
+        <!-- 10. CLIMATIZAÇÃO (BTUs) -->
+        <div id="section-btus" class="calc-section hidden space-y-6">
+            <div class="bg-cardBg border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <h2 class="text-xl font-bold mb-6 text-blue-400">Calculadora de BTUs (Ar-Condicionado)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Largura (m):</label>
+                                <input type="number" id="btuWidth" value="3.5" step="0.1" min="0" oninput="calculateBTU()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Comprimento (m):</label>
+                                <input type="number" id="btuLength" value="4" step="0.1" min="0" oninput="calculateBTU()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Incidência de Sol no Ambiente:</label>
+                            <select id="btuSun" onchange="calculateBTU()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 focus:outline-none">
+                                <option value="600">Sombra / Pouco Sol (600 BTU/m²)</option>
+                                <option value="800" selected>Sol Direto (Manhã ou Tarde - 800 BTU/m²)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Pessoas no Local:</label>
+                                <input type="number" id="btuPeople" value="2" min="1" step="1" oninput="calculateBTU()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                                <p class="text-[11px] text-slate-500 mt-1">1ª pessoa já incluída na base.</p>
+                            </div>
+                            <div>
+                                <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Eletrônicos (TV, PC...):</label>
+                                <input type="number" id="btuElectronics" value="1" min="0" step="1" oninput="calculateBTU()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                                <p class="text-[11px] text-slate-500 mt-1">+600 BTU por aparelho.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 flex flex-col justify-center space-y-4">
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase">Área do Ambiente:</span>
+                            <p id="resBtuArea" class="text-xl font-bold text-white">-- m²</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase">Carga Térmica Estimada:</span>
+                            <p id="resBtuExact" class="text-2xl font-bold text-blue-400">-- BTU/h</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800">
+                            <span class="text-xs text-slate-400 uppercase">Capacidade Comercial Recomendada:</span>
+                            <p id="resBtuCommercial" class="text-2xl font-bold text-emerald-400">-- BTU/h</p>
+                            <p id="resBtuDetail" class="text-xs text-slate-400 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-5 pt-4 border-t border-slate-800">
+                    💡 <strong>Dica:</strong> para escolher o fio e o disjuntor do seu ar-condicionado, use a aba <button type="button" onclick="switchTab('eletrica')" class="text-blue-400 hover:underline font-semibold">Elétrica &amp; Fios</button> informando a potência em Watts do aparelho.
+                </p>
+            </div>
+        </div>
+
     </main>
 
     <!-- Footer -->
@@ -1422,8 +1482,33 @@
             }
         }
 
+
+        // 10. CLIMATIZAÇÃO (BTUs)
+        function calculateBTU() {
+            const w = parseFloat(document.getElementById('btuWidth').value) || 0;
+            const l = parseFloat(document.getElementById('btuLength').value) || 0;
+            const factor = parseFloat(document.getElementById('btuSun').value) || 600;
+            const people = Math.max(1, parseInt(document.getElementById('btuPeople').value) || 1);
+            const electronics = Math.max(0, parseInt(document.getElementById('btuElectronics').value) || 0);
+
+            const area = w * l;
+            const extraPeople = Math.max(0, people - 1);
+            const btuExact = (area * factor) + (extraPeople * 600) + (electronics * 600);
+
+            const comercial = [7500, 9000, 12000, 18000, 24000, 30000, 36000, 48000, 60000];
+            let rec = comercial.find(c => c >= btuExact);
+            let recText = rec ? `${rec.toLocaleString('pt-BR')} BTU/h` : `${Math.ceil(btuExact / 1000) * 1000} BTU/h (ou 2 aparelhos)`;
+
+            document.getElementById('resBtuArea').innerText = `${area.toFixed(1)} m²`;
+            document.getElementById('resBtuExact').innerText = `${Math.round(btuExact).toLocaleString('pt-BR')} BTU/h`;
+            document.getElementById('resBtuCommercial').innerText = recText;
+            document.getElementById('resBtuDetail').innerText =
+                `Base: ${Math.round(area * factor).toLocaleString('pt-BR')} BTU + Pessoas extras (${extraPeople}): ${(extraPeople * 600).toLocaleString('pt-BR')} BTU + Eletrônicos (${electronics}): ${(electronics * 600).toLocaleString('pt-BR')} BTU.`;
+        }
+
         setTodayEndDate();
         calculateRegra3();
+        calculateBTU();
     </script>
 </body>
 </html>
