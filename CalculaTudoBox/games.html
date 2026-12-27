@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Games Retrô Offline — CalculaTudoBox</title>
-  <meta name="description" content="Jogue 20 clássicos retrô gratuitos e offline no CalculaTudoBox: Tênis, Travessia, Sudoku, Paciência, Serpente, Quebra-Blocos, 2048, Campo Minado, Defensor Espacial, Encaixe, Voo Flappy, Asteroides, Memória, Jogo da Velha, Come-Come, Corrida, Tiro ao Alvo, Conecte 4, Caça-Palavras e Aventura Plataforma." />
+  <meta name="description" content="Jogue 21 clássicos retrô gratuitos e offline no CalculaTudoBox: Tênis, Travessia, Sudoku, Paciência, Serpente, Quebra-Blocos, 2048, Campo Minado, Defensor Espacial, Encaixe, Voo Flappy, Asteroides, Memória, Jogo da Velha, Come-Come, Corrida, Tiro ao Alvo, Conecte 4, Caça-Palavras e Aventura Plataforma." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br/games.html" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -72,6 +72,8 @@
       border-radius: 999px;
       font-weight: 600;
     }
+
+
     .games-toggle-mobile {
       display: block;
       margin: 16px 0 8px;
@@ -106,7 +108,7 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
-
+  
     /* Estilos Caça-Palavras */
     .ws-wrap {
       background: linear-gradient(145deg, #070b14, #0f172a);
@@ -171,7 +173,9 @@
       .ws-grid { grid-template-columns: repeat(10, 26px); gap: 2px; }
       .ws-cell { width: 26px; height: 26px; font-size: 0.78rem; }
     }
-    
+
+
+
     /* Estilos Memória, Jogo da Velha & Conecte 4 */
     .mem-grid {
       display: grid;
@@ -257,12 +261,7 @@
       .c4-cell { width: 36px; height: 36px; }
     }
 
-    .games-nav {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px;
-      margin: 18px 0;
-    }
+
     .game-tab {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -756,11 +755,12 @@
 <body>
 
   <div class="top-bar">
-        <div class="games-toggle-mobile">
-      <button type="button" id="btnGamesToggle" class="btn-games-toggle" onclick="toggleGamesMenu()" aria-expanded="false" aria-controls="gamesNav">
-        <span>🎮 Trocar jogo (21 disponíveis)</span>
-        <span id="gamesToggleArrow">▾</span>
-      </button>
+    <div class="container top-bar-inner">
+      <div class="top-links">
+        <a href="index.html">← Voltar às Calculadoras</a>
+        <a href="https://dukeprecisa.com.br">Portal DuKêPrecisa</a>
+      </div>
+      <span>21 Jogos Offline Integrados ao PWA</span>
     </div>
   </div>
 
@@ -774,7 +774,7 @@
   <main class="container">
     <div class="games-toggle-mobile">
       <button type="button" id="btnGamesToggle" class="btn-games-toggle" onclick="toggleGamesMenu()" aria-expanded="false" aria-controls="gamesNav">
-        <span>🎮 Trocar jogo (20 disponíveis)</span>
+        <span>🎮 Trocar jogo (21 disponíveis)</span>
         <span id="gamesToggleArrow">▾</span>
       </button>
     </div>
@@ -953,7 +953,7 @@
       currentGame = gameId;
       document.querySelectorAll('.game-tab').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (window.innerWidth <= 640) toggleGamesMenu(false);
+      toggleGamesMenu(false);
       restartCurrentGame();
     }
 
@@ -964,6 +964,8 @@
       canvas.style.display = 'block';
       boardHtml.className = 'board-html';
       boardHtml.innerHTML = '';
+      const cwWrap = document.getElementById('crosswordWrap');
+      if (cwWrap) cwWrap.classList.remove('active');
       mobileControls.style.display = 'flex';
       diffSelect.style.display = ['serpente', 'pong', 'sudoku', 'minado', 'velha', 'corrida'].includes(currentGame) ? 'inline-block' : 'none';
 
@@ -987,7 +989,8 @@
         alvo: 'Tiro ao Alvo',
         conecte4: 'Conecte 4',
         cacapalavras: 'Caça-Palavras',
-        plataforma: 'Aventura Plataforma'
+        plataforma: 'Aventura Plataforma',
+        cruzadas: 'Palavras Cruzadas'
       };
       document.getElementById('hudGameName').textContent = names[currentGame];
 
@@ -1011,6 +1014,7 @@
       if (currentGame === 'conecte4') startConecte4();
       if (currentGame === 'cacapalavras') startCacaPalavras();
       if (currentGame === 'plataforma') startPlataforma();
+      if (currentGame === 'cruzadas') startCruzadas();
     }
 
     /* ==========================================================
@@ -4442,6 +4446,26 @@
         }
       }
     });
+
+    const cwInputEl = document.getElementById('cwInput');
+    if (cwInputEl) {
+      cwInputEl.addEventListener('input', (e) => {
+        if (currentGame !== 'cruzadas' || !cwState.puzzle) return;
+        const raw = (e.target.value || '').toUpperCase().replace(/[^A-Z]/g, '');
+        if (raw.length > 0) {
+          const ch = raw[raw.length - 1];
+          const cell = cwState.grid[cwState.selR][cwState.selC];
+          if (cell) {
+            cell.val = ch;
+            cell.status = '';
+            cwAdvance(1);
+            renderCruzadas();
+            cwCheckSolvedSilent();
+          }
+        }
+        e.target.value = '';
+      });
+    }
 
     function cwHint() {
       if (!cwState.puzzle) return;
