@@ -756,12 +756,11 @@
 <body>
 
   <div class="top-bar">
-    <div class="container top-bar-inner">
-      <div class="top-links">
-        <a href="index.html">← Voltar às Calculadoras</a>
-        <a href="https://dukeprecisa.com.br">Portal DuKêPrecisa</a>
-      </div>
-      <span>20 Jogos Offline Integrados ao PWA</span>
+        <div class="games-toggle-mobile">
+      <button type="button" id="btnGamesToggle" class="btn-games-toggle" onclick="toggleGamesMenu()" aria-expanded="false" aria-controls="gamesNav">
+        <span>🎮 Trocar jogo (21 disponíveis)</span>
+        <span id="gamesToggleArrow">▾</span>
+      </button>
     </div>
   </div>
 
