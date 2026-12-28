@@ -3391,9 +3391,9 @@
       animFrame = requestAnimationFrame(step);
     }
 
-  /* ==========================================================
-    13. MEMÓRIA RETRÔ
-  ========================================================== */
+    /* ==========================================================
+    13. MEMÓRIA RETRÔ (COM PRÉVIA + PENALIDADE + GAME OVER)
+    ========================================================== */
     let memCards = [], memFlipped = [], memLocked = false, memLevel = 1;
 
     function startMemoria(level = 1) {
@@ -3402,14 +3402,33 @@
       mobileControls.style.display = 'none';
       boardHtml.className = 'board-html active';
       setHudLevel(memLevel);
-      document.getElementById('gameHelp').textContent = `Fase ${memLevel}: encontre todos os 8 pares de ícones neon!`;
+
+      // Na fase 1 começa com 100 pontos para o jogador não zerar no 1º erro
+      if (memLevel === 1) {
+        updateScore(100);
+      }
+
       const icons = ['🚀','⚡','🎮','💎','🔥','🌟','🎯','🧩'];
+      // Começa com todas as cartas viradas para memorização
       memCards = [...icons, ...icons]
         .sort(() => Math.random() - 0.5)
-        .map((ic, i) => ({ id: i, icon: ic, flipped: false, matched: false }));
+        .map((ic, i) => ({ id: i, icon: ic, flipped: true, matched: false }));
+
       memFlipped = [];
-      memLocked = false;
+      memLocked = true; // Bloqueia cliques enquanto as cartas estão visíveis
+
+      // Tempo de prévia diminui conforme a fase sobe (mínimo 1,2s)
+      const previewMs = Math.max(1200, 3000 - (memLevel - 1) * 350);
+      document.getElementById('gameHelp').textContent = `Fase ${memLevel}: memorize as posições! (+25 por acerto, -15 por erro)`;
       renderMemoria();
+
+      setTimeout(() => {
+        if (currentGame !== 'memoria') return;
+        memCards.forEach(c => { c.flipped = false; });
+        memLocked = false;
+        document.getElementById('gameHelp').textContent = `Fase ${memLevel}: encontre os 8 pares! Se zerar os pontos, volta para a Fase 1.`;
+        renderMemoria();
+      }, previewMs);
     }
 
     function flipMemCard(i) {
@@ -3421,7 +3440,9 @@
       if (memFlipped.length === 2) {
         memLocked = true;
         const [a, b] = memFlipped;
+
         if (memCards[a].icon === memCards[b].icon) {
+          // Acertou o par: ganha pontos
           memCards[a].matched = true;
           memCards[b].matched = true;
           updateScore(score + 25);
@@ -3429,10 +3450,11 @@
           memLocked = false;
           renderMemoria();
 
-          // Verifica se todos os pares foram encontrados
+          // Concluiu todos os pares: avança de fase
           if (memCards.every(c => c.matched)) {
             memLocked = true;
             updateScore(score + 100 * memLevel);
+            document.getElementById('gameHelp').textContent = `Fase ${memLevel} concluída! Preparando Fase ${memLevel + 1}...`;
             setTimeout(() => {
               if (currentGame === 'memoria') {
                 startMemoria(memLevel + 1);
@@ -3440,7 +3462,19 @@
             }, 1000);
           }
         } else {
+          // Errou o par: perde pontos
+          const nextScore = Math.max(0, score - 15);
+          updateScore(nextScore);
+
           setTimeout(() => {
+            if (currentGame !== 'memoria') return;
+
+            if (nextScore <= 0) {
+              alert('Seus pontos zeraram! Fim de jogo — voltando para a Fase 1.');
+              startMemoria(1);
+              return;
+            }
+
             memCards[a].flipped = false;
             memCards[b].flipped = false;
             memFlipped = [];
