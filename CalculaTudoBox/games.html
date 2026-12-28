@@ -3165,7 +3165,7 @@
 
 
     /* ==========================================================
-       12. ASTEROIDES ARCADE NEON (NÍVEIS + PROPULSÃO + ESTILHAÇOS)
+       11. ASTEROIDES ARCADE NEON (NÍVEIS + PROPULSÃO + ESTILHAÇOS)
        ========================================================== */
     let astState = {};
     function startAsteroides() {
@@ -3392,7 +3392,7 @@
     }
 
     /* ==========================================================
-    13. MEMÓRIA RETRÔ (COM PRÉVIA + PENALIDADE + GAME OVER)
+    12. MEMÓRIA RETRÔ (COM PRÉVIA + PENALIDADE + GAME OVER)
     ========================================================== */
     let memCards = [], memFlipped = [], memLocked = false, memLevel = 1;
 
@@ -3493,51 +3493,195 @@
     }
 
   /* ==========================================================
-    14. JOGO DA VELHA (VS IA)
+    13. JOGO DA VELHA (VS IA OU 2 JOGADORES)
   ========================================================== */
-    let tttBoard = [], tttOver = false;
-    function startVelha() {
+    let tttBoard = [], tttOver = false, tttWinLine = [], tttRound = 1;
+    let tttMode = 'AI'; // 'AI' ou 'PVP'
+    let tttTurn = 'X';
+    let tttStats = { x: 0, draw: 0, o: 0 };
+    const TTT_LINES = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function setTttMode(mode) {
+      if (tttMode === mode) return;
+      tttMode = mode;
+      // Esconde seletor de dificuldade no modo 2 jogadores
+      diffSelect.style.display = mode === 'AI' ? 'inline-block' : 'none';
+      startVelha(true);
+    }
+
+    function startVelha(resetStats = true) {
       canvas.style.display = 'none';
       mobileControls.style.display = 'none';
       boardHtml.className = 'board-html active';
+      diffSelect.style.display = tttMode === 'AI' ? 'inline-block' : 'none';
       setHudLevel(Number(diffSelect.value || 2));
-      document.getElementById('gameHelp').textContent = 'Você joga com ❌ contra a IA (⭕).';
-      tttBoard = Array(9).fill('');
-      tttOver = false;
-      renderVelha();
-    }
-    function checkTttWin(b, p) {
-      const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      return lines.some(l => l.every(idx => b[idx] === p));
-    }
-    function playVelha(i) {
-      if (tttOver || tttBoard[i]) return;
-      tttBoard[i] = 'X';
-      if (checkTttWin(tttBoard, 'X')) { updateScore(score + 100); tttOver = true; renderVelha(); setTimeout(() => alert('Você venceu!'), 80); return; }
-      if (tttBoard.every(Boolean)) { tttOver = true; renderVelha(); setTimeout(() => alert('Empate!'), 80); return; }
-      const empty = tttBoard.map((v, idx) => v === '' ? idx : -1).filter(idx => idx !== -1);
-      const lvl = Number(diffSelect.value || 2);
-      let move = empty[Math.floor(Math.random() * empty.length)];
-      if (lvl >= 2) {
-        for (const idx of empty) { const copy = [...tttBoard]; copy[idx] = 'O'; if (checkTttWin(copy, 'O')) { move = idx; break; } }
-        if (tttBoard[move] === '' && lvl >= 2) {
-          for (const idx of empty) { const copy = [...tttBoard]; copy[idx] = 'X'; if (checkTttWin(copy, 'X')) { move = idx; break; } }
-        }
+
+      if (resetStats) {
+        tttStats = { x: 0, draw: 0, o: 0 };
+        tttRound = 1;
       }
-      tttBoard[move] = 'O';
-      if (checkTttWin(tttBoard, 'O')) { tttOver = true; renderVelha(); setTimeout(() => alert('A IA venceu!'), 80); return; }
+
+      tttBoard = Array(9).fill('');
+      tttWinLine = [];
+      tttOver = false;
+
+      // Alterna quem começa a cada rodada
+      tttTurn = tttRound % 2 === 1 ? 'X' : 'O';
+      updateTttHelp();
       renderVelha();
-    }
-    function renderVelha() {
-      const cells = tttBoard.map((v, i) =>
-        `<div class="ttt-cell" style="color:${v === 'X' ? '#38bdf8' : '#f43f5e'};" onclick="playVelha(${i})">${v === 'X' ? '✕' : (v === 'O' ? '◯' : '')}</div>`
-      ).join('');
-      boardHtml.innerHTML = `<div class="ttt-grid">${cells}</div>`;
+
+      if (tttMode === 'AI' && tttTurn === 'O') {
+        setTimeout(() => {
+          if (currentGame === 'velha' && !tttOver && tttMode === 'AI') playAiVelha();
+        }, 350);
+      }
     }
 
-    /* ==========================================================
-       16. CORRIDA RETRÔ ARCADE (NÍVEIS, MOEDAS, FARÓIS E PISTA DETALHADA)
-       ========================================================== */
+    function updateTttHelp() {
+      const help = document.getElementById('gameHelp');
+      if (tttMode === 'AI') {
+        help.textContent = tttTurn === 'X'
+          ? `Rodada ${tttRound}: sua vez (❌) contra a IA (⭕).`
+          : `Rodada ${tttRound}: vez da IA (⭕)...`;
+      } else {
+        help.textContent = tttTurn === 'X'
+          ? `Rodada ${tttRound}: vez do Jogador 1 (❌).`
+          : `Rodada ${tttRound}: vez do Jogador 2 (⭕).`;
+      }
+    }
+
+    function getTttWinLine(b, p) {
+      return TTT_LINES.find(l => l.every(idx => b[idx] === p)) || null;
+    }
+
+    function finishVelha(winner, line = null) {
+      tttOver = true;
+      tttWinLine = line || [];
+
+      if (winner === 'X') {
+        tttStats.x++;
+        updateScore(score + 100);
+        document.getElementById('gameHelp').textContent = tttMode === 'AI'
+          ? '🎉 Você venceu! Próxima rodada em instantes...'
+          : '🎉 Jogador 1 (❌) venceu! Próxima rodada em instantes...';
+      } else if (winner === 'O') {
+        tttStats.o++;
+        document.getElementById('gameHelp').textContent = tttMode === 'AI'
+          ? '🤖 A IA venceu! Próxima rodada em instantes...'
+          : '🎉 Jogador 2 (⭕) venceu! Próxima rodada em instantes...';
+      } else {
+        tttStats.draw++;
+        updateScore(score + 25);
+        document.getElementById('gameHelp').textContent = '🤝 Empate! Próxima rodada em instantes...';
+      }
+
+      renderVelha();
+      setTimeout(() => {
+        if (currentGame === 'velha') {
+          tttRound++;
+          startVelha(false);
+        }
+      }, 1300);
+    }
+
+    function pickBestTttMove(empty, lvl) {
+      if (lvl >= 2) {
+        for (const idx of empty) {
+          const copy = [...tttBoard]; copy[idx] = 'O';
+          if (getTttWinLine(copy, 'O')) return idx;
+        }
+        for (const idx of empty) {
+          const copy = [...tttBoard]; copy[idx] = 'X';
+          if (getTttWinLine(copy, 'X')) return idx;
+        }
+      }
+      if (lvl >= 3) {
+        if (empty.includes(4)) return 4;
+        const corners = [0, 2, 6, 8].filter(i => empty.includes(i));
+        if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
+      }
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    function playAiVelha() {
+      const empty = tttBoard.map((v, idx) => v === '' ? idx : -1).filter(idx => idx !== -1);
+      if (!empty.length) return;
+      const lvl = Number(diffSelect.value || 2);
+      const move = pickBestTttMove(empty, lvl);
+      tttBoard[move] = 'O';
+
+      const aiWin = getTttWinLine(tttBoard, 'O');
+      if (aiWin) { finishVelha('O', aiWin); return; }
+      if (tttBoard.every(Boolean)) { finishVelha('DRAW'); return; }
+
+      tttTurn = 'X';
+      updateTttHelp();
+      renderVelha();
+    }
+
+    function playVelha(i) {
+      if (tttOver || tttBoard[i]) return;
+      if (tttMode === 'AI' && tttTurn !== 'X') return;
+
+      const player = tttMode === 'AI' ? 'X' : tttTurn;
+      tttBoard[i] = player;
+
+      const winLine = getTttWinLine(tttBoard, player);
+      if (winLine) { finishVelha(player, winLine); return; }
+      if (tttBoard.every(Boolean)) { finishVelha('DRAW'); return; }
+
+      if (tttMode === 'AI') {
+        tttTurn = 'O';
+        updateTttHelp();
+        renderVelha();
+        setTimeout(() => {
+          if (currentGame === 'velha' && !tttOver && tttMode === 'AI') playAiVelha();
+        }, 280);
+      } else {
+        tttTurn = tttTurn === 'X' ? 'O' : 'X';
+        updateTttHelp();
+        renderVelha();
+      }
+    }
+
+    function renderVelha() {
+      const cells = tttBoard.map((v, i) => {
+        const isWinCell = tttWinLine.includes(i);
+        const bg = isWinCell ? 'background:rgba(16,185,129,0.28);border-color:#10b981;' : '';
+        const color = v === 'X' ? '#38bdf8' : '#f43f5e';
+        return `<div class="ttt-cell" style="color:${color};${bg}" onclick="playVelha(${i})">${v === 'X' ? '✕' : (v === 'O' ? '◯' : '')}</div>`;
+      }).join('');
+
+      const btnStyle = (active) => active
+        ? 'background:#2563eb;border-color:#60a5fa;color:#fff;'
+        : 'background:#1e293b;border-color:#475569;color:#cbd5e1;';
+
+      const labelX = tttMode === 'AI' ? 'Você (✕)' : 'Jog. 1 (✕)';
+      const labelO = tttMode === 'AI' ? 'IA (◯)' : 'Jog. 2 (◯)';
+
+      const modeBar = `
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:10px;">
+          <button type="button" onclick="setTttMode('AI')" style="padding:6px 12px;border-radius:8px;border:1px solid;font-weight:700;font-size:0.8rem;cursor:pointer;${btnStyle(tttMode === 'AI')}">🤖 vs IA</button>
+          <button type="button" onclick="setTttMode('PVP')" style="padding:6px 12px;border-radius:8px;border:1px solid;font-weight:700;font-size:0.8rem;cursor:pointer;${btnStyle(tttMode === 'PVP')}">👥 2 Jogadores</button>
+        </div>`;
+
+      const scoreBar = `
+        <div style="display:flex;justify-content:center;gap:14px;margin-bottom:10px;font-size:0.82rem;font-weight:800;color:#cbd5e1;">
+          <span style="color:#38bdf8;">${labelX}: ${tttStats.x}</span>
+          <span style="color:#facc15;">Empates: ${tttStats.draw}</span>
+          <span style="color:#f43f5e;">${labelO}: ${tttStats.o}</span>
+        </div>`;
+
+      boardHtml.innerHTML = `${modeBar}${scoreBar}<div class="ttt-grid">${cells}</div>`;
+    }
+
+  /* ==========================================================
+    14. CORRIDA RETRÔ ARCADE (NÍVEIS, MOEDAS, FARÓIS E PISTA DETALHADA)
+  ========================================================== */
     let raceState = {};
     function startCorrida() {
       stopLoops();
@@ -3688,7 +3832,7 @@
     }
 
     /* ==========================================================
-       19. CAÇA-PALAVRAS
+       15. CAÇA-PALAVRAS
        ========================================================== */
     const WS_POOL = ['SOLAR','BRASIL','ROBOT','NUVEM','JOGO','PIZZA','PEDRA','VENTO','FORTE','NOITE','PRAIA','CARRO','NAVIO','PONTE','LIVRO','CHAVE','TIGRE','FLORA','MUNDO','CAMPO'];
     let wsState = {};
