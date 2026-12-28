@@ -774,7 +774,7 @@
 
       <div class="mobile-controls" id="mobileControls">
         <div class="dpad-row">
-          <button type="button" class="ctrl-btn" onclick="handleInput('UP')">▲</button>
+          <button type="button" class="ctrl-btn" id="btnUp" onpointerdown="setHoldBtn('UP', true)" onpointerup="setHoldBtn('UP', false)" onpointerleave="setHoldBtn('UP', false)" onclick="handleInput('UP')">▲</button>
         </div>
         <div class="dpad-row">
           <button type="button" class="ctrl-btn" id="btnLeft" onpointerdown="setHoldBtn('LEFT', true)" onpointerup="setHoldBtn('LEFT', false)" onpointerleave="setHoldBtn('LEFT', false)" onclick="handleInput('LEFT')">◀</button>
@@ -835,7 +835,7 @@
     let loopTimer = null;
     let animFrame = null;
     let score = 0;
-    const holdBtns = { LEFT: false, RIGHT: false, ACTION: false };
+    const holdBtns = { LEFT: false, RIGHT: false, UP: false, ACTION: false };
 
     function setHoldBtn(dir, active) {
       holdBtns[dir] = active;
@@ -932,7 +932,7 @@
        1. TÊNIS RETRÔ
        ========================================================== */
     let pongState = {};
-    const keysPressed = { ArrowLeft: false, ArrowRight: false, Space: false };
+    const keysPressed = { ArrowLeft: false, ArrowRight: false, ArrowUp: false, Space: false };
 
     function startPong() {
       canvas.width = 380; canvas.height = 440;
@@ -3257,7 +3257,7 @@
         // Controles
         if (keysPressed.ArrowLeft || holdBtns.LEFT) astState.angle -= 0.075;
         if (keysPressed.ArrowRight || holdBtns.RIGHT) astState.angle += 0.075;
-        const thrusting = Boolean(keysPressed.ArrowUp);
+        const thrusting = Boolean(keysPressed.ArrowUp || holdBtns.UP);
         if (thrusting) {
           astState.vx += Math.cos(astState.angle) * 0.14;
           astState.vy += Math.sin(astState.angle) * 0.14;
@@ -3771,7 +3771,7 @@
     }
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp') {
         keysPressed[e.key] = true;
       }
       if (e.key === ' ') {
@@ -3788,7 +3788,7 @@
     });
 
     document.addEventListener('keyup', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp') {
         keysPressed[e.key] = false;
       }
       if (e.key === ' ') {
