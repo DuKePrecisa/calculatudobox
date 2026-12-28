@@ -3391,42 +3391,66 @@
       animFrame = requestAnimationFrame(step);
     }
 
-    /* ==========================================================
-       13. MEMÓRIA RETRÔ
-       ========================================================== */
-    let memCards = [], memFlipped = [], memLocked = false;
-    function startMemoria() {
+  /* ==========================================================
+    13. MEMÓRIA RETRÔ
+  ========================================================== */
+    let memCards = [], memFlipped = [], memLocked = false, memLevel = 1;
+
+    function startMemoria(level = 1) {
+      memLevel = level;
       canvas.style.display = 'none';
       mobileControls.style.display = 'none';
       boardHtml.className = 'board-html active';
-      document.getElementById('gameHelp').textContent = 'Encontre todos os 8 pares de ícones neon!';
+      setHudLevel(memLevel);
+      document.getElementById('gameHelp').textContent = `Fase ${memLevel}: encontre todos os 8 pares de ícones neon!`;
       const icons = ['🚀','⚡','🎮','💎','🔥','🌟','🎯','🧩'];
-      memCards = [...icons, ...icons].sort(() => Math.random() - 0.5).map((ic, i) => ({ id: i, icon: ic, flipped: false, matched: false }));
-      memFlipped = []; memLocked = false;
+      memCards = [...icons, ...icons]
+        .sort(() => Math.random() - 0.5)
+        .map((ic, i) => ({ id: i, icon: ic, flipped: false, matched: false }));
+      memFlipped = [];
+      memLocked = false;
       renderMemoria();
     }
+
     function flipMemCard(i) {
       if (memLocked || memCards[i].flipped || memCards[i].matched) return;
       memCards[i].flipped = true;
       memFlipped.push(i);
       renderMemoria();
+
       if (memFlipped.length === 2) {
         memLocked = true;
         const [a, b] = memFlipped;
         if (memCards[a].icon === memCards[b].icon) {
-          memCards[a].matched = true; memCards[b].matched = true;
+          memCards[a].matched = true;
+          memCards[b].matched = true;
           updateScore(score + 25);
-          memFlipped = []; memLocked = false;
+          memFlipped = [];
+          memLocked = false;
           renderMemoria();
+
+          // Verifica se todos os pares foram encontrados
+          if (memCards.every(c => c.matched)) {
+            memLocked = true;
+            updateScore(score + 100 * memLevel);
+            setTimeout(() => {
+              if (currentGame === 'memoria') {
+                startMemoria(memLevel + 1);
+              }
+            }, 1000);
+          }
         } else {
           setTimeout(() => {
-            memCards[a].flipped = false; memCards[b].flipped = false;
-            memFlipped = []; memLocked = false;
+            memCards[a].flipped = false;
+            memCards[b].flipped = false;
+            memFlipped = [];
+            memLocked = false;
             renderMemoria();
           }, 650);
         }
       }
     }
+
     function renderMemoria() {
       const htmlCards = memCards.map((c, i) =>
         `<div class="mem-card ${c.flipped ? 'flipped' : ''} ${c.matched ? 'matched' : ''}" onclick="flipMemCard(${i})">${c.flipped || c.matched ? c.icon : '❓'}</div>`
@@ -3434,9 +3458,9 @@
       boardHtml.innerHTML = `<div class="mem-grid">${htmlCards}</div>`;
     }
 
-    /* ==========================================================
-       14. JOGO DA VELHA (VS IA)
-       ========================================================== */
+  /* ==========================================================
+    14. JOGO DA VELHA (VS IA)
+  ========================================================== */
     let tttBoard = [], tttOver = false;
     function startVelha() {
       canvas.style.display = 'none';
