@@ -3680,7 +3680,7 @@
     }
 
   /* ==========================================================
-    14. CORRIDA RETRÔ ARCADE (NÍVEIS, MOEDAS, FARÓIS E PISTA DETALHADA)
+    14. CORRIDA RETRÔ ARCADE (NITRO, RASPÃO, TRÂNSITO JUSTO E VFX)
   ========================================================== */
     let raceState = {};
     function startCorrida() {
@@ -3688,13 +3688,35 @@
       canvas.width = 360; canvas.height = 420;
       const startLvl = Number(diffSelect.value || 2);
       setHudLevel(startLvl);
-      document.getElementById('gameHelp').textContent = 'Use ◀ / ▶ para trocar de faixa, desvie do trânsito e pegue moedas douradas! A velocidade aumenta a cada nível.';
+      document.getElementById('gameHelp').textContent =
+        '◀ / ▶ trocam de faixa, ▲ acelera, ▼ freia. Pegue moedas para carregar o NITRO (Espaço / Ação)!';
+
       raceState = {
         lane: 1, x: 180 - 22, level: startLvl,
-        cars: [], coins: [], tick: 0, passed: 0,
-        speed: 3.4 + startLvl * 0.75,
+        cars: [], coins: [], particles: [], floatingTexts: [],
+        trees: Array.from({ length: 6 }, (_, i) => ({
+          side: i % 2 === 0 ? 'L' : 'R',
+          y: i * 85
+        })),
+        tick: 0, passed: 0,
+        baseSpeed: 3.4 + startLvl * 0.65,
+        speed: 3.4 + startLvl * 0.65,
+        nitro: 50, // começa com metade da barra
+        nitroActive: 0,
+        shake: 0,
         over: false
       };
+
+      function spawnSparks(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 3.5;
+          raceState.particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 18 + Math.floor(Math.random() * 12), maxLife: 30, color
+          });
+        }
+      }
 
       function drawCarSprite(x, y, w, h, mainColor, darkColor, isPlayer) {
         // Sombra
@@ -3711,7 +3733,7 @@
         ctx.beginPath(); ctx.roundRect(x, y, w, h, 9); ctx.fill();
         // Faixa central esportiva
         if (isPlayer) {
-          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillStyle = 'rgba(255,255,255,0.32)';
           ctx.fillRect(x + w / 2 - 4, y + 2, 8, h - 4);
         }
         // Para-brisa e vidro traseiro
@@ -3720,18 +3742,50 @@
         ctx.beginPath(); ctx.roundRect(x + 8, y + (isPlayer ? h - 22 : 12), w - 16, 10, 3); ctx.fill();
         // Faróis / Lanternas
         if (isPlayer) {
-          ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
-          ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x - 10, y - 48); ctx.lineTo(x + w + 10, y - 48); ctx.lineTo(x + w - 6, y); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = raceState.nitroActive > 0 ? 'rgba(56, 189, 248, 0.35)' : 'rgba(254, 240, 138, 0.22)';
+          ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x - 10, y - 52); ctx.lineTo(x + w + 10, y - 52); ctx.lineTo(x + w - 6, y); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#fef08a'; ctx.fillRect(x + 6, y, 8, 3); ctx.fillRect(x + w - 14, y, 8, 3);
           ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 6, y + h - 3, 9, 3); ctx.fillRect(x + w - 15, y + h - 3, 9, 3);
+          // Chama do Nitro
+          if (raceState.nitroActive > 0) {
+            ctx.fillStyle = Math.random() < 0.5 ? '#38bdf8' : '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(x + 12, y + h); ctx.lineTo(x + 16, y + h + 18 + Math.random() * 8); ctx.lineTo(x + 20, y + h);
+            ctx.moveTo(x + w - 20, y + h); ctx.lineTo(x + w - 16, y + h + 18 + Math.random() * 8); ctx.lineTo(x + w - 12, y + h);
+            ctx.fill();
+          }
         } else {
           ctx.fillStyle = '#fef08a'; ctx.fillRect(x + 6, y + h - 3, 8, 3); ctx.fillRect(x + w - 14, y + h - 3, 8, 3);
         }
       }
 
+      function canSpawnInLane(lane) {
+        // Garante espaço vertical mínimo na mesma faixa e que pelo menos 1 faixa fique livre
+        const closeInLane = raceState.cars.some(c => c.lane === lane && c.y < 85);
+        if (closeInLane) return false;
+        const blockedLanes = new Set(raceState.cars.filter(c => c.y < 110).map(c => c.lane));
+        return blockedLanes.size < 2 || blockedLanes.has(lane);
+      }
+
       function step() {
         if (currentGame !== 'corrida' || raceState.over) return;
         raceState.tick++;
+
+        // Aceleração / Frenagem / Nitro
+        if (raceState.nitroActive > 0) {
+          raceState.nitroActive--;
+          raceState.speed = raceState.baseSpeed * 1.55;
+        } else if (keysPressed.ArrowUp || holdBtns.UP) {
+          raceState.speed = Math.min(raceState.baseSpeed * 1.25, raceState.speed + 0.12);
+        } else {
+          raceState.speed += (raceState.baseSpeed - raceState.speed) * 0.08;
+        }
+
+        ctx.save();
+        if (raceState.shake > 0) {
+          raceState.shake--;
+          ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+        }
 
         // Acostamento com grama e zebra
         ctx.fillStyle = '#14532d'; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -3745,7 +3799,18 @@
           ctx.fillRect(roadX + roadW, y + zebraOff, 6, 16);
         }
 
-        // Faixas da pista (3 faixas dentro de roadW = 288 -> 96px cada)
+        // Árvores / arbustos no acostamento para dar sensação de velocidade
+        raceState.trees.forEach(t => {
+          t.y += raceState.speed;
+          if (t.y > canvas.height + 24) t.y = -24;
+          const tx = t.side === 'L' ? 14 : canvas.width - 14;
+          ctx.fillStyle = '#064e3b';
+          ctx.beginPath(); ctx.arc(tx, t.y, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.arc(tx - 2, t.y - 2, 7, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Faixas da pista (3 faixas)
         const laneW = roadW / 3;
         ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([20, 20]);
         const lineOff = (raceState.tick * raceState.speed) % 40;
@@ -3754,25 +3819,28 @@
         ctx.moveTo(roadX + laneW * 2, -40 + lineOff); ctx.lineTo(roadX + laneW * 2, canvas.height);
         ctx.stroke(); ctx.setLineDash([]);
 
-        // Spawn de carros
-        const spawnEvery = Math.max(32, 74 - raceState.level * 6);
+        // Spawn justo de carros e moedas
+        const spawnEvery = Math.max(30, 70 - raceState.level * 5);
         if (raceState.tick % spawnEvery === 0) {
           const lane = Math.floor(Math.random() * 3);
-          const palettes = [
-            ['#ef4444', '#991b1b'], ['#a855f7', '#6b21a8'],
-            ['#f97316', '#9a3412'], ['#10b981', '#065f46']
-          ];
-          const [mainC, darkC] = palettes[Math.floor(Math.random() * palettes.length)];
-          raceState.cars.push({ lane, y: -74, mainC, darkC, spdFactor: 0.92 + Math.random() * 0.22 });
-          if (Math.random() < 0.45) {
-            const coinLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
-            raceState.coins.push({ lane: coinLane, y: -60 });
+          if (canSpawnInLane(lane)) {
+            const palettes = [
+              ['#ef4444', '#991b1b'], ['#a855f7', '#6b21a8'],
+              ['#f97316', '#9a3412'], ['#10b981', '#065f46']
+            ];
+            const [mainC, darkC] = palettes[Math.floor(Math.random() * palettes.length)];
+            raceState.cars.push({ lane, y: -74, mainC, darkC, spdFactor: 0.9 + Math.random() * 0.25, nearMissDone: false });
+
+            if (Math.random() < 0.55) {
+              const coinLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+              raceState.coins.push({ lane: coinLane, y: -60 });
+            }
           }
         }
 
         // Suavização lateral do carro do jogador
         const targetX = roadX + raceState.lane * laneW + (laneW - 44) / 2;
-        raceState.x += (targetX - raceState.x) * 0.28;
+        raceState.x += (targetX - raceState.x) * 0.3;
         const py = canvas.height - 92;
 
         // Moedas douradas
@@ -3786,6 +3854,9 @@
           ctx.fillText('$', cx, c.y + 4);
           if (Math.abs(cx - (raceState.x + 22)) < 28 && c.y + 10 > py && c.y - 10 < py + 68) {
             updateScore(score + 30);
+            raceState.nitro = Math.min(100, raceState.nitro + 22);
+            spawnSparks(cx, c.y, '#fde047', 6);
+            raceState.floatingTexts.push({ x: cx, y: c.y, text: '+30', life: 26, color: '#fde047' });
             raceState.coins.splice(i, 1);
           } else if (c.y > canvas.height + 20) {
             raceState.coins.splice(i, 1);
@@ -3798,11 +3869,33 @@
           car.y += raceState.speed * car.spdFactor;
           const cx = roadX + car.lane * laneW + (laneW - 44) / 2;
           drawCarSprite(cx, car.y, 44, 68, car.mainC, car.darkC, false);
+
+          // Colisão
           if (Math.abs(cx - raceState.x) < 34 && car.y + 62 > py + 4 && car.y < py + 62) {
+            if (raceState.nitroActive > 0) {
+              // No Nitro empurra o carro inimigo para fora com faíscas
+              spawnSparks(cx + 22, car.y + 34, '#38bdf8', 14);
+              raceState.shake = 6;
+              updateScore(score + 40);
+              raceState.floatingTexts.push({ x: cx + 22, y: car.y, text: 'SMASH +40', life: 28, color: '#38bdf8' });
+              raceState.cars.splice(i, 1);
+              continue;
+            }
+            spawnSparks(raceState.x + 22, py + 12, '#f97316', 22);
             raceState.over = true;
+            ctx.restore();
             drawGameOver('Colisão! Clique em Reiniciar');
             return;
           }
+
+          // Bônus de "Raspão" (Near Miss)
+          if (!car.nearMissDone && car.y > py + 6 && car.y < py + 30 && Math.abs(cx - raceState.x) >= 34 && Math.abs(cx - raceState.x) < 102) {
+            car.nearMissDone = true;
+            updateScore(score + 15);
+            raceState.nitro = Math.min(100, raceState.nitro + 8);
+            raceState.floatingTexts.push({ x: raceState.x + 22, y: py - 8, text: 'RASPÃO +15', life: 26, color: '#34d399' });
+          }
+
           if (car.y > canvas.height) {
             raceState.cars.splice(i, 1);
             raceState.passed++;
@@ -3810,56 +3903,115 @@
             const newLvl = startLvl + Math.floor(raceState.passed / 12);
             if (newLvl > raceState.level) {
               raceState.level = newLvl;
-              raceState.speed = Math.min(9.5, 3.4 + newLvl * 0.75);
+              raceState.baseSpeed = Math.min(8.8, 3.4 + newLvl * 0.65);
               setHudLevel(newLvl);
+              raceState.floatingTexts.push({ x: canvas.width / 2, y: 120, text: `NÍVEL ${newLvl}!`, life: 42, color: '#facc15' });
             }
           }
         }
 
         // Jogador
-        drawCarSprite(raceState.x, py, 44, 68, '#38bdf8', '#0369a1', true);
+        drawCarSprite(raceState.x, py, 44, 68, raceState.nitroActive > 0 ? '#7dd3fc' : '#38bdf8', '#0369a1', true);
 
-        // HUD interno
-        ctx.fillStyle = 'rgba(9,14,26,0.72)'; ctx.fillRect(0, 0, canvas.width, 26);
+        // Partículas e textos flutuantes
+        for (let i = raceState.particles.length - 1; i >= 0; i--) {
+          const p = raceState.particles[i];
+          p.x += p.vx; p.y += p.vy; p.life--;
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+          ctx.globalAlpha = 1;
+          if (p.life <= 0) raceState.particles.splice(i, 1);
+        }
+
+        for (let i = raceState.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = raceState.floatingTexts[i];
+          ft.y -= 0.9; ft.life--;
+          ctx.globalAlpha = Math.max(0, ft.life / 30);
+          ctx.fillStyle = ft.color;
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.globalAlpha = 1;
+          if (ft.life <= 0) raceState.floatingTexts.splice(i, 1);
+        }
+
+        ctx.restore();
+
+        // HUD interno (Velocímetro + Barra de Nitro)
+        ctx.fillStyle = 'rgba(9,14,26,0.8)'; ctx.fillRect(0, 0, canvas.width, 28);
         ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText(`VEL ${Math.round(raceState.speed * 22)} km/h`, 12, 17);
-        ctx.fillStyle = '#facc15'; ctx.textAlign = 'right';
-        ctx.fillText(`NÍVEL ${raceState.level}`, canvas.width - 12, 17);
+        ctx.fillText(`VEL ${Math.round(raceState.speed * 24)} km/h`, 12, 18);
+
+        // Barra de Nitro
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(130, 9, 100, 10);
+        ctx.fillStyle = raceState.nitroActive > 0 ? '#38bdf8' : (raceState.nitro >= 40 ? '#facc15' : '#64748b');
+        ctx.fillRect(130, 9, raceState.nitro, 10);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(130, 9, 100, 10);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(raceState.nitroActive > 0 ? 'NITRO!' : 'NITRO', 180, 17);
+
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(`NÍVEL ${raceState.level}`, canvas.width - 12, 18);
 
         animFrame = requestAnimationFrame(step);
       }
       animFrame = requestAnimationFrame(step);
     }
 
-    /* ==========================================================
-       15. CAÇA-PALAVRAS
-       ========================================================== */
-    const WS_POOL = ['SOLAR','BRASIL','ROBOT','NUVEM','JOGO','PIZZA','PEDRA','VENTO','FORTE','NOITE','PRAIA','CARRO','NAVIO','PONTE','LIVRO','CHAVE','TIGRE','FLORA','MUNDO','CAMPO'];
+  /* ==========================================================
+   15. CAÇA-PALAVRAS (FASES, DICA, CORES E FEEDBACK VISUAL)
+  ========================================================== */
+    const WS_POOL = [
+      'SOLAR','BRASIL','ROBOT','NUVEM','JOGO','PIZZA','PEDRA','VENTO','FORTE','NOITE',
+      'PRAIA','CARRO','NAVIO','PONTE','LIVRO','CHAVE','TIGRE','FLORA','MUNDO','CAMPO',
+      'ASTRO','VERDE','LIMAO','CACAU','TRIGO','TORRE','RÁDIO','METRO','PORTA','FOLHA',
+      'SERRA','BARCO','PEIXE','CORAL','NINHO','PLUMA','CRIVO','MOTOR','FAIXA','ONDA'
+    ].map(w => w.replace('Á','A')); // garante letras sem acento na grade
+
     let wsState = {};
-    function startCacaPalavras() {
+
+    function startCacaPalavras(level = 1, keepScore = false) {
       canvas.style.display = 'none';
       mobileControls.style.display = 'none';
       boardHtml.className = 'board-html active';
-      document.getElementById('gameHelp').textContent = 'Toque na 1ª letra e depois na última letra de cada palavra escondida (horizontal, vertical ou diagonal).';
+      diffSelect.style.display = 'inline-block';
+
+      if (!keepScore) {
+        level = Number(diffSelect.value || 1);
+      }
+      setHudLevel(level);
+
       const N = 10;
       const grid = Array.from({ length: N }, () => Array(N).fill(''));
-      const chosen = [...WS_POOL].sort(() => Math.random() - 0.5).slice(0, 6);
+      const numWords = Math.min(8, 5 + Math.floor(level / 2));
+      const chosen = [...WS_POOL].sort(() => Math.random() - 0.5).slice(0, numWords);
       const placed = [];
-      const dirs = [[0,1],[1,0],[1,1]];
+
+      // Nível 1: só horizontal/vertical | Nível 2+: inclui diagonais | Nível 3+: inclui invertidas
+      const dirs = level === 1
+        ? [[0,1],[1,0]]
+        : level === 2
+          ? [[0,1],[1,0],[1,1]]
+          : [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0]];
+
       chosen.forEach(word => {
-        for (let tries = 0; tries < 80; tries++) {
+        for (let tries = 0; tries < 100; tries++) {
           const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
-          const maxR = dr === 0 ? N - 1 : N - word.length;
-          const maxC = dc === 0 ? N - 1 : N - word.length;
-          if (maxR < 0 || maxC < 0) continue;
-          const r0 = Math.floor(Math.random() * (maxR + 1));
-          const c0 = Math.floor(Math.random() * (maxC + 1));
+          const r0 = Math.floor(Math.random() * N);
+          const c0 = Math.floor(Math.random() * N);
+          const rEnd = r0 + (word.length - 1) * dr;
+          const cEnd = c0 + (word.length - 1) * dc;
+
+          if (rEnd < 0 || rEnd >= N || cEnd < 0 || cEnd >= N) continue;
+
           let ok = true;
           for (let i = 0; i < word.length; i++) {
             const ch = grid[r0 + i * dr][c0 + i * dc];
             if (ch && ch !== word[i]) { ok = false; break; }
           }
           if (!ok) continue;
+
           const cells = [];
           for (let i = 0; i < word.length; i++) {
             grid[r0 + i * dr][c0 + i * dc] = word[i];
@@ -3869,22 +4021,56 @@
           break;
         }
       });
+
       const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
         if (!grid[r][c]) grid[r][c] = letters[Math.floor(Math.random() * letters.length)];
       }
-      wsState = { N, grid, placed, start: null, foundCells: new Set() };
+
+      wsState = {
+        N, level, grid, placed,
+        start: null,
+        hintKey: null,
+        wrongKeys: new Set(),
+        foundCells: new Set(),
+        busy: false
+      };
+
+      document.getElementById('gameHelp').textContent =
+        `Fase ${level}: encontre as ${placed.length} palavras! Toque na 1ª e depois na última letra.`;
       renderCacaPalavras();
     }
+
+    function useWsHint() {
+      if (wsState.busy) return;
+      const target = wsState.placed.find(p => !p.found);
+      if (!target) return;
+      wsState.hintKey = target.cells[0];
+      updateScore(Math.max(0, score - 15));
+      document.getElementById('gameHelp').textContent =
+        `Dica: "${target.word}" começa na letra destacada em amarelo (-15 pts).`;
+      renderCacaPalavras();
+    }
+
     function clickWsCell(r, c) {
+      if (wsState.busy) return;
       const key = `${r}-${c}`;
       if (!wsState.start) {
         wsState.start = { r, c, key };
+        wsState.hintKey = null;
         renderCacaPalavras();
         return;
       }
+
       const s = wsState.start;
       wsState.start = null;
+
+      // Tocar na mesma célula apenas desmarca
+      if (s.key === key) {
+        renderCacaPalavras();
+        return;
+      }
+
       const dr = r - s.r, dc = c - s.c;
       const steps = Math.max(Math.abs(dr), Math.abs(dc));
       if (steps > 0 && (dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) {
@@ -3898,35 +4084,70 @@
         }
         const rev = word.split('').reverse().join('');
         const match = wsState.placed.find(p => !p.found && (p.word === word || p.word === rev));
+
         if (match) {
           match.found = true;
           keys.forEach(k => wsState.foundCells.add(k));
-          updateScore(score + 50);
+          updateScore(score + 50 * wsState.level);
+
           if (wsState.placed.every(p => p.found)) {
-            setTimeout(() => { updateScore(score + 100); alert('Parabéns! Você achou todas as palavras!'); startCacaPalavras(); }, 120);
+            wsState.busy = true;
+            updateScore(score + 100 * wsState.level);
+            document.getElementById('gameHelp').textContent =
+              `🎉 Fase ${wsState.level} completa! Preparando próxima rodada...`;
+            renderCacaPalavras();
+            setTimeout(() => {
+              if (currentGame === 'cacapalavras') {
+                startCacaPalavras(wsState.level + 1, true);
+              }
+            }, 1300);
+            return;
           }
+          renderCacaPalavras();
+          return;
+        } else {
+          // Feedback rápido de tentativa incorreta
+          wsState.wrongKeys = new Set([s.key, key]);
+          renderCacaPalavras();
+          setTimeout(() => {
+            wsState.wrongKeys.clear();
+            if (currentGame === 'cacapalavras') renderCacaPalavras();
+          }, 300);
+          return;
         }
       }
       renderCacaPalavras();
     }
+
     function renderCacaPalavras() {
-      const tags = wsState.placed.map(p => `<span class="ws-tag ${p.found ? 'found' : ''}">${p.word}</span>`).join('');
+      const tags = wsState.placed.map(p =>
+        `<span class="ws-tag ${p.found ? 'found' : ''}">${p.word}</span>`
+      ).join('');
+
       let cellsHtml = '';
       for (let r = 0; r < wsState.N; r++) for (let c = 0; c < wsState.N; c++) {
         const k = `${r}-${c}`;
-        const cls = wsState.foundCells.has(k) ? 'found' : (wsState.start?.key === k ? 'start' : '');
-        cellsHtml += `<div class="ws-cell ${cls}" onclick="clickWsCell(${r},${c})">${wsState.grid[r][c]}</div>`;
-      }
-      boardHtml.innerHTML = `<div class="ws-wrap"><div class="ws-words">${tags}</div><div class="ws-grid">${cellsHtml}</div></div>`;
-    }
+        const isFound = wsState.foundCells.has(k);
+        const isStart = wsState.start?.key === k;
+        const isHint = wsState.hintKey === k;
+        const isWrong = wsState.wrongKeys.has(k);
 
-    function drawGameOver(msg) {
-      ctx.fillStyle = 'rgba(9, 14, 26, 0.85)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 15px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
+        let extraStyle = '';
+        if (isWrong) extraStyle = 'background:#991b1b;border-color:#f87171;color:#fff;';
+        else if (isHint && !isFound) extraStyle = 'background:#a16207;border-color:#facc15;color:#fff;';
+
+        const cls = isFound ? 'found' : (isStart ? 'start' : '');
+        cellsHtml += `<div class="ws-cell ${cls}" style="${extraStyle}" onclick="clickWsCell(${r},${c})">${wsState.grid[r][c]}</div>`;
+      }
+
+      const controls = `
+        <div style="display:flex;justify-content:center;margin-bottom:8px;">
+          <button type="button" onclick="useWsHint()" style="padding:5px 12px;border-radius:8px;border:1px solid #facc15;background:rgba(250,204,21,0.12);color:#fef08a;font-size:0.78rem;font-weight:700;cursor:pointer;">
+            💡 Dica (-15 pts)
+          </button>
+        </div>`;
+
+      boardHtml.innerHTML = `<div class="ws-wrap">${controls}<div class="ws-words">${tags}</div><div class="ws-grid">${cellsHtml}</div></div>`;
     }
 
     /* ==========================================================
