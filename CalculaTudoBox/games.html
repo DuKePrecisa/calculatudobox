@@ -72,8 +72,6 @@
       border-radius: 999px;
       font-weight: 600;
     }
-
-
     .games-toggle-mobile {
       display: block;
       margin: 16px 0 8px;
@@ -174,8 +172,6 @@
       .ws-cell { width: 26px; height: 26px; font-size: 0.78rem; }
     }
 
-
-
     /* Estilos Memória & Jogo da Velha */
     .mem-grid {
       display: grid;
@@ -235,8 +231,6 @@
       .mem-grid { grid-template-columns: repeat(4, 58px); gap: 8px; }
       .mem-card { width: 58px; height: 58px; font-size: 1.4rem; }
     }
-
-
     .game-tab {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -890,7 +884,7 @@
       boardHtml.className = 'board-html';
       boardHtml.innerHTML = '';
       mobileControls.style.display = 'flex';
-      diffSelect.style.display = ['serpente', 'pong', 'sudoku', 'minado', 'velha', 'corrida', 'asteroides'].includes(currentGame) ? 'inline-block' : 'none';
+      diffSelect.style.display = ['serpente', 'pong', 'sudoku', 'minado', 'velha', 'corrida', 'asteroides', 'cacapalavras'].includes(currentGame) ? 'inline-block' : 'none';
 
       const names = {
         pong: 'Tênis Retrô',
@@ -4190,6 +4184,11 @@
       } else if (currentGame === 'corrida') {
         if (cmd === 'LEFT') raceState.lane = Math.max(0, raceState.lane - 1);
         if (cmd === 'RIGHT') raceState.lane = Math.min(2, raceState.lane + 1);
+        if (cmd === 'DOWN') raceState.speed = Math.max(2.2, raceState.speed - 0.9);
+        if (cmd === 'ACTION' && raceState.nitro >= 40 && raceState.nitroActive === 0) {
+          raceState.nitro -= 40;
+          raceState.nitroActive = 110;
+        }
       }
     }
 
