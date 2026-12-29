@@ -673,6 +673,43 @@
     .sol-col .playing-card:first-child { margin-top: 0; }
     .card-corner { font-size: 0.85rem; line-height: 1; }
     .card-center { font-size: 1.55rem; text-align: center; }
+    .sol-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .sol-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sol-btn:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #93c5fd;
+    }
+    .sol-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .playing-card.valid-dest {
+      outline: 3px solid #4ade80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+    }
 
     @media (max-width: 560px) {
       .playing-card { height: 84px; padding: 4px; }
