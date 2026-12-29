@@ -1502,21 +1502,107 @@
     }
 
     /* ==========================================================
-       4. PACIÊNCIA CLÁSSICA
-       ========================================================== */
+      4. PACIÊNCIA CLÁSSICA (DESFAZER + DUPLO TOQUE + VITÓRIA)
+    ========================================================== */
     let solState = {};
-    const SUITS = [{ sym: '♠', color: 'black' }, { sym: '♥', color: 'red' }, { sym: '♦', color: 'red' }, { sym: '♣', color: 'black' }];
+    const SUITS = [
+      { sym: '♠', color: 'black' },
+      { sym: '♥', color: 'red' },
+      { sym: '♦', color: 'red' },
+      { sym: '♣', color: 'black' }
+    ];
     const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+    function shuffleDeck(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function cloneSolState() {
+      return {
+        stock: solState.stock.map(c => ({ ...c })),
+        waste: solState.waste.map(c => ({ ...c })),
+        foundations: solState.foundations.map(p => p.map(c => ({ ...c }))),
+        tableau: solState.tableau.map(col => col.map(c => ({ ...c }))),
+        moves: solState.moves,
+        score
+      };
+    }
+
+    function saveSolHistory() {
+      if (!solState.history) solState.history = [];
+      solState.history.push(cloneSolState());
+      if (solState.history.length > 30) solState.history.shift();
+    }
+
+    function undoSolitaire() {
+      if (!solState.history || solState.history.length === 0) return;
+      const prev = solState.history.pop();
+      solState.stock = prev.stock;
+      solState.waste = prev.waste;
+      solState.foundations = prev.foundations;
+      solState.tableau = prev.tableau;
+      solState.moves = prev.moves;
+      solState.selected = null;
+      solState.won = false;
+      updateScore(prev.score);
+      renderPaciencia();
+    }
+
+    function getSelectedLeadCard() {
+      if (!solState.selected) return null;
+      if (solState.selected.from === 'waste') {
+        return solState.waste[solState.waste.length - 1] || null;
+      }
+      const colArr = solState.tableau[solState.selected.col];
+      return colArr ? colArr[solState.selected.idx] || null : null;
+    }
+
+    function canPlaceOnFoundation(card, fIdx) {
+      if (!card) return false;
+      const pile = solState.foundations[fIdx];
+      return (pile.length === 0 || pile[0].suit === card.suit) && card.val === pile.length + 1;
+    }
+
+    function canPlaceOnTableau(leadCard, colIdx) {
+      if (!leadCard) return false;
+      const colArr = solState.tableau[colIdx];
+      const destTop = colArr[colArr.length - 1];
+      return (!destTop && leadCard.val === 13) ||
+        (destTop && destTop.faceUp && destTop.color !== leadCard.color && destTop.val === leadCard.val + 1);
+    }
+
+    function checkSolitaireWin() {
+      const total = solState.foundations.reduce((sum, p) => sum + p.length, 0);
+      if (total === 52 && !solState.won) {
+        solState.won = true;
+        updateScore(score + 500);
+        document.getElementById('gameHelp').textContent = '🎉 Parabéns! Você venceu a Paciência Clássica! (+500 pts)';
+        setTimeout(() => {
+          if (currentGame === 'paciencia' && solState.won) {
+            alert(`🎉 Vitória na Paciência! Movimentos: ${solState.moves} • Pontos: ${score}`);
+          }
+        }, 120);
+      }
+    }
 
     function startPaciencia() {
       canvas.style.display = 'none';
       mobileControls.style.display = 'none';
       boardHtml.className = 'board-html active';
-      document.getElementById('gameHelp').textContent = 'Toque no monte para virar cartas. Toque em uma carta para selecioná-la e toque na coluna ou base de destino.';
+      document.getElementById('gameHelp').textContent =
+        'Toque para selecionar e mover. Toque duplo em uma carta envia direto para a base!';
 
       const deck = [];
-      SUITS.forEach((s, si) => RANKS.forEach((rk, ri) => deck.push({ suit: s.sym, color: s.color, rank: rk, val: ri + 1, suitIdx: si, faceUp: false })));
-      deck.sort(() => Math.random() - 0.5);
+      SUITS.forEach((s, si) =>
+        RANKS.forEach((rk, ri) =>
+          deck.push({ suit: s.sym, color: s.color, rank: rk, val: ri + 1, suitIdx: si, faceUp: false })
+        )
+      );
+      shuffleDeck(deck);
 
       const tableau = [[], [], [], [], [], [], []];
       for (let col = 0; col < 7; col++) {
@@ -1526,106 +1612,245 @@
           tableau[col].push(card);
         }
       }
-      solState = { stock: deck, waste: [], foundations: [[], [], [], []], tableau, selected: null };
+
+      solState = {
+        stock: deck,
+        waste: [],
+        foundations: [[], [], [], []],
+        tableau,
+        selected: null,
+        history: [],
+        moves: 0,
+        won: false
+      };
       renderPaciencia();
     }
 
     function drawFromStock() {
+      if (solState.won) return;
+      saveSolHistory();
       solState.selected = null;
-      if (solState.stock.length > 0) { const c = solState.stock.pop(); c.faceUp = true; solState.waste.push(c); }
-      else { while (solState.waste.length > 0) { const c = solState.waste.pop(); c.faceUp = false; solState.stock.push(c); } }
+      if (solState.stock.length > 0) {
+        const c = solState.stock.pop();
+        c.faceUp = true;
+        solState.waste.push(c);
+      } else {
+        while (solState.waste.length > 0) {
+          const c = solState.waste.pop();
+          c.faceUp = false;
+          solState.stock.push(c);
+        }
+      }
+      solState.moves++;
       renderPaciencia();
     }
 
     function selectWasteCard() {
-      if (!solState.waste.length) return;
+      if (!solState.waste.length || solState.won) return;
       solState.selected = (solState.selected && solState.selected.from === 'waste') ? null : { from: 'waste' };
       renderPaciencia();
     }
 
-    function moveToFoundation(fIdx) {
-      if (!solState.selected) return;
+    function autoMoveToFoundation(from, colIdx = null) {
+      if (solState.won) return;
       let card = null;
-      if (solState.selected.from === 'waste') card = solState.waste[solState.waste.length - 1];
-      else if (solState.selected.from === 'tab') {
+      if (from === 'waste') {
+        card = solState.waste[solState.waste.length - 1];
+      } else if (from === 'tab') {
+        const colArr = solState.tableau[colIdx];
+        if (!colArr || colArr.length === 0) return;
+        card = colArr[colArr.length - 1];
+      }
+      if (!card || !card.faceUp) return;
+
+      for (let fIdx = 0; fIdx < 4; fIdx++) {
+        if (canPlaceOnFoundation(card, fIdx)) {
+          saveSolHistory();
+          if (from === 'waste') {
+            solState.waste.pop();
+          } else {
+            const colArr = solState.tableau[colIdx];
+            colArr.pop();
+            if (colArr.length > 0 && !colArr[colArr.length - 1].faceUp) {
+              colArr[colArr.length - 1].faceUp = true;
+              updateScore(score + 5);
+            }
+          }
+          solState.foundations[fIdx].push(card);
+          solState.selected = null;
+          solState.moves++;
+          updateScore(score + 25);
+          renderPaciencia();
+          checkSolitaireWin();
+          return;
+        }
+      }
+    }
+
+    function moveToFoundation(fIdx) {
+      if (!solState.selected || solState.won) return;
+      let card = null;
+      if (solState.selected.from === 'waste') {
+        card = solState.waste[solState.waste.length - 1];
+      } else if (solState.selected.from === 'tab') {
         const colArr = solState.tableau[solState.selected.col];
         if (solState.selected.idx !== colArr.length - 1) return;
         card = colArr[colArr.length - 1];
       }
-      if (!card) return;
-      const pile = solState.foundations[fIdx];
-      if ((pile.length === 0 || pile[0].suit === card.suit) && card.val === pile.length + 1) {
-        if (solState.selected.from === 'waste') solState.waste.pop();
-        else {
-          const colArr = solState.tableau[solState.selected.col];
-          colArr.pop();
-          if (colArr.length > 0) colArr[colArr.length - 1].faceUp = true;
+      if (!canPlaceOnFoundation(card, fIdx)) return;
+
+      saveSolHistory();
+      if (solState.selected.from === 'waste') {
+        solState.waste.pop();
+      } else {
+        const colArr = solState.tableau[solState.selected.col];
+        colArr.pop();
+        if (colArr.length > 0 && !colArr[colArr.length - 1].faceUp) {
+          colArr[colArr.length - 1].faceUp = true;
+          updateScore(score + 5);
         }
-        pile.push(card);
-        solState.selected = null;
-        updateScore(score + 25);
-        renderPaciencia();
       }
+      solState.foundations[fIdx].push(card);
+      solState.selected = null;
+      solState.moves++;
+      updateScore(score + 25);
+      renderPaciencia();
+      checkSolitaireWin();
     }
 
     function clickTableauCard(colIdx, cardIdx) {
+      if (solState.won) return;
       const colArr = solState.tableau[colIdx];
       const targetCard = colArr[cardIdx];
+
       if (!solState.selected) {
-        if (targetCard && targetCard.faceUp) { solState.selected = { from: 'tab', col: colIdx, idx: cardIdx }; renderPaciencia(); }
+        if (targetCard && targetCard.faceUp) {
+          solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
+          renderPaciencia();
+        }
         return;
       }
+
       if (solState.selected.from === 'tab' && solState.selected.col === colIdx && solState.selected.idx === cardIdx) {
-        solState.selected = null; renderPaciencia(); return;
+        solState.selected = null;
+        renderPaciencia();
+        return;
       }
-      const movingCards = solState.selected.from === 'waste' ? [solState.waste[solState.waste.length - 1]] : solState.tableau[solState.selected.col].slice(solState.selected.idx);
+
+      const movingFromWaste = solState.selected.from === 'waste';
+      const movingCards = movingFromWaste
+        ? [solState.waste[solState.waste.length - 1]]
+        : solState.tableau[solState.selected.col].slice(solState.selected.idx);
       const leadCard = movingCards[0];
-      const destTop = colArr[colArr.length - 1];
-      const validMove = (!destTop && leadCard.val === 13) || (destTop && destTop.faceUp && destTop.color !== leadCard.color && destTop.val === leadCard.val + 1);
-      if (validMove) {
-        if (solState.selected.from === 'waste') solState.waste.pop();
-        else {
+
+      if (canPlaceOnTableau(leadCard, colIdx)) {
+        saveSolHistory();
+        let gained = 0;
+
+        if (movingFromWaste) {
+          solState.waste.pop();
+          gained += 10; // pontos por tirar do descarte
+        } else {
           const srcCol = solState.tableau[solState.selected.col];
           srcCol.splice(solState.selected.idx);
-          if (srcCol.length > 0) srcCol[srcCol.length - 1].faceUp = true;
+          if (srcCol.length > 0 && !srcCol[srcCol.length - 1].faceUp) {
+            srcCol[srcCol.length - 1].faceUp = true;
+            gained += 5; // pontos apenas ao virar uma carta fechada
+          }
         }
+
         colArr.push(...movingCards);
         solState.selected = null;
-        updateScore(score + 10);
-      } else if (targetCard && targetCard.faceUp) solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
-      else solState.selected = null;
+        solState.moves++;
+        if (gained > 0) updateScore(score + gained);
+      } else if (targetCard && targetCard.faceUp) {
+        solState.selected = { from: 'tab', col: colIdx, idx: cardIdx };
+      } else {
+        solState.selected = null;
+      }
       renderPaciencia();
     }
 
-    function renderCardHtml(card, extraClass = '', onClickAttr = '') {
-      if (!card) return `<div class="playing-card slot ${extraClass}" ${onClickAttr}></div>`;
-      if (!card.faceUp) return `<div class="playing-card back ${extraClass}" ${onClickAttr}></div>`;
-      return `<div class="playing-card ${card.color} ${extraClass}" ${onClickAttr}><div class="card-corner">${card.rank}${card.suit}</div><div class="card-center">${card.suit}</div><div class="card-corner" style="text-align:right;">${card.rank}${card.suit}</div></div>`;
+    function renderCardHtml(card, extraClass = '', attrs = '') {
+      if (!card) return `<div class="playing-card slot ${extraClass}" ${attrs}></div>`;
+      if (!card.faceUp) return `<div class="playing-card back ${extraClass}" ${attrs}></div>`;
+      return `
+        <div class="playing-card ${card.color} ${extraClass}" ${attrs}>
+          <div class="card-corner">${card.rank}${card.suit}</div>
+          <div class="card-center">${card.suit}</div>
+          <div class="card-corner" style="text-align:right;">${card.rank}${card.suit}</div>
+        </div>`;
     }
 
     function renderPaciencia() {
+      const selLead = getSelectedLeadCard();
+      const canMoveSingleToFound = solState.selected && (
+        solState.selected.from === 'waste' ||
+        solState.selected.idx === solState.tableau[solState.selected.col].length - 1
+      );
+
       const topWaste = solState.waste[solState.waste.length - 1];
       const wasteSel = solState.selected && solState.selected.from === 'waste' ? 'selected' : '';
-      const stockHtml = solState.stock.length > 0 ? `<div class="playing-card back" style="width:74px;" onclick="drawFromStock()"></div>` : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="drawFromStock()">↻</div>`;
-      const wasteHtml = topWaste ? renderCardHtml(topWaste, wasteSel, `style="width:74px;" onclick="selectWasteCard()"`) : `<div class="playing-card slot" style="width:74px;"></div>`;
+      const stockHtml = solState.stock.length > 0
+        ? `<div class="playing-card back" style="width:74px;" onclick="drawFromStock()" title="Virar carta"></div>`
+        : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="drawFromStock()" title="Reciclar monte">↻</div>`;
+
+      const wasteHtml = topWaste
+        ? renderCardHtml(
+            topWaste,
+            wasteSel,
+            `style="width:74px;" onclick="selectWasteCard()" ondblclick="autoMoveToFoundation('waste')"`
+          )
+        : `<div class="playing-card slot" style="width:74px;"></div>`;
+
       const foundHtml = solState.foundations.map((pile, i) => {
         const top = pile[pile.length - 1];
-        return top ? renderCardHtml(top, '', `style="width:74px;" onclick="moveToFoundation(${i})"`) : `<div class="playing-card slot" style="width:74px;cursor:pointer;" onclick="moveToFoundation(${i})">${SUITS[i].sym}</div>`;
+        const validCls = canMoveSingleToFound && canPlaceOnFoundation(selLead, i) ? 'valid-dest' : '';
+        return top
+          ? renderCardHtml(top, validCls, `style="width:74px;" onclick="moveToFoundation(${i})"`)
+          : `<div class="playing-card slot ${validCls}" style="width:74px;cursor:pointer;" onclick="moveToFoundation(${i})">${SUITS[i].sym}</div>`;
       }).join('');
+
       const colsHtml = solState.tableau.map((col, ci) => {
-        if (col.length === 0) return `<div class="sol-col"><div class="playing-card slot" onclick="clickTableauCard(${ci}, 0)">K</div></div>`;
+        const isDestCol = solState.selected &&
+          !(solState.selected.from === 'tab' && solState.selected.col === ci) &&
+          canPlaceOnTableau(selLead, ci);
+
+        if (col.length === 0) {
+          return `<div class="sol-col"><div class="playing-card slot ${isDestCol ? 'valid-dest' : ''}" onclick="clickTableauCard(${ci}, 0)">K</div></div>`;
+        }
+
         const cards = col.map((c, ri) => {
           const isSel = solState.selected && solState.selected.from === 'tab' && solState.selected.col === ci && ri >= solState.selected.idx ? 'selected' : '';
-          return renderCardHtml(c, isSel, `onclick="clickTableauCard(${ci}, ${ri})"`);
+          const isTopValid = isDestCol && ri === col.length - 1 ? 'valid-dest' : '';
+          const dblAttr = (ri === col.length - 1 && c.faceUp) ? `ondblclick="autoMoveToFoundation('tab', ${ci})"` : '';
+          return renderCardHtml(c, `${isSel} ${isTopValid}`, `onclick="clickTableauCard(${ci}, ${ri})" ${dblAttr}`);
         }).join('');
         return `<div class="sol-col">${cards}</div>`;
       }).join('');
-      boardHtml.innerHTML = `<div class="solitaire-table"><div class="sol-top"><div class="sol-stock-area">${stockHtml}${wasteHtml}</div><div class="sol-foundations">${foundHtml}</div></div><div class="sol-tableau">${colsHtml}</div></div>`;
+
+      const barHtml = `
+        <div class="sol-bar">
+          <span>Movimentos: <strong>${solState.moves}</strong> • Monte: <strong>${solState.stock.length}</strong></span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="sol-btn" onclick="undoSolitaire()" ${solState.history.length ? '' : 'disabled'}>↩ Desfazer</button>
+          </div>
+        </div>`;
+
+      boardHtml.innerHTML = `
+        <div class="solitaire-table">
+          ${barHtml}
+          <div class="sol-top">
+            <div class="sol-stock-area">${stockHtml}${wasteHtml}</div>
+            <div class="sol-foundations">${foundHtml}</div>
+          </div>
+          <div class="sol-tableau">${colsHtml}</div>
+        </div>`;
     }
 
     /* ==========================================================
-       5. SERPENTE RETRÔ
-       ========================================================== */
+      5. SERPENTE RETRÔ
+    ========================================================== */
     let snakeState = {};
     function startSerpente() {
       stopLoops();
