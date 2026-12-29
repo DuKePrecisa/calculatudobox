@@ -1505,6 +1505,14 @@
       4. PACIÊNCIA CLÁSSICA (DESFAZER + DUPLO TOQUE + VITÓRIA)
     ========================================================== */
     let solState = {};
+    let solDrawCount = 1; // 1 ou 3 cartas
+
+    function setSolDrawCount(count) {
+      if (solDrawCount === count) return;
+      solDrawCount = count;
+      startPaciencia();
+    }
+    
     const SUITS = [
       { sym: '♠', color: 'black' },
       { sym: '♥', color: 'red' },
@@ -1631,9 +1639,12 @@
       saveSolHistory();
       solState.selected = null;
       if (solState.stock.length > 0) {
-        const c = solState.stock.pop();
-        c.faceUp = true;
-        solState.waste.push(c);
+        const qty = Math.min(solDrawCount, solState.stock.length);
+        for (let i = 0; i < qty; i++) {
+          const c = solState.stock.pop();
+          c.faceUp = true;
+          solState.waste.push(c);
+        }
       } else {
         while (solState.waste.length > 0) {
           const c = solState.waste.pop();
@@ -1829,10 +1840,15 @@
         return `<div class="sol-col">${cards}</div>`;
       }).join('');
 
+      const draw1Style = solDrawCount === 1 ? 'background:#2563eb;border-color:#93c5fd;' : '';
+      const draw3Style = solDrawCount === 3 ? 'background:#2563eb;border-color:#93c5fd;' : '';
+
       const barHtml = `
         <div class="sol-bar">
           <span>Movimentos: <strong>${solState.moves}</strong> • Monte: <strong>${solState.stock.length}</strong></span>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="sol-btn" style="${draw1Style}" onclick="setSolDrawCount(1)">1 carta</button>
+            <button type="button" class="sol-btn" style="${draw3Style}" onclick="setSolDrawCount(3)">3 cartas</button>
             <button type="button" class="sol-btn" onclick="undoSolitaire()" ${solState.history.length ? '' : 'disabled'}>↩ Desfazer</button>
           </div>
         </div>`;
