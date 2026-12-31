@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br/calculadora-agrimensura.html" />
+  <title>Calculadora de Agrimensura e Topografia - CalculaTudoBox</title>
+  <meta name="description" content="Ferramenta gratuita de agrimensura e topografia: conversor de hectare e alqueire, ângulos DMS para decimal, declividade (%) e cálculo de distância, azimute e rumo." />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#020617" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #0f172a;
+      --hover: #1e293b;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --cyan: #22d3ee;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --cyan: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: 0.2s; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .nav { max-width: 1100px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.25rem; }
+    .logo span { color: var(--blue); }
+    .theme-btn { background: var(--hover); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 10px; cursor: pointer; font-size: 0.88rem; }
+
+    .wrap { max-width: 900px; margin: 0 auto; padding: 28px 16px 48px; width: 100%; flex-grow: 1; }
+    .title-area { text-align: center; margin-bottom: 24px; }
+    .title-area h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+    .title-area p { color: var(--muted); font-size: 0.95rem; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 16px; border-radius: 99px; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .tab-btn.active, .tab-btn:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .panel .desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.98rem; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--blue); }
+
+    .btn-calc {
+      margin-top: 16px; padding: 12px 20px; border: none; border-radius: 10px;
+      background: var(--blue); color: #fff; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; width: 100%;
+    }
+    .btn-calc:hover { opacity: 0.92; }
+
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 20px; }
+    .res-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .res-box small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; }
+    .res-box strong { font-size: 1.15rem; color: var(--cyan); font-family: ui-monospace, monospace; }
+
+    .note { margin-top: 16px; font-size: 0.82rem; color: var(--muted); background: var(--hover); padding: 10px 14px; border-radius: 10px; }
+
+    footer { background: var(--card); border-top: 1px solid var(--border); padding: 20px 0; text-align: center; color: var(--muted); font-size: 0.84rem; }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+    footer a:hover { color: var(--blue); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <a href="index.html" class="logo">📦 Calcula<span>Tudo</span>Box</a>
+      <button type="button" class="theme-btn" onclick="document.body.classList.toggle('light')">🌓 Tema</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="title-area">
+      <h1>🧭 Calculadora de Agrimensura &amp; Topografia</h1>
+      <p>Medidas agrárias, ângulos DMS ↔ decimal, declividade (%) e distância, azimute e rumo.</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" onclick="abrirAba('agrarias', this)">🌾 Medidas Agrárias</button>
+      <button type="button" class="tab-btn" onclick="abrirAba('angulos', this)">📐 Ângulos (DMS ↔ Dec)</button>
+      <button type="button" class="tab-btn" onclick="abrirAba('declividade', this)">⛰️ Declividade (%)</button>
+      <button type="button" class="tab-btn" onclick="abrirAba('azimute', this)">🧭 Azimute &amp; Rumo</button>
+    </div>
+
+    <!-- 1. Medidas Agrárias -->
+    <section id="tab-agrarias" class="panel active">
+      <h2>Conversor de Medidas Agrárias</h2>
+      <p class="desc">Converta rapidamente entre m², hectare (ha) e os principais alqueires usados no Brasil.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="areaValor">Valor da área</label>
+          <input type="number" id="areaValor" value="1" step="any" oninput="converterArea()" />
+        </div>
+        <div class="field">
+          <label for="areaUnidade">Unidade de origem</label>
+          <select id="areaUnidade" onchange="converterArea()">
+            <option value="ha">Hectare (ha — 10.000 m²)</option>
+            <option value="m2">Metro quadrado (m²)</option>
+            <option value="alq_sp">Alqueire Paulista (24.200 m²)</option>
+            <option value="alq_mg">Alqueire Mineiro / RJ (48.400 m²)</option>
+            <option value="alq_ba">Alqueire Baiano (96.800 m²)</option>
+            <option value="alq_go">Alqueire Goiano (48.400 m²)</option>
+            <option value="tarefa_ba">Tarefa Baiana (4.356 m²)</option>
+            <option value="acre">Acre (4.046,856 m²)</option>
+          </select>
+        </div>
+      </div>
+      <div id="resArea" class="results-grid"></div>
+    </section>
+
+    <!-- 2. Ângulos -->
+    <section id="tab-angulos" class="panel">
+      <h2>Conversor de Ângulos (DMS ↔ Graus Decimais)</h2>
+      <p class="desc">Transforme graus, minutos e segundos (GMS/DMS) em decimal e vice-versa.</p>
+
+      <h3 style="font-size:0.95rem; margin-bottom:10px;">DMS → Graus Decimais</h3>
+      <div class="grid-3">
+        <div class="field"><label for="dmsG">Graus (°)</label><input type="number" id="dmsG" value="45" step="1" /></div>
+        <div class="field"><label for="dmsM">Minutos (')</label><input type="number" id="dmsM" value="30" step="1" min="0" /></div>
+        <div class="field"><label for="dmsS">Segundos (")</label><input type="number" id="dmsS" value="15" step="any" min="0" /></div>
+      </div>
+      <button type="button" class="btn-calc" onclick="dmsParaDecimal()">Converter para Decimal</button>
+      <div id="resDmsDec" class="results-grid"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;" />
+
+      <h3 style="font-size:0.95rem; margin-bottom:10px;">Graus Decimais → DMS</h3>
+      <div class="field">
+        <label for="angDec">Ângulo em graus decimais</label>
+        <input type="number" id="angDec" value="45.504167" step="any" />
+      </div>
+      <button type="button" class="btn-calc" onclick="decimalParaDms()">Converter para DMS</button>
+      <div id="resDecDms" class="results-grid"></div>
+    </section>
+
+    <!-- 3. Declividade -->
+    <section id="tab-declividade" class="panel">
+      <h2>Cálculo de Declividade / Inclinação</h2>
+      <p class="desc">Calcule a porcentagem de inclinação, o ângulo e o comprimento inclinado (hipotenusa) entre dois pontos.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="decDesnivel">Desnível / Diferença de cota (m)</label>
+          <input type="number" id="decDesnivel" value="1.5" step="any" />
+        </div>
+        <div class="field">
+          <label for="decDist">Distância horizontal (m)</label>
+          <input type="number" id="decDist" value="12" step="any" />
+        </div>
+      </div>
+      <button type="button" class="btn-calc" onclick="calcularDeclividade()">Calcular Declividade</button>
+      <div id="resDeclividade" class="results-grid"></div>
+    </section>
+
+    <!-- 4. Azimute & Rumo -->
+    <section id="tab-azimute" class="panel">
+      <h2>Distância, Azimute e Rumo entre Coordenadas</h2>
+      <p class="desc">Informe as coordenadas planas (Este/X e Norte/Y) do ponto de origem (P1) e do destino (P2).</p>
+      <div class="grid-2">
+        <div class="field"><label for="p1e">Ponto 1 — Este / X (m)</label><input type="number" id="p1e" value="1000" step="any" /></div>
+        <div class="field"><label for="p1n">Ponto 1 — Norte / Y (m)</label><input type="number" id="p1n" value="2000" step="any" /></div>
+        <div class="field"><label for="p2e">Ponto 2 — Este / X (m)</label><input type="number" id="p2e" value="1080" step="any" /></div>
+        <div class="field"><label for="p2n">Ponto 2 — Norte / Y (m)</label><input type="number" id="p2n" value="2060" step="any" /></div>
+      </div>
+      <button type="button" class="btn-calc" onclick="calcularAzimute()">Calcular Distância, Azimute e Rumo</button>
+      <div id="resAzimute" class="results-grid"></div>
+      <div class="note">Convenção topográfica padrão: Azimute medido no sentido horário a partir do Norte (0° = Norte, 90° = Leste, 180° = Sul, 270° = Oeste).</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 CalculaTudoBox. Todos os direitos reservados.</p>
+    <div style="margin-top: 8px;">
+      <a href="index.html">Início</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="termos.html">Termos</a>
+    </div>
+  </footer>
+
+  <script>
+    function abrirAba(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function fmt(num, casas = 4) {
+      return Number(num).toLocaleString('pt-BR', { maximumFractionDigits: casas });
+    }
+
+    function formatarDMS(grausDec) {
+      const sinal = grausDec < 0 ? '-' : '';
+      let abs = Math.abs(grausDec);
+      const g = Math.floor(abs);
+      const minFull = (abs - g) * 60;
+      const m = Math.floor(minFull);
+      const s = (minFull - m) * 60;
+      return `${sinal}${g}° ${String(m).padStart(2, '0')}' ${s.toFixed(2)}"`;
+    }
+
+    const FATORES_M2 = {
+      m2: 1,
+      ha: 10000,
+      alq_sp: 24200,
+      alq_mg: 48400,
+      alq_ba: 96800,
+      alq_go: 48400,
+      tarefa_ba: 4356,
+      acre: 4046.8564224
+    };
+
+    function converterArea() {
+      const val = parseFloat(document.getElementById('areaValor').value);
+      const un = document.getElementById('areaUnidade').value;
+      const out = document.getElementById('resArea');
+      if (isNaN(val)) { out.innerHTML = ''; return; }
+      const m2 = val * FATORES_M2[un];
+      out.innerHTML = `
+        <div class="res-box"><small>Metros quadrados (m²)</small><strong>${fmt(m2, 2)} m²</strong></div>
+        <div class="res-box"><small>Hectares (ha)</small><strong>${fmt(m2 / 10000, 4)} ha</strong></div>
+        <div class="res-box"><small>Alqueire Paulista</small><strong>${fmt(m2 / 24200, 4)}</strong></div>
+        <div class="res-box"><small>Alqueire Mineiro / Goiano</small><strong>${fmt(m2 / 48400, 4)}</strong></div>
+        <div class="res-box"><small>Alqueire Baiano</small><strong>${fmt(m2 / 96800, 4)}</strong></div>
+        <div class="res-box"><small>Tarefa Baiana</small><strong>${fmt(m2 / 4356, 4)}</strong></div>
+        <div class="res-box"><small>Acre</small><strong>${fmt(m2 / 4046.8564224, 4)}</strong></div>
+      `;
+    }
+
+    function dmsParaDecimal() {
+      const g = parseFloat(document.getElementById('dmsG').value) || 0;
+      const m = parseFloat(document.getElementById('dmsM').value) || 0;
+      const s = parseFloat(document.getElementById('dmsS').value) || 0;
+      const sinal = g < 0 ? -1 : 1;
+      const dec = sinal * (Math.abs(g) + m / 60 + s / 3600);
+      document.getElementById('resDmsDec').innerHTML = `
+        <div class="res-box"><small>Graus Decimais</small><strong>${dec.toFixed(6)}°</strong></div>
+        <div class="res-box"><small>Radianos (rad)</small><strong>${(dec * Math.PI / 180).toFixed(6)}</strong></div>
+      `;
+    }
+
+    function decimalParaDms() {
+      const dec = parseFloat(document.getElementById('angDec').value);
+      if (isNaN(dec)) return;
+      document.getElementById('resDecDms').innerHTML = `
+        <div class="res-box"><small>Formato DMS</small><strong>${formatarDMS(dec)}</strong></div>
+      `;
+    }
+
+    function calcularDeclividade() {
+      const dh = parseFloat(document.getElementById('decDesnivel').value);
+      const d = parseFloat(document.getElementById('decDist').value);
+      const out = document.getElementById('resDeclividade');
+      if (isNaN(dh) || isNaN(d) || d <= 0) {
+        out.innerHTML = '<div class="res-box"><small>Aviso</small><strong>Informe distância &gt; 0</strong></div>';
+        return;
+      }
+      const perc = (dh / d) * 100;
+      const ang = Math.atan(dh / d) * (180 / Math.PI);
+      const hip = Math.sqrt(dh * dh + d * d);
+      out.innerHTML = `
+        <div class="res-box"><small>Declividade (%)</small><strong>${fmt(perc, 2)}%</strong></div>
+        <div class="res-box"><small>Ângulo</small><strong>${fmt(ang, 2)}° (${formatarDMS(ang)})</strong></div>
+        <div class="res-box"><small>Distância inclinada</small><strong>${fmt(hip, 3)} m</strong></div>
+      `;
+    }
+
+    function calcularAzimute() {
+      const e1 = parseFloat(document.getElementById('p1e').value);
+      const n1 = parseFloat(document.getElementById('p1n').value);
+      const e2 = parseFloat(document.getElementById('p2e').value);
+      const n2 = parseFloat(document.getElementById('p2n').value);
+      if ([e1, n1, e2, n2].some(isNaN)) return;
+
+      const dE = e2 - e1;
+      const dN = n2 - n1;
+      const dist = Math.sqrt(dE * dE + dN * dN);
+
+      let az = Math.atan2(dE, dN) * (180 / Math.PI);
+      if (az < 0) az += 360;
+
+      let rumo = '';
+      if (az <= 90) rumo = `${formatarDMS(az)} NE`;
+      else if (az <= 180) rumo = `${formatarDMS(180 - az)} SE`;
+      else if (az <= 270) rumo = `${formatarDMS(az - 180)} SW`;
+      else rumo = `${formatarDMS(360 - az)} NW`;
+
+      document.getElementById('resAzimute').innerHTML = `
+        <div class="res-box"><small>Distância Horizontal</small><strong>${fmt(dist, 3)} m</strong></div>
+        <div class="res-box"><small>Azimute</small><strong>${formatarDMS(az)}</strong></div>
+        <div class="res-box"><small>Azimute (Decimal)</small><strong>${az.toFixed(4)}°</strong></div>
+        <div class="res-box"><small>Rumo</small><strong>${rumo}</strong></div>
+        <div class="res-box"><small>ΔE / ΔN</small><strong>${fmt(dE, 2)} / ${fmt(dN, 2)} m</strong></div>
+      `;
+    }
+
+    // Executa os cálculos iniciais ao abrir
+    converterArea();
+    dmsParaDecimal();
+    decimalParaDms();
+    calcularDeclividade();
+    calcularAzimute();
+  </script>
+</body>
+</html>
