@@ -102,6 +102,7 @@
       <button type="button" class="tab-btn" onclick="abrirAba('angulos', this)">📐 Ângulos (DMS ↔ Dec)</button>
       <button type="button" class="tab-btn" onclick="abrirAba('declividade', this)">⛰️ Declividade (%)</button>
       <button type="button" class="tab-btn" onclick="abrirAba('azimute', this)">🧭 Azimute &amp; Rumo</button>
+      <button type="button" class="tab-btn" onclick="abrirAba('irregular', this)">🔲 Área Irregular</button>
     </div>
 
     <!-- 1. Medidas Agrárias -->
@@ -186,6 +187,27 @@
       <button type="button" class="btn-calc" onclick="calcularAzimute()">Calcular Distância, Azimute e Rumo</button>
       <div id="resAzimute" class="results-grid"></div>
       <div class="note">Convenção topográfica padrão: Azimute medido no sentido horário a partir do Norte (0° = Norte, 90° = Leste, 180° = Sul, 270° = Oeste).</div>
+    </section>
+
+    <!-- 5. Área Irregular (4 lados) -->
+    <section id="tab-irregular" class="panel">
+      <h2>Área de Terreno Irregular (4 Lados)</h2>
+      <p class="desc">Informe os 4 lados do terreno em metros. Para cálculo exato, informe também a diagonal ligando o canto A–C (dividindo o terreno em dois triângulos).</p>
+      <div class="grid-2">
+        <div class="field"><label for="ladoA">Lado A — Frente (m)</label><input type="number" id="ladoA" value="20" step="any" min="0" /></div>
+        <div class="field"><label for="ladoB">Lado B — Direita (m)</label><input type="number" id="ladoB" value="30" step="any" min="0" /></div>
+        <div class="field"><label for="ladoC">Lado C — Fundos (m)</label><input type="number" id="ladoC" value="24" step="any" min="0" /></div>
+        <div class="field"><label for="ladoD">Lado D — Esquerda (m)</label><input type="number" id="ladoD" value="28" step="any" min="0" /></div>
+      </div>
+      <div class="field" style="margin-top: 14px;">
+        <label for="ladoDiag">Diagonal (m) — opcional (para cálculo exato por triangulação)</label>
+        <input type="number" id="ladoDiag" placeholder="Ex.: 36.5 (deixe em branco para estimativa pela média)" step="any" min="0" />
+      </div>
+      <button type="button" class="btn-calc" onclick="calcularAreaIrregular()">Calcular Área do Terreno</button>
+      <div id="resIrregular" class="results-grid"></div>
+      <div class="note">
+        <strong>Dica de campo:</strong> sem a diagonal, a fórmula da média dos lados opostos superestima áreas muito tortas. Sempre que possível, meça uma diagonal na trena para usar o método exato (Fórmula de Heron).
+      </div>
     </section>
   </main>
 
@@ -315,12 +337,63 @@
       `;
     }
 
+    function areaTrianguloHeron(x, y, z) {
+      if (x + y <= z || x + z <= y || y + z <= x) return null;
+      const p = (x + y + z) / 2;
+      return Math.sqrt(p * (p - x) * (p - y) * (p - z));
+    }
+
+    function calcularAreaIrregular() {
+      const a = parseFloat(document.getElementById('ladoA').value);
+      const b = parseFloat(document.getElementById('ladoB').value);
+      const c = parseFloat(document.getElementById('ladoC').value);
+      const d = parseFloat(document.getElementById('ladoD').value);
+      const diagVal = document.getElementById('ladoDiag').value.trim();
+      const out = document.getElementById('resIrregular');
+
+      if ([a, b, c, d].some(v => isNaN(v) || v <= 0)) {
+        out.innerHTML = '<div class="res-box"><small>Aviso</small><strong>Informe os 4 lados (&gt; 0)</strong></div>';
+        return;
+      }
+
+      let areaM2 = 0;
+      let metodo = '';
+
+      if (diagVal !== '') {
+        const diag = parseFloat(diagVal);
+        const t1 = areaTrianguloHeron(a, b, diag);
+        const t2 = areaTrianguloHeron(c, d, diag);
+        if (isNaN(diag) || t1 === null || t2 === null) {
+          out.innerHTML = '<div class="res-box"><small>Erro na diagonal</small><strong>Medida impossível para fechar os triângulos</strong></div>';
+          return;
+        }
+        areaM2 = t1 + t2;
+        metodo = 'Exato (Heron por diagonal)';
+      } else {
+        areaM2 = ((a + c) / 2) * ((b + d) / 2);
+        metodo = 'Estimativa (média dos lados)';
+      }
+
+      const perimetro = a + b + c + d;
+      out.innerHTML = `
+        <div class="res-box"><small>Método utilizado</small><strong style="font-size:0.95rem;">${metodo}</strong></div>
+        <div class="res-box"><small>Área em m²</small><strong>${fmt(areaM2, 2)} m²</strong></div>
+        <div class="res-box"><small>Perímetro total</small><strong>${fmt(perimetro, 2)} m</strong></div>
+        <div class="res-box"><small>Hectares (ha)</small><strong>${fmt(areaM2 / 10000, 4)} ha</strong></div>
+        <div class="res-box"><small>Alqueire Paulista</small><strong>${fmt(areaM2 / 24200, 4)}</strong></div>
+        <div class="res-box"><small>Alqueire Mineiro / Goiano</small><strong>${fmt(areaM2 / 48400, 4)}</strong></div>
+        <div class="res-box"><small>Alqueire Baiano</small><strong>${fmt(areaM2 / 96800, 4)}</strong></div>
+        <div class="res-box"><small>Tarefa Baiana</small><strong>${fmt(areaM2 / 4356, 4)}</strong></div>
+      `;
+    }
+
     // Executa os cálculos iniciais ao abrir
     converterArea();
     dmsParaDecimal();
     decimalParaDms();
     calcularDeclividade();
     calcularAzimute();
+    calcularAreaIrregular();
   </script>
 </body>
 </html>
