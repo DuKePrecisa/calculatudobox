@@ -154,14 +154,15 @@
             font-size: 2.15rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             color: var(--cyan);
-            overflow-x: auto;
-            overflow-y: hidden;
-            white-space: nowrap;
             line-height: 1.25;
             min-height: 2.7rem;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
+            max-height: 5.4rem;      /* até ~2–3 linhas visíveis antes de rolar */
+            overflow-y: auto;        /* sobe/rola verticalmente quando passar do limite */
+            overflow-x: hidden;
+            white-space: nowrap;     /* começa em uma linha só enquanto encolhe */
+            word-break: break-all;
+            display: block;
+            text-align: right;
             scrollbar-width: none;
         }
         #visor::-webkit-scrollbar { display: none; }
@@ -420,26 +421,35 @@
             return String(txt).replace(/\./g, ',');
         }
 
-        function ajustarTamanhoVisor() {
+        function ajustarVisor() {
             const container = visorEl.parentElement;
-            const maxWidth = container.clientWidth - 32;
-            let tamanho = 2.15;
-            const minimo = 0.95;
+            const maxWidth = container.clientWidth - 32; // desconta padding lateral
+            let tamanho = 2.15; // tamanho inicial (rem)
+            const minimo = 1.35; // limite confortável antes de quebrar linha (rem)
 
+            // Fase 1: tenta manter em 1 linha diminuindo a fonte até 1.35rem
+            visorEl.style.whiteSpace = 'nowrap';
             visorEl.style.fontSize = tamanho + 'rem';
+
             while (visorEl.scrollWidth > maxWidth && tamanho > minimo) {
                 tamanho -= 0.08;
                 visorEl.style.fontSize = tamanho.toFixed(2) + 'rem';
             }
+
+            // Fase 2: se mesmo em 1.35rem não couber, libera quebra de linha e sobe
+            if (visorEl.scrollWidth > maxWidth) {
+                visorEl.style.whiteSpace = 'normal';
+            }
+
+            visorEl.scrollTop = visorEl.scrollHeight;
         }
 
         function atualizarVisor() {
             visorEl.innerText = formatarVisual(expressaoVisual);
-            ajustarTamanhoVisor();
-            visorEl.scrollLeft = visorEl.scrollWidth;
+            ajustarVisor();
         }
 
-        window.addEventListener('resize', ajustarTamanhoVisor);
+        window.addEventListener('resize', ajustarVisor);
 
         function atualizarMemBadge() {
             memBadgeEl.classList.toggle('show', memoria !== null);
@@ -710,7 +720,7 @@
                 expressaoVisual = '0';
                 expressaoReal = '0';
                 calculadoRecentemente = false;
-                ajustarTamanhoVisor();
+                ajustarVisor();
             }
         }
 
