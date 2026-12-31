@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://calculatudobox.dukeprecisa.com.br/calculadora.html" />
-    <title>Calculadora Científica & Básica - Calcula Tudo Box</title>
+    <title>Calculadora Científica &amp; Básica - Calcula Tudo Box</title>
     
     <!-- Configurações de PWA e Tema -->
     <link rel="manifest" href="manifest.json">
@@ -52,7 +52,7 @@
 
         .layout {
             display: grid;
-            grid-template-columns: 1fr 270px;
+            grid-template-columns: minmax(0, 1fr) 270px;
             gap: 18px;
             align-items: start;
         }
@@ -63,6 +63,7 @@
             border-radius: 20px;
             padding: 18px;
             box-shadow: 0 10px 25px -5px rgba(0,0,0,0.28);
+            min-width: 0;
         }
 
         /* Barra superior de controles */
@@ -117,6 +118,8 @@
             padding: 14px 16px;
             margin-bottom: 12px;
             text-align: right;
+            overflow: hidden;
+            max-width: 100%;
         }
         .visor-meta {
             display: flex;
@@ -126,8 +129,9 @@
             margin-bottom: 4px;
             font-size: 0.75rem;
             color: var(--muted);
+            gap: 8px;
         }
-        .badges { display: inline-flex; gap: 6px; align-items: center; }
+        .badges { display: inline-flex; gap: 6px; align-items: center; flex-shrink: 0; }
         .badge-ind {
             background: rgba(245, 158, 11, 0.16);
             color: var(--amber);
@@ -139,15 +143,28 @@
             display: none;
         }
         .badge-ind.show { display: inline-block; }
-        #historico-topo { overflow-x: auto; white-space: nowrap; max-width: 70%; }
+        #historico-topo {
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            min-width: 0;
+        }
+        #historico-topo::-webkit-scrollbar { display: none; }
         #visor {
             font-size: 2.15rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             color: var(--cyan);
             overflow-x: auto;
+            overflow-y: hidden;
             white-space: nowrap;
             line-height: 1.25;
+            min-height: 2.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            scrollbar-width: none;
         }
+        #visor::-webkit-scrollbar { display: none; }
 
         /* Memória */
         .mem-bar {
@@ -241,14 +258,14 @@
         }
         .history-item:hover { border-color: var(--blue); }
         .history-expr { font-size: 0.78rem; color: var(--muted); word-break: break-all; }
-        .history-res { font-size: 1.05rem; font-weight: 700; color: var(--cyan); font-family: ui-monospace, monospace; margin-top: 2px; }
+        .history-res { font-size: 1.05rem; font-weight: 700; color: var(--cyan); font-family: ui-monospace, monospace; margin-top: 2px; word-break: break-all; }
 
         footer { background: var(--card); border-top: 1px solid var(--border); padding: 20px 0; text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: auto; }
         footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
         footer a:hover { color: var(--blue); }
 
         @media (max-width: 760px) {
-            .layout { grid-template-columns: 1fr; }
+            .layout { grid-template-columns: minmax(0, 1fr); }
             .history-list { max-height: 240px; }
         }
     </style>
@@ -258,14 +275,14 @@
     <header>
         <div class="nav">
             <a href="index.html" class="logo">📦 Calcula<span>Tudo</span>Box</a>
-            <button class="theme-btn" onclick="document.body.classList.toggle('light')">🌓 Tema</button>
+            <button type="button" class="theme-btn" onclick="document.body.classList.toggle('light')">🌓 Tema</button>
         </div>
     </header>
 
     <main class="wrap">
         <div style="text-align: center; margin-bottom: 18px;">
             <h1 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 4px;">Calculadora Científica &amp; Básica</h1>
-            <p style="font-size: 0.85rem; color: var(--muted);">Com memória, histórico salvo offline, trigonometria e botão copiar</p>
+            <p style="font-size: 0.85rem; color: var(--muted);">Com vírgula decimal, ajuste automático de tela, memória e histórico offline</p>
         </div>
 
         <div class="layout">
@@ -350,7 +367,7 @@
 
                     <button type="button" onclick="inverterSinal()" class="btn">±</button>
                     <button type="button" onclick="inserirValor('0')" class="btn">0</button>
-                    <button type="button" onclick="inserirValor('.')" class="btn">.</button>
+                    <button type="button" onclick="inserirValor('.')" class="btn">,</button>
                     <button type="button" onclick="calcular()" class="btn btn-equal">=</button>
                 </div>
             </div>
@@ -399,10 +416,30 @@
         function _cos(x) { return Math.cos(emGraus ? x * Math.PI / 180 : x); }
         function _tan(x) { return Math.tan(emGraus ? x * Math.PI / 180 : x); }
 
+        function formatarVisual(txt) {
+            return String(txt).replace(/\./g, ',');
+        }
+
+        function ajustarTamanhoVisor() {
+            const container = visorEl.parentElement;
+            const maxWidth = container.clientWidth - 32;
+            let tamanho = 2.15;
+            const minimo = 0.95;
+
+            visorEl.style.fontSize = tamanho + 'rem';
+            while (visorEl.scrollWidth > maxWidth && tamanho > minimo) {
+                tamanho -= 0.08;
+                visorEl.style.fontSize = tamanho.toFixed(2) + 'rem';
+            }
+        }
+
         function atualizarVisor() {
-            visorEl.innerText = expressaoVisual;
+            visorEl.innerText = formatarVisual(expressaoVisual);
+            ajustarTamanhoVisor();
             visorEl.scrollLeft = visorEl.scrollWidth;
         }
+
+        window.addEventListener('resize', ajustarTamanhoVisor);
 
         function atualizarMemBadge() {
             memBadgeEl.classList.toggle('show', memoria !== null);
@@ -470,6 +507,7 @@
         }
 
         function inserirValor(valor) {
+            if (valor === ',') valor = '.';
             if (calculadoRecentemente && !isNaN(valor)) {
                 expressaoVisual = valor;
                 expressaoReal = valor;
@@ -572,7 +610,7 @@
             calculadoRecentemente = true;
             ultimoResultado = fat;
             localStorage.setItem('ctb_calc_ans', String(fat));
-            salvarNoHistorico(`${n}!`, String(fat));
+            salvarNoHistorico(`${n}!`, formatarVisual(String(fat)));
             atualizarVisor();
         }
 
@@ -584,13 +622,15 @@
             }
             let res = 1 / n;
             if (!Number.isInteger(res)) res = Number(res.toFixed(8));
-            histTopoEl.innerText = `1/(${n}) =`;
+            const nFmt = formatarVisual(String(n));
+            const resFmt = formatarVisual(String(res));
+            histTopoEl.innerText = `1/(${nFmt}) =`;
             expressaoVisual = String(res);
             expressaoReal = String(res);
             calculadoRecentemente = true;
             ultimoResultado = res;
             localStorage.setItem('ctb_calc_ans', String(res));
-            salvarNoHistorico(`1/(${n})`, String(res));
+            salvarNoHistorico(`1/(${nFmt})`, resFmt);
             atualizarVisor();
         }
 
@@ -655,20 +695,22 @@
                 if (!isFinite(resultado) || isNaN(resultado)) throw new Error('Inválido');
                 if (!Number.isInteger(resultado)) resultado = Number(resultado.toFixed(8));
 
-                const exprFinal = expressaoVisual + sufixoVisual;
+                const exprFinal = formatarVisual(expressaoVisual + sufixoVisual);
+                const resFinal = formatarVisual(String(resultado));
                 histTopoEl.innerText = exprFinal + ' =';
                 expressaoVisual = String(resultado);
                 expressaoReal = String(resultado);
                 ultimoResultado = resultado;
                 localStorage.setItem('ctb_calc_ans', String(resultado));
                 calculadoRecentemente = true;
-                salvarNoHistorico(exprFinal, String(resultado));
+                salvarNoHistorico(exprFinal, resFinal);
                 atualizarVisor();
             } catch {
                 visorEl.innerText = 'Erro';
                 expressaoVisual = '0';
                 expressaoReal = '0';
                 calculadoRecentemente = false;
+                ajustarTamanhoVisor();
             }
         }
 
@@ -687,8 +729,8 @@
             }
             historyListEl.innerHTML = historico.map((item, idx) => `
                 <div class="history-item" onclick="reutilizarHistorico(${idx})" title="Clique para usar este resultado">
-                    <div class="history-expr">${item.expr} =</div>
-                    <div class="history-res">${item.res}</div>
+                    <div class="history-expr">${formatarVisual(item.expr)} =</div>
+                    <div class="history-res">${formatarVisual(item.res)}</div>
                 </div>
             `).join('');
         }
@@ -696,9 +738,10 @@
         function reutilizarHistorico(idx) {
             const item = historico[idx];
             if (!item) return;
-            histTopoEl.innerText = item.expr + ' =';
-            expressaoVisual = item.res;
-            expressaoReal = item.res;
+            const resReal = String(item.res).replace(/,/g, '.');
+            histTopoEl.innerText = formatarVisual(item.expr) + ' =';
+            expressaoVisual = resReal;
+            expressaoReal = resReal;
             calculadoRecentemente = true;
             atualizarVisor();
         }
